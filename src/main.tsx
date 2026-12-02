@@ -5,6 +5,7 @@ import { I18nProvider } from "./i18n";
 import { StoreProvider } from "./lib/store";
 import App from "./App";
 import "./styles/base.css";
+import "./styles/motion.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -7,6 +7,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Toast from "./components/Toast";
 import Portal from "./pages/Portal";
+import { useMotion } from "./lib/motion";
 
 const Past = lazy(() => import("./pages/Past"));
 const Future = lazy(() => import("./pages/Future"));
@@ -29,6 +30,7 @@ export default function App() {
   const { t, lang } = useI18n();
   const theme = themeOf(pathname);
   const main = useRef<HTMLElement>(null);
+  useMotion(pathname);
 
   useEffect(() => { document.documentElement.dataset.world = theme; }, [theme]);
 
@@ -61,6 +63,7 @@ export default function App() {
       <a className="skip" href="#main">{t("skip")}</a>
       {theme !== "portal" && <Header theme={theme} />}
       <main id="main" ref={main} tabIndex={-1}>
+        <div className={theme === "portal" ? undefined : "page-enter"} key={pathname}>
         <Suspense fallback={<div className="loading" role="status">{t("loading")}</div>}>
           <Routes>
             <Route path="/" element={<Portal />} />
@@ -73,6 +76,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </div>
       </main>
       {theme !== "admin" && <Footer theme={theme} />}
       <Toast />
