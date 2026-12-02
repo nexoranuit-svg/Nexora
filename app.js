@@ -6,8 +6,8 @@
   const hallOf = Object.fromEntries(HALLS.map(h => [h.id, h]));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem("nexora:" + k)) ?? d; } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("nexora:" + k, JSON.stringify(v)); } catch {} }
+    get(k, d) { try { return JSON.parse(localStorage.getItem("musee2046:" + k)) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("musee2046:" + k, JSON.stringify(v)); } catch {} }
   };
 
   /* ───────── Préférences d'accessibilité ───────── */
@@ -221,7 +221,7 @@
   function showQ() {
     const box = $("#quizBox");
     if (qi >= qs.length) {
-      const msg = score === QN ? "Mémoire parfaite ! Vous êtes prêts à guider les Nuitudiants." :
+      const msg = score === QN ? "Mémoire parfaite ! Vous êtes prêts à guider les visiteurs de demain." :
         score >= QN / 2 ? "Belle mémoire ! Le futur est entre de bonnes mains." :
         "Vos souvenirs sont flous… Une visite guidée s'impose !";
       box.innerHTML = `<p class="q-ico" aria-hidden="true">🏆</p><h3>Score : ${score} / ${QN}</h3><p>${msg}</p>
@@ -253,28 +253,55 @@
   });
   newQuiz();
 
-  /* ───────── Livre d'or ───────── */
+  /* ───────── Livre d'or (Supabase si configuré, sinon navigateur) ───────── */
+  const CFG = window.MUSEE_CONFIG || {};
+  const SB = CFG.supabaseUrl && CFG.supabaseKey
+    ? { url: CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/souvenirs",
+        headers: { apikey: CFG.supabaseKey, Authorization: "Bearer " + CFG.supabaseKey, "Content-Type": "application/json" } }
+    : null;
   const seed = [
     { t: "La ville sans voiture", y: 2039, x: "Les rues redeviennent des jardins et des terrains de jeu.", n: "Nyx, guide du musée" }
   ];
   let gb = store.get("guestbook", seed);
   function renderGb() {
-    $("#gbList").innerHTML = gb.slice().reverse().map(g =>
+    const list = gb.length ? gb : seed;
+    $("#gbList").innerHTML = list.slice().reverse().map(g =>
       `<li><strong>✦ ${esc(g.y)} · ${esc(g.t)}</strong><p>${esc(g.x)}</p><span class="by">— ${esc(g.n || "Un·e visiteur·se anonyme")}</span></li>`).join("");
   }
-  $("#gbForm").addEventListener("submit", ev => {
-    ev.preventDefault();
-    const y = +$("#gbYear").value;
-    if (y < 2027 || y > 2046) { $("#gbMsg").textContent = "L'année doit être comprise entre 2027 et 2046."; $("#gbYear").focus(); return; }
-    gb.push({ t: $("#gbTitle").value.trim(), y, x: $("#gbText").value.trim(), n: $("#gbName").value.trim() });
-    gb = gb.slice(-30);
-    store.set("guestbook", gb);
+  async function loadGb() {
+    if (!SB) return renderGb();
+    try {
+      const r = await fetch(SB.url + "?select=titre,annee,texte,signature&order=created_at.desc&limit=30", { headers: SB.headers });
+      if (!r.ok) throw new Error(r.status);
+      gb = (await r.json()).reverse().map(d => ({ t: d.titre, y: d.annee, x: d.texte, n: d.signature }));
+    } catch (err) { console.warn("Livre d'or : Supabase indisponible, mode local.", err); }
     renderGb();
-    ev.target.reset(); $("#gbYear").value = 2040;
-    $("#gbMsg").textContent = "Merci ! Votre souvenir est exposé dans le musée.";
+  }
+  $("#gbForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const form = ev.target, msg = $("#gbMsg"), btn = form.querySelector("button");
+    const y = +$("#gbYear").value;
+    if (y < 2027 || y > 2046) { msg.textContent = "L'année doit être comprise entre 2027 et 2046."; $("#gbYear").focus(); return; }
+    const entry = { t: $("#gbTitle").value.trim(), y, x: $("#gbText").value.trim(), n: $("#gbName").value.trim() };
+    btn.disabled = true;
+    let shared = false;
+    if (SB) {
+      try {
+        const r = await fetch(SB.url, { method: "POST", headers: { ...SB.headers, Prefer: "return=minimal" },
+          body: JSON.stringify({ titre: entry.t, annee: entry.y, texte: entry.x, signature: entry.n || null }) });
+        shared = r.ok;
+      } catch {}
+    }
+    btn.disabled = false;
+    if (SB && !shared) { msg.textContent = "Oups, le souvenir n'a pas pu être envoyé. Réessayez dans un instant."; return; }
+    gb.push(entry); gb = gb.slice(-30);
+    if (!SB) store.set("guestbook", gb);
+    renderGb();
+    form.reset(); $("#gbYear").value = 2040;
+    msg.textContent = shared ? "Merci ! Votre souvenir est exposé pour tous les visiteurs." : "Merci ! Votre souvenir est exposé dans le musée.";
     boost(10);
   });
-  renderGb();
+  loadGb();
 
   updateMemory();
 })();

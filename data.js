@@ -1,4 +1,4 @@
-// Collections du Musée Nexora.
+// Collections du Musée des Réussites de l'Humanité.
 // real: true  → réussite réellement advenue (2006–2026), exposition permanente
 // real: false → souvenir du futur (2027–2046), exposition éphémère (imaginée)
 window.HALLS = [
@@ -150,11 +150,6 @@ window.EXHIBITS = [
     fact: "Souvenir du futur : la retransmission est suivie en direct par 3 milliards de personnes." },
 
   // ───────── Salle du Partage ─────────
-  { id: "nuit", year: 2007, hall: "societe", real: true, icon: "🌙",
-    title: "La première Nuit de l'Info",
-    who: "Étudiants, enseignants et entreprises partenaires",
-    text: "Une nuit, des milliers d'étudiants et un défi : coder ensemble du coucher au lever du soleil. Une tradition qui fête en 2026 sa 20ᵉ édition.",
-    fact: "Vous êtes en train d'écrire la suite de cette salle." },
   { id: "mpesa", year: 2007, hall: "societe", real: true, icon: "💸",
     title: "La banque par SMS",
     who: "Kenya : M-Pesa",
@@ -208,21 +203,21 @@ window.EXHIBITS = [
     text: "Sa toile filtre et stocke l'eau de pluie dans le manche : un demi-litre d'eau potable à chaque averse.",
     fact: "Souvenir du futur : un objet simple, devenu indispensable dans les régions arides." },
   { id: "musee", year: 2046, hall: "insolite", real: false, icon: "🏛️",
-    title: "Le Musée Nexora",
-    who: "Une équipe de la Nuit de l'Info 2026",
-    text: "Une nuit de décembre 2026, une équipe d'étudiants a imaginé ce musée pour transmettre ce qu'elle avait aperçu. Vingt ans plus tard, il existe pour de vrai.",
+    title: "Le Musée des Réussites de l'Humanité",
+    who: "Des étudiants revenus de 2046",
+    text: "En décembre 2026, une poignée d'étudiants a imaginé ce musée pour transmettre ce qu'elle avait aperçu du futur. Vingt ans plus tard, il existe pour de vrai.",
     fact: "Souvenir du futur… ou prophétie ?" }
 ];
 
 // Parcours de visite guidée (ordre narratif)
 window.TOUR = [
   { id: null, say: "Bonjour ! Je suis Nyx, votre guide venue de 2046. Je vais vous montrer huit réussites qui ont changé l'histoire. Prêts ?" },
-  { id: "nuit", say: "Tout commence en 2007 avec une nuit de code entre étudiants. Elle fête ses vingt ans cette année, et c'est elle qui vous a ouvert la porte du futur." },
+  { id: "smartphone", say: "Tout commence en 2007 : le téléphone devient un ordinateur de poche, et des milliards de personnes se connectent pour la première fois au savoir du monde." },
   { id: "crispr", say: "En 2012, deux chercheuses découvrent comment réécrire le vivant. Une découverte venue de bactéries, autrement dit un heureux hasard de la recherche fondamentale." },
   { id: "paris", say: "2015 : presque tous les pays du monde signent un accord, à Paris, pour protéger le climat. La coopération est elle aussi une invention." },
   { id: "arnm", say: "2020 : trente ans de recherche obstinée sauvent des millions de vies en quelques mois. Ne jamais abandonner une bonne idée !" },
   { id: "jwst", say: "2021 : un télescope plié comme un origami s'envole de Kourou pour observer l'aube de l'Univers." },
   { id: "frugale", say: "Attention, nous entrons dans le futur. En 2034, l'intelligence artificielle devient sobre et appartient à tout le monde." },
   { id: "corail", say: "2038 : des milliers de bénévoles font revivre les récifs coralliens. Le futur se construit aussi à la main, avec patience." },
-  { id: "musee", say: "Et en 2046… ce musée existe. Il a été imaginé par une équipe comme la vôtre, une nuit de décembre 2026. À vous de construire la suite !" }
+  { id: "musee", say: "Et en 2046… ce musée existe. Il a été imaginé par des étudiants comme vous, en décembre 2026. À vous de construire la suite !" }
 ];
