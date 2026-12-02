@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: "es2020",
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
         manualChunks: { three: ["three"], supabase: ["@supabase/supabase-js"], react: ["react", "react-dom", "react-router-dom"] },
