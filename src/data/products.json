@@ -1,0 +1,576 @@
+[
+  {
+    "id": "chaussettes",
+    "name": "Chaussettes de sport hautes rs 100",
+    "brand": "DECATHLON",
+    "nature": "chaussettes",
+    "catchline": "Cette chaussette de tennis Artengo à majorité coton , permet de débuter la pratique du tennis  en toute confiance, avec un produit adapté aux contraintes de ce sport.\nVendues en lot de 3 paires.",
+    "designedFor": "le joueur de tennis DEBUTANT souhaitant une chaussette confortable adaptée à sa pratique.",
+    "description": "le joueur de tennis DEBUTANT souhaitant une chaussette confortable adaptée à sa pratique.",
+    "url": "https://www.decathlon.fr/p/chaussettes-de-sport-hautes-rs-100-blanche-lot-de-3/300219/c4m8488911",
+    "color": {
+      "label": "blanc",
+      "hex": "#FFFFFF"
+    },
+    "variants": [
+      {
+        "label": "noir",
+        "hex": "#000000",
+        "image": "https://contents.mediadecathlon.com/p1789916/k$72113458523d23bcc008f6c2f662d1d0/picture.jpg"
+      },
+      {
+        "label": "blanc",
+        "hex": "#FFFFFF",
+        "image": "https://contents.mediadecathlon.com/p2204947/k$ab29598d48ee60733e360fa1b3468413/picture.jpg"
+      },
+      {
+        "label": "blanc ultra",
+        "hex": "#F7F7FF",
+        "image": "https://contents.mediadecathlon.com/p3061753/k$337c55202eef5213970d0dc3e895112f/picture.jpg"
+      },
+      {
+        "label": "noir fumé",
+        "hex": "#2C2B2E",
+        "image": "https://contents.mediadecathlon.com/p3061813/k$7a76e90bdc221cbf07d7ff142c671258/picture.jpg"
+      }
+    ],
+    "images": [
+      "https://contents.mediadecathlon.com/p2204947/k$ab29598d48ee60733e360fa1b3468413/picture.jpg",
+      "https://contents.mediadecathlon.com/p2222820/k$a33dd47667d44ceed22560f1c85f2ea5/picture.jpg",
+      "https://contents.mediadecathlon.com/p2222819/k$dcd3ad2733bd369c4f7b21023a1629b6/picture.jpg",
+      "https://contents.mediadecathlon.com/p2220460/k$6503892b2926cb9b5f970aed3a4e04b6/picture.jpg",
+      "https://contents.mediadecathlon.com/p2220459/k$69e91846c58fc39e5f8d8b671741cd83/picture.jpg",
+      "https://contents.mediadecathlon.com/p1339711/k$08d3d30394b3055ddbfd490073a41dad/picture.jpg",
+      "https://contents.mediadecathlon.com/p1339713/k$80e6b97c56c468d895607942a3bf1b66/picture.jpg",
+      "https://contents.mediadecathlon.com/p1339709/k$3d62ef81c7dd4fa4d05d309a2b5b99f0/picture.jpg"
+    ],
+    "price": 3.79,
+    "previousPrice": null,
+    "discountRate": null,
+    "discountEnd": null,
+    "currency": "EUR",
+    "quantity": 3,
+    "sizes": [
+      {
+        "label": "35/38",
+        "available": true
+      },
+      {
+        "label": "39/42",
+        "available": true
+      },
+      {
+        "label": "43/46",
+        "available": false
+      }
+    ],
+    "inStock": true,
+    "stores": 3,
+    "weight": "0.112 kg",
+    "composition": "Chaussettes: 79.0% Coton, 1.0% Élasthanne, 2.0% Polyamide, 18.0% Polyester",
+    "reviews": {
+      "notation": 4.76,
+      "count": 6927
+    },
+    "sports": [
+      "badminton",
+      "frescobol",
+      "padel",
+      "racquetball",
+      "speedball",
+      "squash",
+      "pickleball",
+      "tennis",
+      "frontenis",
+      "chistera",
+      "pasaka",
+      "pelote à main nue",
+      "rebot",
+      "xare",
+      "pala gomme pleine",
+      "jokari"
+    ],
+    "benefits": [
+      {
+        "label": "résistance au frottement",
+        "value": "Talon et pointe renforcés pour plus de résistance."
+      },
+      {
+        "label": "limitation des irritations",
+        "value": "Renforts bouclettes sur les zones de frottement. Confort du coton."
+      },
+      {
+        "label": "maintien du produit",
+        "value": "Chaussette formée pour épouser le pied. Bonne élasticité donnée par l'élasthanne"
+      }
+    ],
+    "functionalities": [
+      {
+        "title": "La bouclette",
+        "intro": [
+          "Au niveau  de la bouclette, le tissu est plus épais (plus de matière à cet endroit) ce qui vous procure plus de résistance et plus de confort.",
+          "Sur cette chaussette de sport Artengo, nous retrouvons de la bouclette sous le talon, sous les orteils et la plante des pieds."
+        ],
+        "specs": [],
+        "bullets": []
+      }
+    ],
+    "sizeGuide": null,
+    "boxContents": null,
+    "warranty": {
+      "years": 1,
+      "lifetime": false,
+      "parts": []
+    },
+    "labTests": [
+      "Avant d'être vendues, nos chaussettes de sport Artengo subissent des tests en laboratoire et sur le terrain.",
+      "Des tests en laboratoires sont menés pour valider les éléments suivants : toxicologie, résistance aux UV, résistance à l’abrasion, vieillissement accéléré et la résistance aux lavages répétés.",
+      "Les tests terrains sont menés afin de valider nos produits dans des conditions de jeu réelles."
+    ],
+    "care": [
+      "Laver avec un programme délicat.",
+      "Laver avant la première utilisation."
+    ],
+    "storage": [],
+    "usageRestriction": null,
+    "manualUrl": null,
+    "climate": {
+      "endOfLife": 0.01,
+      "production": 0,
+      "total": 1.45,
+      "transport": 0.04,
+      "use": 0.44
+    }
+  },
+  {
+    "id": "velo",
+    "name": "Vélo gravel SRAM Apex 1x12v, GRVL AF Beige",
+    "brand": "VAN RYSEL",
+    "nature": "gravel",
+    "catchline": "En quête de liberté et de nature?\nSa transmission SRAM Apex mécanique 12 vitesses, ses pneus en 45mm de large et ses freins à disques hydrauliques vous porteront hors des sentiers battus en sécurité.",
+    "designedFor": "Notre nouvelle gamme de vélos gravel avec cadre aluminium a été conçue pour vous apporter un maximum de confort et de plaisir pour vos sorties régulières.",
+    "description": "Notre nouvelle gamme de vélos gravel avec cadre aluminium a été conçue pour vous apporter un maximum de confort et de plaisir pour vos sorties régulières.",
+    "url": "https://www.decathlon.fr/p/velo-gravel-sram-apex-1x12v-grvl-af-beige/342976/c296m8766974",
+    "color": {
+      "label": "beige crème",
+      "hex": "#DECDBB"
+    },
+    "variants": [
+      {
+        "label": "beige crème",
+        "hex": "#DECDBB",
+        "image": "https://contents.mediadecathlon.com/p2833332/k$59cd136a58efffe050be170c2b7f0cf5/picture.jpg"
+      }
+    ],
+    "images": [
+      "https://contents.mediadecathlon.com/p2833332/k$59cd136a58efffe050be170c2b7f0cf5/picture.jpg",
+      "https://contents.mediadecathlon.com/p2833331/k$f5ef35addde65d7de48ad00880ffde2c/picture.jpg",
+      "https://contents.mediadecathlon.com/p2877357/k$67b380a41bedc86ce3468a57332bdad8/picture.jpg",
+      "https://contents.mediadecathlon.com/p2833329/k$b3389eb6940f293fbe4f558634065153/picture.jpg",
+      "https://contents.mediadecathlon.com/p3128415/k$acad58452ff7993d0b80a89396776f54/picture.jpg",
+      "https://contents.mediadecathlon.com/p3128416/k$e3920a65b7a24b971a573a2446cbd9d8/picture.jpg",
+      "https://contents.mediadecathlon.com/p2833330/k$edae9339552c01de1aa5499a27ce17cf/picture.jpg",
+      "https://contents.mediadecathlon.com/p2833334/k$b7057adfebd5b78e2c8443faee95f97a/picture.jpg"
+    ],
+    "price": 1149.99,
+    "previousPrice": 1349.99,
+    "discountRate": 14,
+    "discountEnd": "2026-12-05T23:00:00.000Z",
+    "currency": "EUR",
+    "quantity": 1,
+    "sizes": [
+      {
+        "label": "XS",
+        "available": true
+      },
+      {
+        "label": "S",
+        "available": true
+      },
+      {
+        "label": "M",
+        "available": true
+      },
+      {
+        "label": "L",
+        "available": true
+      },
+      {
+        "label": "XL",
+        "available": true
+      },
+      {
+        "label": "XXL",
+        "available": true
+      }
+    ],
+    "inStock": true,
+    "stores": 2,
+    "weight": "11.3 kg",
+    "composition": "Cadre: 100.0% Aluminium",
+    "reviews": {
+      "notation": 4.46,
+      "count": 137
+    },
+    "sports": [
+      "cyclotourisme",
+      "gravel"
+    ],
+    "benefits": [
+      {
+        "label": "nombre de vitesses",
+        "value": "Transmission SRAM APEX 12 vitesses - Mono plateau 40T - Cassette 11/44"
+      },
+      {
+        "label": "puissance de freinage",
+        "value": "Freins à disque hydrauliques SRAM APEX D1 - 160mm à l'avant et à l'arrière"
+      },
+      {
+        "label": "rendement",
+        "value": "Roues aluminium - Pneus Hutchinson Touareg 700x45C - tubeless ready"
+      },
+      {
+        "label": "légèreté",
+        "value": "Cadre aluminium - Fourche carbone - Poids du vélo complet à 10,88 kg en taille M"
+      },
+      {
+        "label": "capacité de chargement",
+        "value": "Poids maximum utilisateur + chargement 110kg"
+      }
+    ],
+    "functionalities": [
+      {
+        "title": "LA GAMME GRAVEL AF",
+        "intro": [
+          "Le gravel AF est le nouveau vélo que nous avons développé pour vos sorties régulières en gravel et vos premières aventures en bikepacking. Si vous recherchez le plaisir et l'évasion, ce vélo est fait pour vous.",
+          "La géométrie a été améliorée afin de rendre le vélo plus confortable et polyvalent. Vous pourrez ainsi monter des pneus jusqu'à 50 de large (en 700 !) pour vous aventurer sur les petits chemins sinueux en quête de toujours plus de sensations et de liberté."
+        ],
+        "specs": [],
+        "bullets": []
+      },
+      {
+        "title": "CADRE ALUMINIUM PERFORMANT ET CONFORTABLE",
+        "intro": [
+          "Le cadre du GRVL AF est en aluminium 6061 double épaisseur afin de réduire son poids et améliorer sa nervosité, ce qui en fait un vélo particulièrement joueur.",
+          "Sa géométrie a été adaptée pour avoir une position confortable adaptée au gravel.",
+          "Le cadre accepte des pneus jusqu'à 50mm de section.",
+          "Le poids du cadre est de 1870gr en taille M."
+        ],
+        "specs": [],
+        "bullets": []
+      },
+      {
+        "title": "FOURCHE CARBONE",
+        "intro": [
+          "La fourche du GRVL AF est en carbone pour la rigidité et le dynamisme, avec un pivot aluminium pour garantir la robustesse.",
+          "Trois inserts latéraux permettent de fixer des sacoches ou portes bidons additionnels pour partir à l'aventure.",
+          "La fourche accepte des pneus jusqu'à 50mm de section.",
+          "Le cadre et la fourche sont compatibles avec garde boue et porte bagage."
+        ],
+        "specs": [],
+        "bullets": []
+      },
+      {
+        "title": "POSTE DE PILOTAGE : CINTRE ET POTENCE",
+        "intro": [
+          "Le cintre du GRVL AF est en aluminium 6061 T6 de 31.8mm de diamètre.",
+          "Le flare de 16º est idéal pour la pratique du gravel afin de garder une position confortable et une bonne maniabilité du vélo.",
+          "Le reach est de 70mm et le drop 130mm."
+        ],
+        "specs": [],
+        "bullets": [
+          "Largeur du cintre selon les tailles de vélo :",
+          "XS - 400 mm",
+          "S - 420 mm",
+          "M/L - 440 mm",
+          "XL - 460 mm",
+          "La potence est en Aluminium 6061 T6 7º/-7º",
+          "Longueur de potence selon la taille du vélo :",
+          "XS - 60 mm",
+          "S - 70 mm",
+          "M - 80 mm",
+          "L - 90 mm",
+          "XL - 100 mm"
+        ]
+      },
+      {
+        "title": "TRANSMISSION SRAM APEX 1x12 VITESSES",
+        "intro": [
+          "Ce vélo est équipé d'une transmission SRAM APEX mono plateau et 12 vitesses."
+        ],
+        "specs": [],
+        "bullets": [
+          "Shifter SRAM Apex 1x12",
+          "Pédalier SRAM Apex 1 D1 DUB WIDE 40T",
+          "Longueur de manivelle :",
+          "XS/S - 165 mm",
+          "M/L - 172,5 mm",
+          "XL - 175 mm",
+          "Dérailleur arrière SRAM Apex 12 XPLR D1",
+          "Cassette SRAM APEX XPLR PG-1231 - 12S - 11/44T",
+          "Chaîne SRAM APEX D1 12S - 114 links",
+          "Boîtier de pédalier BSA 68mm",
+          "SRAM DUB ROAD WIDE"
+        ]
+      },
+      {
+        "title": "FREINAGE HYDRAULIQUE A DISQUES",
+        "intro": [
+          "L'actionnement simultané de deux patins combinés à des possibilités de réglages très fin permettent un freinage puissant et précis."
+        ],
+        "specs": [],
+        "bullets": [
+          "Freins hydrauliques SRAM Apex D1 Flatmount",
+          "Disques avant / arrière SRAM paceline 160mm centerlock",
+          "Leviers de freins SRAM Apex D1",
+          "Pads Sram Steel-backed organic"
+        ]
+      },
+      {
+        "title": "ROUES ALUMINIUM ADAPTEES A LA PRATIQUE OFFROAD",
+        "intro": [
+          "Roues compatibles avec des pneus d'une largeur minimum de 35 mm et maximum 50 mm."
+        ],
+        "specs": [],
+        "bullets": [
+          "Jantes aluminium 6069",
+          "Largeur interne 27mm",
+          "Largeur externe 31,4mm",
+          "Hauteur de jante 19mm",
+          "28 rayons",
+          "Moyeu centerlock",
+          "Axe traversant avant 12x100mm M12x1.5",
+          "Axe traversant arrière 12x142mm M12.x1.5",
+          "Tubeless ready (kit non fourni)",
+          "Poids des roues 1877g"
+        ]
+      },
+      {
+        "title": "PNEUS HUTCHINSON TOUAREG POLYVALENTS",
+        "intro": [
+          "Poids 590g par pneu.",
+          "Les pneus sont montés en chambre à air, mais avec la possibilité de les passer en tubeless avec les valves ref 8551979 et le liquide préventif ref 8363393."
+        ],
+        "specs": [
+          {
+            "k": "mini",
+            "v": "2,5 bar / 38 psi"
+          },
+          {
+            "k": "maxi",
+            "v": "3.5 bar / 51 psi"
+          }
+        ],
+        "bullets": [
+          "Pneus Hutchinson Touareg 45x700mm",
+          "Pression en chambre à air :"
+        ]
+      },
+      {
+        "title": "POSITION",
+        "intro": [
+          "Le flex naturel de la tige de selle permis par son diamètre de 27,2 permet de filtrer les vibrations et les chocs pour plus de confort"
+        ],
+        "specs": [
+          {
+            "k": "Largeur",
+            "v": "155 mm"
+          },
+          {
+            "k": "Longueur",
+            "v": "250 mm"
+          },
+          {
+            "k": "Diamètre",
+            "v": "27,2 mm"
+          },
+          {
+            "k": "XS/S",
+            "v": "300 mm"
+          },
+          {
+            "k": "M/L/XL",
+            "v": "350 mm"
+          }
+        ],
+        "bullets": [
+          "Selle DECATHLON CONFORT 30º",
+          "Chariot acier",
+          "Tige de selle B'TWIN Aluminium 6061 T6",
+          "Hauteur :"
+        ]
+      },
+      {
+        "title": "LES PETITES CHOSES À SAVOIR CONCERNANT LE GRVL AF",
+        "intro": [],
+        "specs": [],
+        "bullets": [
+          "Votre GRVL AF est livré avec une boîte comprenant :",
+          "Des pédales plates, nous conseillons l'usage de pédales automatiques afin de pouvoir exploiter pleinement les qualités de ce vélo",
+          "2 cales de frein",
+          "1 sonnette",
+          "1 éclairage avant et arrière",
+          "1 clé dynamométrique",
+          "1 tube de graisse pour tige de selle"
+        ]
+      },
+      {
+        "title": "POIDS DU VELO",
+        "intro": [
+          "Cette configuration avec la transmission SRAM Apex pèse approximativement :",
+          "La charge maximale (utilisateur + chargement) est de 110kg quelle que soit la taille du vélo."
+        ],
+        "specs": [
+          {
+            "k": "XS",
+            "v": "10,50 Kg"
+          },
+          {
+            "k": "S",
+            "v": "10,70 Kg"
+          },
+          {
+            "k": "M",
+            "v": "10,88 Kg"
+          },
+          {
+            "k": "L",
+            "v": "10,95 Kg"
+          },
+          {
+            "k": "XL",
+            "v": "10,98 Kg"
+          }
+        ],
+        "bullets": []
+      },
+      {
+        "title": "CONSEILS D'ENTRETIEN",
+        "intro": [
+          "Nous vous recommandons de ne pas utiliser de jet haute pression lorsque vous lavez votre vélo gravel afin de ne pas le dégrader.",
+          "Nous vous conseillons de nettoyer votre Gravel  après chaque sortie, et en particulier après avoir affronté un terrain particulièrement boueux ou poussiéreux.",
+          "Par ailleurs, pensez à vérifier la pression de vos pneus ainsi que l'efficacité de vos freins avant chacune de vos sorties."
+        ],
+        "specs": [],
+        "bullets": []
+      },
+      {
+        "title": "PROTECTION DU CADRE",
+        "intro": [
+          "Dans le cadre d'une utilisation de sacoches ou autres accessoires, vous pouvez utiliser les stickers de protection transparents suivants : 8486947.",
+          "Résistent aux différences de témpératures, à l'eau, aux déchirures et aux UV."
+        ],
+        "specs": [],
+        "bullets": []
+      },
+      {
+        "title": "CHOISIR LA TAILLE DE MON VELO",
+        "intro": [
+          "Le choix de la taille d'un vélo dépend de votre taille, mais également de votre morphologie (longueur des jambes et amplitude des bras).",
+          "Si vous êtes entre 2 tailles, en prenant la plus petite, vous aurez une position plus confortable et plus maniable sur les chemins gravel."
+        ],
+        "specs": [
+          {
+            "k": "XS",
+            "v": "154 - 165 cm"
+          },
+          {
+            "k": "S",
+            "v": "165 - 173 cm"
+          },
+          {
+            "k": "M",
+            "v": "173 - 180 cm"
+          },
+          {
+            "k": "L",
+            "v": "180 - 188 cm"
+          },
+          {
+            "k": "XL",
+            "v": "188 - 200 cm"
+          }
+        ],
+        "bullets": []
+      }
+    ],
+    "sizeGuide": {
+      "title": "CHOISIR LA TAILLE DE MON VELO",
+      "rows": [
+        {
+          "size": "XS",
+          "min": 154,
+          "max": 165
+        },
+        {
+          "size": "S",
+          "min": 165,
+          "max": 173
+        },
+        {
+          "size": "M",
+          "min": 173,
+          "max": 180
+        },
+        {
+          "size": "L",
+          "min": 180,
+          "max": 188
+        },
+        {
+          "size": "XL",
+          "min": 188,
+          "max": 200
+        }
+      ],
+      "advice": [
+        "Le choix de la taille d'un vélo dépend de votre taille, mais également de votre morphologie (longueur des jambes et amplitude des bras).",
+        "Si vous êtes entre 2 tailles, en prenant la plus petite, vous aurez une position plus confortable et plus maniable sur les chemins gravel."
+      ]
+    },
+    "boxContents": {
+      "title": "LES PETITES CHOSES À SAVOIR CONCERNANT LE GRVL AF",
+      "items": [
+        "Des pédales plates, nous conseillons l'usage de pédales automatiques afin de pouvoir exploiter pleinement les qualités de ce vélo",
+        "2 cales de frein",
+        "1 sonnette",
+        "1 éclairage avant et arrière",
+        "1 clé dynamométrique",
+        "1 tube de graisse pour tige de selle"
+      ]
+    },
+    "warranty": {
+      "years": 2,
+      "lifetime": true,
+      "parts": [
+        {
+          "duration": "à vie",
+          "part": "cadre"
+        },
+        {
+          "duration": "5 ans",
+          "part": "fourche carbone"
+        },
+        {
+          "duration": "2 ans",
+          "part": "peinture et composants"
+        }
+      ]
+    },
+    "labTests": [
+      "Pour valider ce vélo Gravel nous avons réalisé de nombreux test en laboratoires et sur les routes et chemins",
+      "TESTS EN LABORATOIRE Norme ISO 4210: RIGIDITE LATERALE, ABSORPTION FRONTALE DE LA FOURCHE, CONFORT (GEOMETRIE)",
+      "TESTS TERRAINS : LONGUES DUREES, RANDO GRAVEL, de nombreuses sorties sur tous les types de terrains (route, gravier, chemin de terre, chemin agricole, sous bois, boue, rocaille..)"
+    ],
+    "care": [
+      "Après le lavage, frottez avec un chiffon sec pour éliminer toute trace d'humidité. Lubrifiez la transmission et rangez le vélo dans un endroit frais et sec, à l'abri des produits corrosifs et de l'air salin."
+    ],
+    "storage": [
+      "Stocker le vélo dans un endroit sec et tempéré.",
+      "Pour une utilisation ou un stockage en milieu salin, prévoir un lavage systématique après chaque utilisation."
+    ],
+    "usageRestriction": "Ne pas dépasser le poids maximal cycliste + équipement de 110 Kg",
+    "manualUrl": "https://cdn.decathlon-share.com/product-user-guide/620278fb514df/world-usg-multilingual-bike-manual.pdf",
+    "climate": null
+  }
+]
