@@ -1,23 +1,35 @@
-# Le Musée des Réussites de l'Humanité (2006–2046)
+# Humanity — Beyond Time
 
-De retour d'un voyage en 2046, nos souvenirs du futur s'effacent déjà. Ce musée virtuel les rassemble :
-- **6 salles thématiques** : Vivant, Planète, Numérique, Cosmos, Partage, Cabinet des curiosités
-- **Expositions permanentes ◆** : réussites réelles entre 2006 et 2026
-- **Expositions éphémères ✦** : souvenirs du futur entre 2027 et 2046
-- **Visite guidée** avec Nyx (lecture à voix haute, navigation au clavier)
-- **Frise chronologique** de 2006 à 2046
-- **Mémoire du futur** : les œuvres du futur se brouillent tant qu'on ne les a pas visitées
-- **Quiz « Passé ou futur ? »**
-- **Livre d'or du futur**, partagé entre tous les visiteurs via Supabase
+Musée numérique immersif des réussites de l'Humanité, en deux mondes :
 
-## Accessibilité
-HTML sémantique, navigation au clavier, ARIA, `prefers-reduced-motion`, ainsi qu'un panneau de réglages (contraste, taille du texte, espacement, animations, effacement).
+- **Le Passé (2006–2026)** : 48 réalisations réelles, datées (invention, découverte, lancement, autorisation ou jalon) et sourcées.
+- **Le Futur (2027–2046)** : 22 concepts imaginés, toujours signalés comme tels, avec hologrammes 3D, bénéfices, risques et niveau de maturité.
 
-## Technique
-Site statique (HTML, CSS et JavaScript, sans build), déployé sur Vercel.
+Fonctions : portail temporel animé (son synthétisé, coupure du son, option « passer »), mémoire du futur, défi « passé ou futur ? », plan holographique interactif, chronologies, laboratoire d'innovation modéré, guide Nyx (IA côté serveur + moteur local), favoris et notes, panneau d'accessibilité, tableau d'administration protégé.
 
-### Supabase (livre d'or partagé)
-1. Exécuter `supabase/migrations/001_souvenirs.sql` sur le projet.
-2. Renseigner `supabaseUrl` et la clé publique (`publishable` ou `anon`) dans `config.js`.
+## Pile technique
+- Vite + React + TypeScript, react-router, three.js (chargé seulement dans l'aile du futur)
+- Supabase : Postgres + RLS, Auth, Storage (`supabase/migrations/`)
+- Vercel : site statique + fonction serveur `api/nyx.ts`
 
-Sans configuration, le livre d'or est enregistré dans le navigateur.
+## Développement
+```bash
+npm install
+npm run dev
+```
+
+## Configuration
+| Variable | Où | Rôle |
+|---|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | facultatif (valeurs publiques par défaut dans `src/lib/supabase.ts`) | client Supabase |
+| `ANTHROPIC_API_KEY` | Vercel → Environment Variables (**serveur uniquement**) | réponses IA de Nyx ; sans clé, Nyx utilise son moteur local |
+
+Aucune clé secrète n'est présente dans le frontend : la clé publiable Supabase est protégée par RLS, la clé `service_role` n'est jamais utilisée.
+
+## Administration
+1. Créer un compte sur `/admin`.
+2. Ajouter son identifiant à `public.admins` (SQL Editor) : `insert into public.admins (user_id) values ('<uuid>');`
+3. Toutes les écritures sont vérifiées par `public.is_admin()` dans les politiques RLS.
+
+## Contenu
+`src/data/seed.js` contient le contenu initial (copie de secours hors ligne). `npm run seed:sql` régénère les lots SQL d'import (`supabase/seed-batches/`, idempotents).
