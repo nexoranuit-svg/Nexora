@@ -1,13 +1,11 @@
 import type { World } from "../lib/content";
+import { useI18n } from "../i18n";
 
 export default function Badge({ world }: { world: World }) {
+  const { t } = useI18n();
   return world === "past" ? (
-    <span className="badge badge-verified" title="Réalisation réelle, datée et sourcée">
-      <span aria-hidden="true">✓</span> Verified historical achievement
-    </span>
+    <span className="badge badge-verified" title={t("badgeRealTitle")}><span aria-hidden="true">✓</span> {t("badgeReal")}</span>
   ) : (
-    <span className="badge badge-concept" title="Invention imaginée : elle n'existe pas aujourd'hui">
-      <span aria-hidden="true">✦</span> Future concept
-    </span>
+    <span className="badge badge-concept" title={t("badgeConceptTitle")}><span aria-hidden="true">✦</span> {t("badgeConcept")}</span>
   );
 }

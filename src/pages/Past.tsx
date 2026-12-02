@@ -1,135 +1,113 @@
 import { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PastCard } from "../components/Cards";
-import Badge from "../components/Badge";
-import Figure from "../components/Figure";
-import { DATE_TYPE_LABEL, normalize, pathOf } from "../lib/content";
+import { PAST, hallOf, hallsOf, haystack, normalize, pathOf } from "../lib/content";
 import { useStore } from "../lib/store";
+import { useI18n } from "../i18n";
 import "../styles/past.css";
 
-const countriesOf = (s: string) => s.split(/\s*[/,]\s*|\s+et\s+/).map((x) => x.replace(/\(.*\)/, "").trim()).filter(Boolean);
-
 export default function Past() {
-  const { content } = useStore();
+  const { t, tl } = useI18n();
+  const { favorites } = useStore();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
-  const cat = params.get("salle") ?? "all";
-  const country = params.get("pays") ?? "all";
-  const from = Number(params.get("de") ?? 2006);
-  const to = Number(params.get("a") ?? 2026);
+  const hall = params.get("salle") ?? "all";
+  const view = params.get("vue") === "frise" ? "timeline" : "grid";
+  const favOnly = params.get("fav") === "1";
   const set = (k: string, v: string | null) => {
     const p = new URLSearchParams(params);
-    if (v === null || v === "" || v === "all") p.delete(k); else p.set(k, v);
+    if (!v || v === "all") p.delete(k); else p.set(k, v);
     setParams(p, { replace: true });
   };
 
-  useEffect(() => { document.title = "Le Passé · Chroniques de l'Humanité 2006–2026"; }, []);
+  useEffect(() => { document.title = `${t("pastTitle")} · ${t("siteName")}`; }, [t]);
 
-  const past = useMemo(() => (content?.inventions ?? []).filter((i) => i.world === "past").sort((a, b) => a.year - b.year || a.sort - b.sort), [content]);
-  const countries = useMemo(() => [...new Set(past.flatMap((p) => countriesOf(p.country)))].sort((a, b) => a.localeCompare(b, "fr")), [past]);
-  const cats = content?.categories ?? [];
-  const catLabel = (id: string) => cats.find((c) => c.id === id)?.label;
-
-  const list = past.filter((i) =>
-    (cat === "all" || i.category_id === cat) &&
-    (country === "all" || countriesOf(i.country).includes(country)) &&
-    i.year >= Math.min(from, to) && i.year <= Math.max(from, to) &&
-    (!q || normalize(`${i.title} ${i.summary} ${i.inventor} ${i.country} ${i.year}`).includes(normalize(q))));
+  const halls = hallsOf("past");
+  const list = useMemo(() => {
+    const nq = normalize(q.trim());
+    return PAST.filter((i) => (hall === "all" || i.hall === hall) && (!favOnly || favorites.has(i.slug)) && (!nq || haystack(i).includes(nq)));
+  }, [q, hall, favOnly, favorites]);
+  const current = hall === "all" ? null : hallOf(hall);
+  const filtered = !!q || hall !== "all" || favOnly;
   const years = [...new Set(list.map((i) => i.year))];
-  const filtered = q || cat !== "all" || country !== "all" || from !== 2006 || to !== 2026;
-
-  if (!content) return <div className="loading" role="status">Ouverture des archives…</div>;
-  const featured = past.filter((p) => p.featured);
-  const [lead, ...side] = featured;
 
   return (
     <div className="past">
-      <section className="masthead wrap">
-        <p className="mast-top"><span>Édition spéciale</span><span>Archives vérifiées</span><span>2006 — 2026</span></p>
-        <h1>Chroniques de l'Humanité</h1>
-        <p className="mast-sub">Vingt années de réussites réelles, datées et sourcées · {past.length} réalisations · {cats.length} salles</p>
-        <div className="row center">
-          <Link to="/futur" className="btn-past">Franchir le portail vers 2046 →</Link>
-          <button className="btn-past ghost" onClick={() => window.dispatchEvent(new CustomEvent("nyx:open"))}>Demander à Nyx</button>
+      <section className="past-hero">
+        <div className="wrap">
+          <p className="kicker">{t("pastKicker")}</p>
+          <h1>{t("pastTitle")}</h1>
+          <p className="past-lead">{t("pastLead")}</p>
+          <div className="row">
+            <Link to="/futur" className="btn">{t("portalCta")} <span className="flip" aria-hidden="true">→</span></Link>
+            <Link to="/#machine" className="btn-ghost">⧗ {t("navMachine")}</Link>
+          </div>
         </div>
       </section>
 
-      {lead && !filtered && (
-        <section className="wrap front" aria-labelledby="front-title">
-          <h2 id="front-title" className="sr">À la une</h2>
-          <article className="front-lead">
-            <Figure inv={lead} size="hero" caption />
-            <div>
-              <p className="p-card-meta"><span className="p-year">{lead.year}</span><span className="p-type">{DATE_TYPE_LABEL[lead.date_type]}</span></p>
-              <h3><Link to={pathOf(lead)}>{lead.title}</Link></h3>
-              <p className="dropcap">{lead.story}</p>
-              <Badge world="past" />
-            </div>
-          </article>
-          <div className="front-side">
-            {side.map((s) => (
-              <article key={s.slug} className="front-brief">
-                <p className="p-card-meta"><span className="p-year">{s.year}</span><span>{catLabel(s.category_id)}</span></p>
-                <h3><Link to={pathOf(s)}>{s.title}</Link></h3>
-                <p>{s.summary}</p>
-              </article>
-            ))}
+      <section className="wrap halls" aria-label={t("factHall")}>
+        <div className="hall-tiles" role="group" aria-label={t("factHall")}>
+          <button className={`hall-tile ${hall === "all" ? "on" : ""}`} aria-pressed={hall === "all"} onClick={() => set("salle", null)}>
+            <span className="hall-ico" aria-hidden="true">🏛</span>
+            <strong>{t("allHalls")}</strong>
+            <small>{t("hallCount", { n: PAST.length })}</small>
+          </button>
+          {halls.map((h) => (
+            <button key={h.id} className={`hall-tile ${hall === h.id ? "on" : ""}`} data-hall={h.id} aria-pressed={hall === h.id} onClick={() => set("salle", h.id)}>
+              <span className="hall-ico" aria-hidden="true">{h.icon}</span>
+              <strong>{tl(h.name)}</strong>
+              <small>{t("hallCount", { n: PAST.filter((i) => i.hall === h.id).length })}</small>
+            </button>
+          ))}
+        </div>
+        {current && (
+          <div className="hall-intro" key={current.id}>
+            <p>{tl(current.intro)}</p>
+            <Link to={`/futur?galerie=${current.twin}`} className="chip">✦ {t("twinToFuture")} · {tl(hallOf(current.twin).name)}</Link>
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       <section className="wrap archive" aria-labelledby="arch-title">
-        <h2 id="arch-title" className="rule-title"><span>Les archives</span></h2>
-        <form className="past-filters" role="search" onSubmit={(e) => e.preventDefault()}>
-          <label>
-            <span>Recherche</span>
-            <input type="search" value={q} onChange={(e) => set("q", e.target.value)} placeholder="Invention, personne, pays…" />
+        <h2 id="arch-title" className="sr">{t("pastTitle")}</h2>
+        <form className="toolbar" role="search" onSubmit={(e) => e.preventDefault()}>
+          <label className="search">
+            <span className="sr">{t("search")}</span>
+            <span aria-hidden="true" className="search-ico">⌕</span>
+            <input type="search" value={q} onChange={(e) => set("q", e.target.value)} placeholder={t("searchPh")} />
           </label>
-          <label>
-            <span>Salle</span>
-            <select value={cat} onChange={(e) => set("salle", e.target.value)}>
-              <option value="all">Toutes les salles</option>
-              {cats.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>Pays</span>
-            <select value={country} onChange={(e) => set("pays", e.target.value)}>
-              <option value="all">Tous les pays</option>
-              {countries.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
-          <fieldset className="years">
-            <legend>Années</legend>
-            <label><span className="sr">De</span>
-              <select value={from} onChange={(e) => set("de", e.target.value === "2006" ? null : e.target.value)}>
-                {Array.from({ length: 21 }, (_, i) => 2006 + i).map((y) => <option key={y}>{y}</option>)}
-              </select>
-            </label>
-            <span aria-hidden="true">→</span>
-            <label><span className="sr">À</span>
-              <select value={to} onChange={(e) => set("a", e.target.value === "2026" ? null : e.target.value)}>
-                {Array.from({ length: 21 }, (_, i) => 2006 + i).map((y) => <option key={y}>{y}</option>)}
-              </select>
-            </label>
-          </fieldset>
-          {filtered && <button type="button" className="link-btn" onClick={() => setParams({}, { replace: true })}>Effacer les filtres</button>}
+          <button type="button" className={`chip ${favOnly ? "on" : ""}`} aria-pressed={favOnly} onClick={() => set("fav", favOnly ? null : "1")}>♥ {t("favOnly")}</button>
+          <div className="seg" role="group" aria-label={t("viewLabel")}>
+            <button type="button" aria-pressed={view === "grid"} onClick={() => set("vue", null)}>▦ {t("viewGrid")}</button>
+            <button type="button" aria-pressed={view === "timeline"} onClick={() => set("vue", "frise")}>⋮ {t("viewTimeline")}</button>
+          </div>
+          {filtered && <button type="button" className="link-btn" onClick={() => setParams(view === "timeline" ? { vue: "frise" } : {}, { replace: true })}>{t("reset")}</button>}
         </form>
-        <p className="muted" aria-live="polite">{list.length} réalisation{list.length > 1 ? "s" : ""}</p>
+        <p className="muted" aria-live="polite">{t("results", { n: list.length })}</p>
 
-        <nav className="year-strip" aria-label="Aller à une année">
-          {years.map((y) => <a key={y} href={`#y${y}`}>{y}</a>)}
-        </nav>
-
-        {years.map((y) => (
-          <section key={y} id={`y${y}`} className="year-block" aria-labelledby={`yh${y}`}>
-            <h3 id={`yh${y}`} className="year-head">{y}</h3>
-            <div className="p-grid">
-              {list.filter((i) => i.year === y).map((i) => <PastCard key={i.slug} inv={i} catLabel={catLabel(i.category_id)} />)}
-            </div>
-          </section>
-        ))}
-        {!list.length && <p>Aucune réalisation ne correspond à ces critères.</p>}
+        {view === "grid" ? (
+          <div className="p-grid">{list.map((i) => <PastCard key={i.slug} item={i} showHall={hall === "all"} />)}</div>
+        ) : (
+          <ol className="frise">
+            {years.map((y) => (
+              <li key={y} className="frise-year">
+                <span className="frise-dot" aria-hidden="true" />
+                <h3>{y}</h3>
+                <ul>
+                  {list.filter((i) => i.year === y).map((i) => (
+                    <li key={i.slug}>
+                      <Link to={pathOf(i)} className="frise-item">
+                        <span className="frise-ico" aria-hidden="true">{i.icon}</span>
+                        <span><strong>{tl(i.title)}</strong><small>{tl(i.date)}</small></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        )}
+        {!list.length && <p className="empty">{t("noResults")}</p>}
       </section>
     </div>
   );

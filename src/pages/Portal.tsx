@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../lib/store";
+import { FUTURE_ITEMS, MUSEUM, PAST } from "../lib/content";
 import { portalSound, setMuted } from "../lib/sound";
+import { useI18n } from "../i18n";
+import LangSwitch from "../components/LangSwitch";
+import TimeMachine from "../components/TimeMachine";
 import "../styles/portal.css";
 
 type Phase = "idle" | "ignite" | "gather" | "count" | "arrive";
 
 export default function Portal() {
   const nav = useNavigate();
+  const { hash } = useLocation();
   const { prefs, setPref, restore } = useStore();
+  const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [year, setYear] = useState(2026);
@@ -17,7 +23,10 @@ export default function Portal() {
   const stopSound = useRef<() => void>(() => {});
 
   useEffect(() => { phaseRef.current = phase; }, [phase]);
-  useEffect(() => { document.title = "Humanity — Beyond Time"; }, []);
+  useEffect(() => { document.title = `${t("siteName")} · ${t("siteTag")}`; }, [t]);
+  useEffect(() => {
+    if (hash === "#machine") requestAnimationFrame(() => document.getElementById("machine")?.scrollIntoView({ behavior: prefs.calm ? "auto" : "smooth" }));
+  }, [hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Particle field (2D canvas, cheap on mobile). Static frame when motion is reduced.
   useEffect(() => {
@@ -94,42 +103,52 @@ export default function Portal() {
   const active = phase !== "idle";
 
   return (
-    <div className={`portal phase-${phase}`}>
-      <canvas ref={canvas} className="portal-canvas" aria-hidden="true" />
-      <div className="portal-ring" aria-hidden="true"><span /><span /><span /></div>
+    <>
+      <div className={`portal phase-${phase}`}>
+        <canvas ref={canvas} className="portal-canvas" aria-hidden="true" />
+        <div className="portal-ring" aria-hidden="true"><span /><span /><span /></div>
 
-      <div className="portal-top">
-        <button className="chip" aria-pressed={!prefs.sound} onClick={() => setPref("sound", !prefs.sound)}>
-          {prefs.sound ? "🔊 Son activé" : "🔇 Son coupé"}
-        </button>
-        {active && <button className="chip" onClick={arrive}>Passer l'animation ⏭</button>}
-      </div>
-
-      {!active ? (
-        <section className="portal-content">
-          <p className="portal-kicker">Le musée des réussites de l'Humanité</p>
-          <h1 className="portal-title"><span>Humanity</span> <em>—</em> <span>Beyond Time</span></h1>
-          <p className="portal-lead">Explore what humanity has achieved and discover what the future could become.</p>
-          <p className="portal-lead fr">Explorez ce que l'humanité a accompli, et découvrez ce que le futur pourrait devenir.</p>
-          <button className="portal-cta" onClick={enter} autoFocus>
-            <span>Enter the time portal</span>
+        <div className="portal-top">
+          <LangSwitch />
+          <button className="chip" aria-pressed={!prefs.sound} onClick={() => setPref("sound", !prefs.sound)}>
+            <span aria-hidden="true">{prefs.sound ? "🔊" : "🔇"}</span> {prefs.sound ? t("soundOn") : t("soundOff")}
           </button>
-          <nav className="portal-alt" aria-label="Autres entrées">
-            <Link to="/passe">Explorer le passé · 2006–2026</Link>
-            <Link to="/labo">Laboratoire d'innovation</Link>
-          </nav>
-        </section>
-      ) : (
-        <section className="portal-seq" aria-live="assertive">
-          <p className="portal-status">
-            {phase === "ignite" && "Allumage du portail…"}
-            {phase === "gather" && "Rassemblement de l'énergie temporelle…"}
-            {(phase === "count" || phase === "arrive") && "Saut temporel en cours"}
-          </p>
-          <p className="portal-year" aria-label={`Année ${year}`}>{year}</p>
-        </section>
-      )}
-      <div className="portal-flash" aria-hidden="true" />
-    </div>
+          {active && <button className="chip" onClick={arrive}>{t("skipAnim")} <span aria-hidden="true">⏭</span></button>}
+        </div>
+
+        {!active ? (
+          <section className="portal-content">
+            <p className="portal-kicker">{t("siteTag")}</p>
+            <h1 className="portal-title">{t("siteName")}</h1>
+            <p className="portal-lead">{t("portalLead")}</p>
+            <ul className="portal-stats">
+              <li><strong>{PAST.length}</strong> <span>{t("statReal")}</span></li>
+              <li><strong>{FUTURE_ITEMS.length}</strong> <span>{t("statFuture")}</span></li>
+              <li><strong>{MUSEUM.halls.length}</strong> <span>{t("statHalls")}</span></li>
+            </ul>
+            <button className="portal-cta" onClick={enter} autoFocus>
+              <span>{t("portalCta")}</span>
+            </button>
+            <nav className="portal-alt" aria-label={t("navMain")}>
+              <Link to="/passe"><span aria-hidden="true">🏛</span> {t("portalPast")} · 2006–2026</Link>
+              <a href="#machine"><span aria-hidden="true">⧗</span> {t("portalMachine")}</a>
+              <Link to="/labo"><span aria-hidden="true">🧪</span> {t("navLab")}</Link>
+            </nav>
+          </section>
+        ) : (
+          <section className="portal-seq" aria-live="assertive">
+            <p className="portal-status">
+              {phase === "ignite" && t("seqIgnite")}
+              {phase === "gather" && t("seqGather")}
+              {(phase === "count" || phase === "arrive") && t("seqJump")}
+            </p>
+            <p className="portal-year" aria-label={t("yearAria", { y: year })}>{year}</p>
+          </section>
+        )}
+        {!active && <a className="portal-scroll" href="#machine" aria-label={t("scrollHint")}><span aria-hidden="true" /></a>}
+        <div className="portal-flash" aria-hidden="true" />
+      </div>
+      <TimeMachine />
+    </>
   );
 }

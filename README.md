@@ -5,12 +5,12 @@ Musée numérique immersif des réussites de l'Humanité, en deux mondes :
 - **Le Passé (2006–2026)** : 48 réalisations réelles, datées (invention, découverte, lancement, autorisation ou jalon) et sourcées.
 - **Le Futur (2027–2046)** : 22 concepts imaginés, toujours signalés comme tels, avec hologrammes 3D, bénéfices, risques et niveau de maturité.
 
-Fonctions : portail temporel animé (son synthétisé, coupure du son, option « passer »), mémoire du futur, défi « passé ou futur ? », plan holographique interactif, chronologies, laboratoire d'innovation modéré, guide Nyx (IA côté serveur + moteur local), favoris et notes, panneau d'accessibilité, tableau d'administration protégé.
+Fonctions : site bilingue français / arabe (bascule FR / ع, mise en page entièrement de droite à gauche en arabe), portail temporel animé, machine à voyager dans le temps interactive (2006 → 2046), salles et galeries filtrables, vue galerie ou frise, fiches avec navigation clavier, hologrammes 3D, mémoire du futur, défi « réel ou imaginé ? », laboratoire d'innovation modéré, favoris et notes (sur l'appareil), panneau d'accessibilité, tableau d'administration protégé.
 
 ## Pile technique
 - Vite + React + TypeScript, react-router, three.js (chargé seulement dans l'aile du futur)
 - Supabase : Postgres + RLS, Auth, Storage (`supabase/migrations/`)
-- Vercel : site statique + fonction serveur `api/nyx.ts`
+- Vercel : site statique (aucune fonction serveur, aucune clé d'API)
 
 ## Développement
 ```bash
@@ -22,7 +22,6 @@ npm run dev
 | Variable | Où | Rôle |
 |---|---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | facultatif (valeurs publiques par défaut dans `src/lib/supabase.ts`) | client Supabase |
-| `ANTHROPIC_API_KEY` | Vercel → Environment Variables (**serveur uniquement**) | réponses IA de Nyx ; sans clé, Nyx utilise son moteur local |
 
 Aucune clé secrète n'est présente dans le frontend : la clé publiable Supabase est protégée par RLS, la clé `service_role` n'est jamais utilisée.
 
@@ -32,4 +31,4 @@ Aucune clé secrète n'est présente dans le frontend : la clé publiable Supaba
 3. Toutes les écritures sont vérifiées par `public.is_admin()` dans les politiques RLS.
 
 ## Contenu
-`src/data/seed.js` contient le contenu initial (copie de secours hors ligne). `npm run seed:sql` régénère les lots SQL d'import (`supabase/seed-batches/`, idempotents).
+La collection (35 réalisations réelles sourcées + 19 scénarios imaginés, en français et en arabe) est dans `src/data/` (`history.ts`, `extras.ts`, `future.ts`). Les anciennes lignes de la table `inventions` sont conservées dans Supabase mais ne sont plus affichées.

@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { initialContent, loadContent, type Content, type Invention } from "./content";
-import { ensureVisitorSession, supabase } from "./supabase";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Exhibit } from "./content";
+import { supabase } from "./supabase";
+import { useI18n } from "../i18n";
 
 const PREFIX = "musee2046:";
 export const local = {
@@ -10,30 +11,27 @@ export const local = {
   set(k: string, v: unknown) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch { /* quota / private mode */ } },
 };
 
-export interface Prefs { contrast: boolean; readable: boolean; calm: boolean; nofade: boolean; scale: number; sound: boolean; voice: boolean }
+export interface Prefs { contrast: boolean; readable: boolean; calm: boolean; nofade: boolean; scale: number; sound: boolean }
 const DEFAULT_PREFS: Prefs = {
-  contrast: false, readable: false, nofade: false, scale: 1, sound: true, voice: false,
+  contrast: false, readable: false, nofade: false, scale: 1, sound: true,
   calm: typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
 
 interface Progress { memory: number; visited: string[]; tour_done: boolean; challenges: number }
 
 interface Store {
-  content: Content | null;
-  bySlug: Map<string, Invention>;
   prefs: Prefs;
   setPref: <K extends keyof Prefs>(k: K, v: Prefs[K]) => void;
   progress: Progress;
   restore: (amount: number, reason?: string) => void;
   decay: (amount: number) => void;
-  visit: (inv: Invention) => void;
-  completeTour: () => void;
+  visit: (e: Exhibit) => void;
   winChallenge: () => void;
+  /** Favourites and ratings stay on this device (no account needed). */
   favorites: Set<string>;
-  toggleFavorite: (inv: Invention) => void;
+  toggleFavorite: (e: Exhibit) => void;
   myRatings: Record<string, number>;
-  rate: (inv: Invention, score: number) => Promise<void>;
-  ratingStats: Record<string, { average: number; votes: number }>;
+  rate: (e: Exhibit, score: number) => void;
   toast: string | null;
   notify: (msg: string) => void;
 }
@@ -46,29 +44,13 @@ export const useStore = () => {
 };
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<Content | null>(() => initialContent());
+  const { t } = useI18n();
   const [prefs, setPrefs] = useState<Prefs>(() => ({ ...DEFAULT_PREFS, ...local.get("prefs", {}) }));
   const [progress, setProgress] = useState<Progress>(() => ({ memory: 100, visited: [], tour_done: false, challenges: 0, ...local.get("progress", {}) }));
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(local.get<string[]>("favorites", [])));
   const [myRatings, setMyRatings] = useState<Record<string, number>>(() => local.get("ratings", {}));
-  const [ratingStats, setRatingStats] = useState<Record<string, { average: number; votes: number }>>({});
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number>();
-
-  useEffect(() => { loadContent().then(setContent); }, []);
-
-  const bySlug = useMemo(() => new Map((content?.inventions ?? []).map((i) => [i.slug, i])), [content]);
-
-  // Rating averages (public RPC that exposes only aggregates).
-  useEffect(() => {
-    if (content?.origin !== "supabase") return;
-    supabase.rpc("rating_stats").then(({ data }) => {
-      if (!data) return;
-      const out: Record<string, { average: number; votes: number }> = {};
-      for (const r of data as any[]) out[r.invention_id] = { average: Number(r.average), votes: Number(r.votes) };
-      setRatingStats(out);
-    });
-  }, [content?.origin]);
 
   // Accessibility prefs → <html> attributes.
   useEffect(() => {
@@ -82,18 +64,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { local.set("progress", progress); }, [progress]);
 
-  // Sync progress to Supabase when the visitor already has a session (debounced).
+  // Sync progress to Supabase only when the visitor already has a session (debounced, RLS: own row only).
   useEffect(() => {
-    const t = window.setTimeout(async () => {
-      const { data } = await supabase.auth.getSession();
-      const uid = data.session?.user.id;
-      if (!uid) return;
-      await supabase.from("progress").upsert({
-        user_id: uid, memory: Math.round(progress.memory), visited: progress.visited,
-        tour_done: progress.tour_done, challenges: progress.challenges, updated_at: new Date().toISOString(),
-      });
+    const id = window.setTimeout(async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        const uid = data.session?.user.id;
+        if (!uid) return;
+        await supabase.from("progress").upsert({
+          user_id: uid, memory: Math.round(progress.memory), visited: progress.visited,
+          tour_done: progress.tour_done, challenges: progress.challenges, updated_at: new Date().toISOString(),
+        });
+      } catch { /* offline: the local copy is enough */ }
     }, 4000);
-    return () => clearTimeout(t);
+    return () => clearTimeout(id);
   }, [progress.visited.length, progress.tour_done, progress.challenges, Math.round(progress.memory / 10)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const notify = useCallback((msg: string) => {
@@ -106,55 +90,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const clamp = (n: number) => Math.max(0, Math.min(100, n));
   const restore = useCallback((amount: number, reason?: string) => {
     setProgress((p) => ({ ...p, memory: clamp(p.memory + amount) }));
-    if (reason) notify(`${reason} · mémoire du futur +${amount} %`);
-  }, [notify]);
+    if (reason) notify(t("memRestored", { r: reason, n: amount }));
+  }, [notify, t]);
   const decay = useCallback((amount: number) => setProgress((p) => ({ ...p, memory: clamp(p.memory - amount) })), []);
-  const visit = useCallback((inv: Invention) => {
+  const visit = useCallback((e: Exhibit) => {
     setProgress((p) => {
-      if (inv.world !== "future") return p.visited.includes(inv.slug) ? p : { ...p, visited: [...p.visited, inv.slug] };
-      return { ...p, visited: p.visited.includes(inv.slug) ? p.visited : [...p.visited, inv.slug], memory: clamp(p.memory + 8) };
+      const visited = p.visited.includes(e.slug) ? p.visited : [...p.visited, e.slug];
+      return e.world === "future" ? { ...p, visited, memory: clamp(p.memory + 8) } : visited === p.visited ? p : { ...p, visited };
     });
   }, []);
-  const completeTour = useCallback(() => {
-    setProgress((p) => ({ ...p, tour_done: true, memory: 100 }));
-    notify("Visite terminée : la mémoire du futur est entièrement restaurée.");
-  }, [notify]);
   const winChallenge = useCallback(() => setProgress((p) => ({ ...p, challenges: p.challenges + 1, memory: clamp(p.memory + 5) })), []);
 
-  const toggleFavorite = useCallback(async (inv: Invention) => {
-    const next = new Set(favorites);
-    const adding = !next.has(inv.slug);
-    adding ? next.add(inv.slug) : next.delete(inv.slug);
-    setFavorites(next);
-    local.set("favorites", [...next]);
-    notify(adding ? "Ajouté à vos favoris" : "Retiré de vos favoris");
-    if (content?.origin !== "supabase") return;
-    const uid = await ensureVisitorSession();
-    if (!uid) return;
-    if (adding) await supabase.from("favorites").upsert({ user_id: uid, invention_id: inv.id });
-    else await supabase.from("favorites").delete().eq("user_id", uid).eq("invention_id", inv.id);
-  }, [favorites, content?.origin, notify]);
+  const toggleFavorite = useCallback((e: Exhibit) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      const adding = !next.has(e.slug);
+      adding ? next.add(e.slug) : next.delete(e.slug);
+      local.set("favorites", [...next]);
+      notify(t(adding ? "favAdded" : "favRemoved"));
+      return next;
+    });
+  }, [notify, t]);
 
-  const rate = useCallback(async (inv: Invention, score: number) => {
-    const next = { ...myRatings, [inv.slug]: score };
-    setMyRatings(next);
-    local.set("ratings", next);
-    if (content?.origin !== "supabase") { notify("Note enregistrée sur cet appareil"); return; }
-    const uid = await ensureVisitorSession();
-    if (!uid) { notify("Note enregistrée sur cet appareil"); return; }
-    const { error } = await supabase.from("ratings").upsert({ user_id: uid, invention_id: inv.id, score });
-    notify(error ? "Note enregistrée sur cet appareil" : "Merci pour votre note !");
-    const { data } = await supabase.rpc("rating_stats");
-    if (data) {
-      const out: Record<string, { average: number; votes: number }> = {};
-      for (const r of data as any[]) out[r.invention_id] = { average: Number(r.average), votes: Number(r.votes) };
-      setRatingStats(out);
-    }
-  }, [myRatings, content?.origin, notify]);
+  const rate = useCallback((e: Exhibit, score: number) => {
+    setMyRatings((prev) => {
+      const next = { ...prev, [e.slug]: score };
+      local.set("ratings", next);
+      return next;
+    });
+    notify(t("rated"));
+  }, [notify, t]);
 
-  const value: Store = {
-    content, bySlug, prefs, setPref, progress, restore, decay, visit, completeTour, winChallenge,
-    favorites, toggleFavorite, myRatings, rate, ratingStats, toast, notify,
-  };
+  const value: Store = { prefs, setPref, progress, restore, decay, visit, winChallenge, favorites, toggleFavorite, myRatings, rate, toast, notify };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

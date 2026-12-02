@@ -1,16 +1,14 @@
 {
   "name": "musee-humanite",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "seed:sql": "node scripts/seed-json-sql.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.16.0",
     "@supabase/supabase-js": "^2.120.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

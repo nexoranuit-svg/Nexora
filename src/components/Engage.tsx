@@ -1,22 +1,29 @@
-import type { Invention } from "../lib/content";
+import type { Exhibit } from "../lib/content";
 import { useStore } from "../lib/store";
+import { useI18n } from "../i18n";
 
-export default function Engage({ inv }: { inv: Invention }) {
-  const { favorites, toggleFavorite, myRatings, rate, ratingStats } = useStore();
-  const fav = favorites.has(inv.slug);
-  const mine = myRatings[inv.slug] ?? 0;
-  const stats = ratingStats[inv.id];
+export default function Engage({ item }: { item: Exhibit }) {
+  const { favorites, toggleFavorite, myRatings, rate, notify } = useStore();
+  const { t } = useI18n();
+  const fav = favorites.has(item.slug);
+  const mine = myRatings[item.slug] ?? 0;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); notify(t("copied")); }
+    catch { notify(t("copyFailed")); }
+  };
   return (
     <div className="engage">
-      <button className={`btn-ghost fav ${fav ? "on" : ""}`} aria-pressed={fav} onClick={() => toggleFavorite(inv)}>
-        <span aria-hidden="true">{fav ? "♥" : "♡"}</span> {fav ? "Dans mes favoris" : "Ajouter aux favoris"}
-      </button>
+      <div className="row">
+        <button className={`btn-ghost fav ${fav ? "on" : ""}`} aria-pressed={fav} onClick={() => toggleFavorite(item)}>
+          <span aria-hidden="true">{fav ? "♥" : "♡"}</span> {fav ? t("favOn") : t("favAdd")}
+        </button>
+        <button className="btn-ghost" onClick={copy}><span aria-hidden="true">🔗</span> {t("share")}</button>
+      </div>
       <fieldset className="stars">
-        <legend>Votre note</legend>
+        <legend>{t("yourRating")}</legend>
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" className={n <= mine ? "on" : ""} aria-pressed={n === mine} aria-label={`${n} sur 5`} onClick={() => rate(inv, n)}>★</button>
+          <button key={n} type="button" className={n <= mine ? "on" : ""} aria-pressed={n === mine} aria-label={t("ratingOf", { n })} onClick={() => rate(item, n)}>★</button>
         ))}
-        {stats && <span className="muted">Moyenne {stats.average.toFixed(1)} / 5 ({stats.votes} vote{stats.votes > 1 ? "s" : ""})</span>}
       </fieldset>
     </div>
   );
