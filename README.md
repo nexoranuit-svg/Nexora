@@ -67,4 +67,4 @@ Accessibilité : clavier, lien d'évitement, focus visible, RTL, `prefers-reduce
 
 Vercel, projet `nexora-2026` (intégration Git) : `humanity-2046` → Preview, `main` → Production. Site statique, routage `#/…`.
 Les anciens liens (`#/work/<id>`, `#/years/…`, `#/3d`…) redirigent vers les nouvelles pages.
-Version précédente conservée : tag Git `pre-lean-2046` et l'ancien déploiement de production sur Vercel.
+Version précédente conservée : branche Git `backup/pre-lean-2046` (commit 4dc3549) et l'ancien déploiement de production sur Vercel.
