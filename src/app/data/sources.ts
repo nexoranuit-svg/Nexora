@@ -1,0 +1,60 @@
+import type { Source } from './types';
+
+/*
+ * Every reference used by the museum, checked on 3 December 2026:
+ *  - DOI links: resolved through doi.org and metadata (title, authors, journal, year) read from Crossref;
+ *  - other links: page opened and title read (HTTP 200).
+ * Authors are copied from the publication; `null` means the page names no individual author.
+ */
+const nobel = (title: string, year: number, path: string, body: string): Source => ({
+  title, author: null, publisher: `NobelPrize.org — ${body}`, year, url: `https://www.nobelprize.org/prizes/${path}/press-release/`, kind: 'institution',
+});
+
+export const S = {
+  appleIphone: { title: 'Apple Reinvents the Phone with iPhone', author: null, publisher: 'Apple Newsroom', year: 2007, url: 'https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/', kind: 'institution' },
+  suriJack: { title: 'The long-run poverty and gender impacts of mobile money', author: 'Tavneet Suri, William Jack', publisher: 'Science, vol. 354', year: 2016, url: 'https://doi.org/10.1126/science.aah5309', kind: 'paper' },
+  alexnet: { title: 'ImageNet Classification with Deep Convolutional Neural Networks', author: 'Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton', publisher: 'Advances in Neural Information Processing Systems 25 (NeurIPS 2012)', year: 2012, url: 'https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html', kind: 'paper' },
+  nobelPhys2024: nobel('Press release: The Nobel Prize in Physics 2024', 2024, 'physics/2024', 'The Royal Swedish Academy of Sciences'),
+  jumper: { title: 'Highly accurate protein structure prediction with AlphaFold', author: 'John Jumper, Richard Evans, Alexander Pritzel et al.', publisher: 'Nature, vol. 596', year: 2021, url: 'https://doi.org/10.1038/s41586-021-03819-2', kind: 'paper' },
+  nobelChem2024: nobel('Press release: The Nobel Prize in Chemistry 2024', 2024, 'chemistry/2024', 'The Royal Swedish Academy of Sciences'),
+  jinek: { title: 'A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity', author: 'Martin Jinek, Krzysztof Chylinski, Ines Fonfara, Michael Hauer, Jennifer A. Doudna, Emmanuelle Charpentier', publisher: 'Science, vol. 337', year: 2012, url: 'https://doi.org/10.1126/science.1225829', kind: 'paper' },
+  nobelChem2020: nobel('Press release: The Nobel Prize in Chemistry 2020', 2020, 'chemistry/2020', 'The Royal Swedish Academy of Sciences'),
+  nobelMed2023: nobel('Press release: The Nobel Prize in Physiology or Medicine 2023', 2023, 'medicine/2023', 'The Nobel Assembly at Karolinska Institutet'),
+  polack: { title: 'Safety and Efficacy of the BNT162b2 mRNA Covid-19 Vaccine', author: 'Fernando P. Polack, Stephen J. Thomas, Nicholas Kitchin et al.', publisher: 'New England Journal of Medicine, vol. 383', year: 2020, url: 'https://doi.org/10.1056/NEJMoa2034577', kind: 'paper' },
+  fdaCasgevy: { title: 'FDA Approves First Gene Therapies to Treat Patients with Sickle Cell Disease', author: null, publisher: 'U.S. Food and Drug Administration (FDA)', year: 2023, url: 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-gene-therapies-treat-patients-sickle-cell-disease', kind: 'institution' },
+  frangoul: { title: 'CRISPR-Cas9 Gene Editing for Sickle Cell Disease and β-Thalassemia', author: 'Haydar Frangoul, David Altshuler, M. Domenica Cappellini et al.', publisher: 'New England Journal of Medicine, vol. 384', year: 2021, url: 'https://doi.org/10.1056/NEJMoa2031054', kind: 'paper' },
+  fdaKymriah: { title: 'KYMRIAH (tisagenlecleucel)', author: null, publisher: 'U.S. Food and Drug Administration (FDA)', year: 2017, url: 'https://www.fda.gov/vaccines-blood-biologics/cellular-gene-therapy-products/kymriah', kind: 'institution' },
+  maude: { title: 'Tisagenlecleucel in Children and Young Adults with B-Cell Lymphoblastic Leukemia', author: 'Shannon L. Maude, Theodore W. Laetsch, Jochen Buechner et al.', publisher: 'New England Journal of Medicine, vol. 378', year: 2018, url: 'https://doi.org/10.1056/NEJMoa1709866', kind: 'paper' },
+  lorach: { title: 'Walking naturally after spinal cord injury using a brain–spine interface', author: 'Henri Lorach, Andrea Galvez, Valeria Spagnolo et al.', publisher: 'Nature, vol. 618', year: 2023, url: 'https://doi.org/10.1038/s41586-023-06094-5', kind: 'paper' },
+  whoRtss: { title: 'WHO recommends groundbreaking malaria vaccine for children at risk', author: null, publisher: 'World Health Organization (WHO)', year: 2021, url: 'https://www.who.int/news/item/06-10-2021-who-recommends-groundbreaking-malaria-vaccine-for-children-at-risk', kind: 'institution' },
+  whoR21: { title: 'WHO recommends R21/Matrix-M vaccine for malaria prevention in updated advice on immunization', author: null, publisher: 'World Health Organization (WHO)', year: 2023, url: 'https://www.who.int/news/item/02-10-2023-who-recommends-r21-matrix-m-vaccine-for-malaria-prevention-in-updated-advice-on-immunization', kind: 'institution' },
+  cernHiggs: { title: 'The Higgs boson', author: null, publisher: 'CERN', year: 2012, url: 'https://home.cern/science/physics/higgs-boson', kind: 'institution' },
+  atlas: { title: 'Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC', author: 'ATLAS Collaboration (G. Aad et al.)', publisher: 'Physics Letters B, vol. 716', year: 2012, url: 'https://doi.org/10.1016/j.physletb.2012.08.020', kind: 'paper' },
+  nobelPhys2013: nobel('The 2013 Nobel Prize in Physics — Press release', 2013, 'physics/2013', 'The Royal Swedish Academy of Sciences'),
+  ligo: { title: 'Observation of Gravitational Waves from a Binary Black Hole Merger', author: 'LIGO Scientific Collaboration and Virgo Collaboration (B. P. Abbott et al.)', publisher: 'Physical Review Letters, vol. 116', year: 2016, url: 'https://doi.org/10.1103/PhysRevLett.116.061102', kind: 'paper' },
+  nobelPhys2017: nobel('Press release: The 2017 Nobel Prize in Physics', 2017, 'physics/2017', 'The Royal Swedish Academy of Sciences'),
+  esoEht: { title: 'Astronomers Capture First Image of a Black Hole (eso1907)', author: null, publisher: 'ESO — European Southern Observatory', year: 2019, url: 'https://www.eso.org/public/news/eso1907/', kind: 'institution' },
+  eht: { title: 'First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole', author: 'The Event Horizon Telescope Collaboration (K. Akiyama et al.)', publisher: 'The Astrophysical Journal Letters, vol. 875', year: 2019, url: 'https://doi.org/10.3847/2041-8213/ab0ec7', kind: 'paper' },
+  nasaWebb: { title: 'James Webb Space Telescope', author: null, publisher: 'NASA Science', year: 2021, url: 'https://science.nasa.gov/mission/webb/', kind: 'institution' },
+  jplIngenuity: { title: 'NASA’s Ingenuity Mars Helicopter Succeeds in Historic First Flight', author: null, publisher: 'NASA Jet Propulsion Laboratory (JPL)', year: 2021, url: 'https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/', kind: 'institution' },
+  nasaDart: { title: 'Double Asteroid Redirection Test (DART)', author: null, publisher: 'NASA Science', year: 2022, url: 'https://science.nasa.gov/mission/dart/', kind: 'institution' },
+  daly: { title: 'Successful kinetic impact into an asteroid for planetary defence', author: 'R. Terik Daly, Carolyn M. Ernst, Olivier S. Barnouin et al.', publisher: 'Nature, vol. 616', year: 2023, url: 'https://doi.org/10.1038/s41586-023-05810-5', kind: 'paper' },
+  isroCh3: { title: 'Chandrayaan-3', author: null, publisher: 'ISRO — Indian Space Research Organisation', year: 2023, url: 'https://www.isro.gov.in/Chandrayaan3.html', kind: 'institution' },
+  isroCh3Details: { title: 'Chandrayaan-3 Details', author: null, publisher: 'ISRO — Indian Space Research Organisation', year: 2023, url: 'https://www.isro.gov.in/Chandrayaan3_Details.html', kind: 'institution' },
+  nasaArtemis2: { title: 'Artemis II: NASA’s First Crewed Lunar Flyby in 50 Years', author: null, publisher: 'NASA', year: 2026, url: 'https://www.nasa.gov/mission/artemis-ii/', kind: 'institution' },
+  nasaArtemis: { title: 'Moon to Mars — NASA’s Artemis Program', author: null, publisher: 'NASA', year: 2026, url: 'https://www.nasa.gov/humans-in-space/artemis/', kind: 'institution' },
+  doeIgnition: { title: 'DOE National Laboratory Makes History by Achieving Fusion Ignition', author: null, publisher: 'U.S. Department of Energy', year: 2022, url: 'https://www.energy.gov/articles/doe-national-laboratory-makes-history-achieving-fusion-ignition', kind: 'institution' },
+  nifPrl: { title: 'Achievement of Target Gain Larger than Unity in an Inertial Fusion Experiment', author: 'H. Abu-Shawareb, R. Acree, P. Adams et al. (Indirect Drive ICF Collaboration)', publisher: 'Physical Review Letters, vol. 132', year: 2024, url: 'https://doi.org/10.1103/PhysRevLett.132.065102', kind: 'paper' },
+  iter: { title: 'ITER — the way to new energy', author: null, publisher: 'ITER Organization', year: 2026, url: 'https://www.iter.org/', kind: 'institution' },
+  kojima: { title: 'Organometal Halide Perovskites as Visible-Light Sensitizers for Photovoltaic Cells', author: 'Akihiro Kojima, Kenjiro Teshima, Yasuo Shirai, Tsutomu Miyasaka', publisher: 'Journal of the American Chemical Society, vol. 131', year: 2009, url: 'https://doi.org/10.1021/ja809598r', kind: 'paper' },
+  unfccc: { title: 'The Paris Agreement', author: null, publisher: 'UNFCCC — United Nations Framework Convention on Climate Change', year: 2015, url: 'https://unfccc.int/process-and-meetings/the-paris-agreement', kind: 'institution' },
+  klein: { title: 'Clinical validation of a targeted methylation-based multi-cancer early detection test using an independent validation set', author: 'Eric A. Klein, David Richards, Allen Cohn et al.', publisher: 'Annals of Oncology, vol. 32', year: 2021, url: 'https://doi.org/10.1016/j.annonc.2021.05.806', kind: 'paper' },
+  skylarScott: { title: 'Biomanufacturing of organ-specific tissues with high cellular density and embedded vascular channels', author: 'Mark A. Skylar-Scott, Sebastien G. M. Uzel, Lucy L. Nam et al.', publisher: 'Science Advances, vol. 5', year: 2019, url: 'https://doi.org/10.1126/sciadv.aaw2459', kind: 'paper' },
+  kimMof: { title: 'Water harvesting from air with metal-organic frameworks powered by natural sunlight', author: 'Hyunho Kim, Sungwoo Yang, Sameer R. Rao et al.', publisher: 'Science, vol. 356', year: 2017, url: 'https://doi.org/10.1126/science.aam8743', kind: 'paper' },
+  nobelChem2025: nobel('Press release: Nobel Prize in Chemistry 2025', 2025, 'chemistry/2025', 'The Royal Swedish Academy of Sciences'),
+  lcross: { title: 'Detection of Water in the LCROSS Ejecta Plume', author: 'Anthony Colaprete, Peter Schultz, Jennifer Heldmann et al.', publisher: 'Science, vol. 330', year: 2010, url: 'https://doi.org/10.1126/science.1186986', kind: 'paper' },
+  seamless: { title: 'Joint speech and text machine translation for up to 100 languages', author: 'SEAMLESS Communication Team (L. Barrault, Y.-A. Chung et al.)', publisher: 'Nature, vol. 637', year: 2025, url: 'https://doi.org/10.1038/s41586-024-08359-z', kind: 'paper' },
+  tang: { title: 'Semantic reconstruction of continuous language from non-invasive brain recordings', author: 'Jerry Tang, Amanda LeBel, Shailee Jain, Alexander G. Huth', publisher: 'Nature Neuroscience, vol. 26', year: 2023, url: 'https://doi.org/10.1038/s41593-023-01304-9', kind: 'paper' },
+  yoshida: { title: 'A bacterium that degrades and assimilates poly(ethylene terephthalate)', author: 'Shosuke Yoshida, Kazumi Hiraga, Toshihiko Takehana et al.', publisher: 'Science, vol. 351', year: 2016, url: 'https://doi.org/10.1126/science.aad6359', kind: 'paper' },
+  tournier: { title: 'An engineered PET depolymerase to break down and recycle plastic bottles', author: 'V. Tournier, C. M. Topham, A. Gilles et al.', publisher: 'Nature, vol. 580', year: 2020, url: 'https://doi.org/10.1038/s41586-020-2149-4', kind: 'paper' },
+} satisfies Record<string, Source>;

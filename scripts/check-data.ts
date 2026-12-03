@@ -1,76 +1,114 @@
-/* Data integrity checks for HUMANITY 2046 — run with `npm test`. */
-import { WORKS, YEARS, YEAR_CONTEXT, ROOMS, MISSING_YEARS, worksOfRoom } from '../src/h46/data';
-import { WORKS_AR } from '../src/h46/data/works-ar';
-import { MOTIFS } from '../src/h46/art/motifs';
-import { LANGUAGES, MR_LANGS } from '../src/h46/i18n/languages';
-import fr from '../src/h46/i18n/locales/fr';
-import en from '../src/h46/i18n/locales/en';
-import ar from '../src/h46/i18n/locales/ar';
-import { readdirSync, readFileSync } from 'node:fs';
+/*
+ * `npm test` — integrity checks for the museum content and the interface strings.
+ * Fails (exit code 1) on the first category of error, listing every problem found.
+ */
+import { EXHIBITS, JOURNEY, BY_ID } from '../src/app/data/exhibits';
+import { THEMES } from '../src/app/data/themes';
+import { UI, fold, tr } from '../src/app/i18n';
+import { MOTIFS } from '../src/app/art/motifs';
+import { ICONS } from '../src/app/icons';
+import { parseRoute } from '../src/app/lib/router';
+import { METHOD_TEXT } from '../src/app/pages/Method';
+import type { L, Lang } from '../src/app/data/types';
 
-let fails = 0;
-const ok = (cond: unknown, msg: string) => { if (!cond) { fails++; console.error('✗', msg); } };
+const LANGS: Lang[] = ['fr', 'ar', 'en'];
+const errors: string[] = [];
+let checks = 0;
+const ok = (cond: unknown, msg: string) => { checks++; if (!cond) errors.push(msg); };
+const ARABIC = /[؀-ۿ]/;
 
-// 41 years, each with at least one work
-ok(YEARS.length === 41 && YEARS[0] === 2006 && YEARS[40] === 2046, 'years 2006–2046');
-ok(MISSING_YEARS.length === 0, `years without work: ${MISSING_YEARS.join(', ')}`);
-ok(new Set(WORKS.map((w) => w.id)).size === WORKS.length, 'unique work ids');
+function checkL(v: L | undefined, where: string, names = false) {
+  ok(v, `${where}: missing`);
+  if (!v) return;
+  for (const l of LANGS) ok(typeof v[l] === 'string' && v[l].trim().length > 0, `${where}.${l}: empty`);
+  ok(ARABIC.test(v.ar), `${where}.ar: not written in Arabic`);
+  ok(!ARABIC.test(v.fr) && !ARABIC.test(v.en), `${where}: Arabic text in fr/en`);
+  ok(names || v.fr !== v.en || /^[\d\s–-]+$/.test(v.fr) || v.fr.length < 25, `${where}: fr and en identical (untranslated?)`);
+}
 
-const TEXT_FIELDS = ['name', 'category', 'place', 'overview', 'context', 'origin', 'people', 'problem', 'how', 'innovations',
-  'importance', 'economic', 'social', 'evolution', 'future', 'anecdote', 'tip', 'alt'] as const;
-const LIST_FIELDS = ['tech', 'milestones', 'advantages', 'limits', 'risks', 'takeaways'] as const;
+// ── Exhibits ──
+const ids = new Set<string>();
+for (const e of EXHIBITS) {
+  const w = `exhibit "${e.id}"`;
+  ok(!ids.has(e.id), `${w}: duplicate id`); ids.add(e.id);
+  ok(/^[a-z0-9-]+$/.test(e.id), `${w}: id must be kebab-case`);
+  ok(THEMES.some((t) => t.id === e.theme), `${w}: unknown theme ${e.theme}`);
+  ok(MOTIFS[e.art], `${w}: unknown illustration "${e.art}"`);
+  ok(ICONS[e.icon], `${w}: unknown icon "${e.icon}"`);
+  for (const k of ['title', 'date', 'by', 'what', 'how', 'why', 'impact', 'limits', 'question'] as const) checkL(e[k], `${w}.${k}`, k === 'by');
+  for (const l of LANGS) ok(/[?؟]\s*$/.test(e.question[l]), `${w}.question.${l}: must be a question`);
 
-for (const w of WORKS) {
-  const id = `[${w.year} ${w.id}]`;
-  // past / present / future honesty
-  if (w.year <= 2026) ok(!w.fiction, `${id} a work up to 2026 must not be fiction`);
-  else {
-    ok(w.fiction === true, `${id} works after 2026 must be flagged fiction`);
-    ok(w.feasibility && w.feasibility >= 1 && w.feasibility <= 5, `${id} fiction needs feasibility 1–5`);
-    ok(w.fr.milestones.some((m) => m.includes('✦')) && w.en.milestones.some((m) => m.includes('✦')), `${id} imagined milestones marked ✦`);
+  if (e.era === 'past') ok(e.year >= 2006 && e.year <= 2025, `${w}: documented works must be dated 2006–2025`);
+  if (e.era === 'present') ok(e.year === 2026, `${w}: present must be 2026`);
+  if (e.era === 'future') {
+    ok(e.year >= 2027 && e.year <= 2046, `${w}: scenarios must be dated 2027–2046`);
+    ok(e.maturity && e.maturity >= 1 && e.maturity <= 5, `${w}: scenario needs a maturity 1–5`);
+    checkL(e.basis, `${w}.basis`);
+    // a scenario must say it is imagined, in every language
+    ok(/imagin/i.test(e.what.fr) && /imagin/i.test(e.what.en) && /نتخيّل|نتخيل/.test(e.what.ar), `${w}.what: scenario must be worded as imagined`);
+    ok(/Scénario/.test(e.date.fr) && /Scenario/.test(e.date.en) && /سيناريو/.test(e.date.ar), `${w}.date: must say "scenario"`);
+  } else {
+    ok(!e.maturity && !e.basis, `${w}: maturity/basis are for scenarios only`);
+    ok(!/imagin/i.test(e.what.fr + e.what.en), `${w}: documented work worded as imagined`);
   }
-  for (const lang of ['fr', 'en'] as const) {
-    for (const f of TEXT_FIELDS) ok(typeof w[lang][f] === 'string' && w[lang][f].trim().length > 1, `${id} ${lang}.${f} missing`);
-    for (const f of LIST_FIELDS) ok(Array.isArray(w[lang][f]) && w[lang][f].length > 0, `${id} ${lang}.${f} empty`);
-  }
-  ok(w.sources.length > 0 && w.sources.every((s) => /^https:\/\/[^\s]+$/.test(s.url) && s.label), `${id} needs https sources`);
-  ok((w.videos ?? []).every((v) => v.provider === 'youtube' && /^[\w-]{11}$/.test(v.id) && v.credit), `${id} invalid video entry`);
-  ok(MOTIFS[w.art], `${id} no illustration for art "${w.art}"`);
-  ok(WORKS_AR[w.id]?.name && WORKS_AR[w.id]?.overview, `${id} Arabic summary missing`);
-  ok(ROOMS.some((r) => r.id === w.room), `${id} unknown room`);
-}
-ok(new Set(WORKS.map((w) => w.art)).size === WORKS.length, 'each work has its own illustration');
-for (const y of YEARS) ok(YEAR_CONTEXT[y]?.fr && YEAR_CONTEXT[y]?.en && YEAR_CONTEXT[y]?.ar, `year context ${y}`);
-for (const r of ROOMS) ok(worksOfRoom(r.id).length > 0, `room ${r.id} is empty`);
 
-// languages
-ok(LANGUAGES.length >= 40, `at least 40 languages (got ${LANGUAGES.length})`);
-for (const c of MR_LANGS) ok(LANGUAGES.some((l) => l.code === c), `Mauritania language ${c}`);
-const files = new Set(readdirSync('src/h46/i18n/locales').map((f) => f.replace(/\.ts$/, '')));
-const frKeys = Object.keys(fr);
-for (const l of LANGUAGES) {
-  if (l.status === 'fallback') { ok(!files.has(l.code), `${l.code} is "fallback" but has a file`); continue; }
-  ok(files.has(l.code), `${l.code} is "${l.status}" but has no locale file`);
-}
-for (const [code, d] of [['en', en], ['ar', ar]] as const) {
-  const missing = frKeys.filter((k) => !(k in d));
-  ok(missing.length === 0, `${code} missing keys: ${missing.slice(0, 8).join(', ')}`);
-}
-for (const f of files) {
-  const src = readFileSync(`src/h46/i18n/locales/${f}.ts`, 'utf8');
-  const keys = [...src.matchAll(/^\s+['"]([\w.]+)['"]:/gm)].map((m) => m[1]);
-  const unknown = keys.filter((k) => !frKeys.includes(k));
-  ok(unknown.length === 0, `${f}: unknown keys ${unknown.join(', ')}`);
-  // placeholders must match the French master
-  for (const k of keys) {
-    const want = String((fr as Record<string, unknown>)[k]).match(/\{\w+\}/g)?.sort().join() ?? '';
-    const line = src.split('\n').find((x) => x.includes(`'${k}':`) || x.includes(`"${k}":`)) ?? '';
-    const got = line.slice(line.indexOf(':') + 1).match(/\{\w+\}/g)?.sort().join() ?? '';
-    if (!Array.isArray((fr as Record<string, unknown>)[k])) ok(want === got, `${f}.${k} placeholders ${got} ≠ ${want}`);
+  // ── Sources ──
+  ok(e.sources.length >= 1, `${w}: no source`);
+  ok(e.sources.some((s) => s.kind !== 'secondary'), `${w}: needs at least one institutional or peer-reviewed source`);
+  const urls = new Set<string>();
+  for (const s of e.sources) {
+    const sw = `${w} source "${s.title}"`;
+    ok(!urls.has(s.url), `${sw}: duplicate`); urls.add(s.url);
+    ok(/^https:\/\/[^\s]+$/.test(s.url), `${sw}: url must be https`);
+    ok(!/wikipedia\.org/.test(s.url) || s.kind === 'secondary', `${sw}: Wikipedia can only be secondary`);
+    ok(s.title.trim().length > 3, `${sw}: title`);
+    ok(s.publisher.trim().length > 1, `${sw}: publisher`);
+    ok(s.author === null || s.author.trim().length > 1, `${sw}: author must be null or a name`);
+    ok(s.year >= 2006 && s.year <= 2026, `${sw}: year`);
+    ok(s.kind !== 'paper' || s.url.startsWith('https://doi.org/') || s.url.includes('papers.nips.cc'), `${sw}: papers are cited by DOI`);
+    ok(!ARABIC.test(s.title + s.publisher), `${sw}: keep the original title/publisher`);
   }
 }
+ok(EXHIBITS.some((e) => e.era === 'past') && EXHIBITS.some((e) => e.era === 'present') && EXHIBITS.some((e) => e.era === 'future'), 'collection must cover past, 2026 and future');
+for (const th of THEMES) ok(EXHIBITS.some((e) => e.theme === th.id), `theme ${th.id} has no exhibit`);
 
-const fiction = WORKS.filter((w) => w.fiction).length;
-console.log(`${WORKS.length} works (${WORKS.length - fiction} documented, ${fiction} speculative) · ${YEARS.length} years · ${ROOMS.length} rooms · ${LANGUAGES.length} languages · ${files.size} locale files`);
-if (fails) { console.error(`\n${fails} check(s) failed`); process.exit(1); }
-console.log('All data checks passed ✓');
+// ── Journey: real past → 2026 → imagined future ──
+ok(JOURNEY.length === 3, 'journey must have 3 stops');
+ok(BY_ID[JOURNEY[0]]?.era === 'past' && BY_ID[JOURNEY[1]]?.era === 'present' && BY_ID[JOURNEY[2]]?.era === 'future', 'journey must go past → present → future');
+
+// ── Interface strings ──
+for (const [k, v] of Object.entries(UI)) {
+  checkL(v as L, `UI.${k}`);
+  const vars = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+  ok(vars(v.fr) === vars(v.ar) && vars(v.fr) === vars(v.en), `UI.${k}: placeholders differ between languages`);
+}
+ok(tr('fr', 'ctaExplore', { n: 3 }).includes('3'), 'tr() must substitute placeholders');
+for (const [k, v] of Object.entries(METHOD_TEXT)) {
+  for (const x of Array.isArray(v) ? v : [v]) checkL(x as L, `Method.${k}`);
+}
+
+// ── Search folding ──
+ok(fold('Énergie') === 'energie', 'fold: Latin accents');
+ok(fold('الْقَمَر') === 'القمر', 'fold: Arabic diacritics');
+ok(fold('أرتيميس') === fold('ارتيميس'), 'fold: hamza variants');
+
+// ── Routing (old links keep working) ──
+const g = globalThis as unknown as { location: { hash: string } };
+g.location = { hash: '' };
+ok(parseRoute('#/').page === 'home', 'route: home');
+ok(parseRoute('#/exhibit/crispr').page === 'exhibit', 'route: exhibit');
+ok(parseRoute('#/work/crispr').page === 'exhibit', 'route: old #/work links');
+ok(parseRoute('#/exhibit/nope').page === 'explore', 'route: unknown exhibit → explore');
+ok(parseRoute('#/years/2012').page === 'explore', 'route: old #/years links');
+const ex = parseRoute('#/explore?q=lune&era=future&theme=universe');
+ok(ex.page === 'explore' && ex.q === 'lune' && ex.era === 'future' && ex.theme === 'universe', 'route: explore filters');
+ok(parseRoute('#/zzz').page === 'notfound', 'route: 404');
+
+const n = (era: string) => EXHIBITS.filter((e) => e.era === era).length;
+const nSources = new Set(EXHIBITS.flatMap((e) => e.sources.map((s) => s.url))).size;
+if (errors.length) {
+  console.error(`✗ ${errors.length} problem(s):\n  - ` + errors.join('\n  - '));
+  process.exit(1);
+}
+console.log(`${EXHIBITS.length} works (${n('past')} documented, ${n('present')} in 2026, ${n('future')} scenarios) · ${nSources} sources · ${Object.keys(UI).length} UI strings × 3 languages`);
+console.log(`All ${checks} checks passed ✓`);
