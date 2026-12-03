@@ -52,8 +52,17 @@ const hasWebGL = (() => {
 
 const isTouch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
-export default function App() {
-  const [lang, setLangState] = useState<Lang>(detectLang);
+interface AppProps {
+  /** language chosen in the museum (the 3D wing speaks fr / en / ar) */
+  lang?: Lang;
+  onLang?: (l: Lang) => void;
+  /** back to the HUMANITY 2046 museum */
+  onExit?: () => void;
+  exitLabel?: string;
+}
+
+export default function App({ lang: langProp, onLang, onExit, exitLabel }: AppProps = {}) {
+  const [lang, setLangState] = useState<Lang>(() => langProp ?? detectLang());
   const [entered, setEntered] = useState(false);
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
@@ -79,7 +88,9 @@ export default function App() {
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     store.set('lang', l);
-  }, []);
+    onLang?.(l);
+  }, [onLang]);
+  useEffect(() => { if (langProp) setLangState(langProp); }, [langProp]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -273,6 +284,12 @@ export default function App() {
               />
             )}
           </>
+        )}
+
+        {onExit && (
+          <button className="tm-exit" onClick={onExit} data-entered={entered}>
+            ← {exitLabel ?? 'HUMANITY 2046'}
+          </button>
         )}
 
         <div className="fade" style={{ opacity: fade, background: activeWorld === 'future' ? '#eaf8ff' : '#fff6e6' }} />
