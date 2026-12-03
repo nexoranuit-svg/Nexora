@@ -45,9 +45,9 @@ export const UI = {
 
   journeyTitle: { fr: 'Le voyage de l’humanité en 60 secondes', ar: 'رحلة الإنسانية في 60 ثانية', en: 'Humanity’s journey in 60 seconds' },
   journeyIntro: {
-    fr: 'Trois étapes : un exploit réel, l’actualité de 2026, puis un futur possible.',
-    ar: 'ثلاث محطات: إنجاز حقيقي، ثم حدث من 2026، ثم مستقبل محتمل.',
-    en: 'Three stops: a real feat, the news of 2026, then a possible future.',
+    fr: 'Trois étapes : un exploit réel, une mission accomplie en 2026, puis un futur possible.',
+    ar: 'ثلاث محطات: إنجاز حقيقي، ثم مهمة اكتملت في 2026، ثم مستقبل محتمل.',
+    en: 'Three stops: a real feat, a mission completed in 2026, then a possible future.',
   },
   journeyStep: { fr: 'Étape {n} sur 3', ar: 'المحطة {n} من 3', en: 'Stop {n} of 3' },
   journeyPrev: { fr: 'Étape précédente', ar: 'المحطة السابقة', en: 'Previous stop' },
@@ -152,9 +152,9 @@ export const UI = {
   notFound: { fr: 'Cette page n’existe pas.', ar: 'هذه الصفحة غير موجودة.', en: 'This page does not exist.' },
 
   footer: {
-    fr: 'Projet pour La Nuit de l’Info 2026. Textes et illustrations originaux ; icônes Lucide (licence ISC) ; polices sous licence SIL OFL.',
-    ar: 'مشروع لليلة المعلوميات 2026. نصوص ورسوم أصلية؛ أيقونات Lucide (رخصة ISC)؛ خطوط برخصة SIL OFL.',
-    en: 'Project for La Nuit de l’Info 2026. Original texts and illustrations; Lucide icons (ISC licence); fonts under the SIL OFL.',
+    fr: 'Projet pour La Nuit de l’Info 2026. Textes et illustrations originaux ; icônes Lucide (licence ISC) ; polices du système de votre appareil.',
+    ar: 'مشروع لليلة المعلوميات 2026. نصوص ورسوم أصلية؛ أيقونات Lucide (رخصة ISC)؛ خطوط النظام في جهازك.',
+    en: 'Project for La Nuit de l’Info 2026. Original texts and illustrations; Lucide icons (ISC licence); your device’s system fonts.',
   },
 } satisfies Record<string, L>;
 

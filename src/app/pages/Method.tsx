@@ -25,6 +25,11 @@ const M = {
     t3('Un équilibre entre santé, espace, planète et numérique, et entre régions du monde.', 'توازن بين الصحة والفضاء والكوكب والرقمي، وبين مناطق العالم.', 'A balance between health, space, planet and digital, and between regions of the world.'),
     t3('Chaque œuvre répond aux mêmes questions : quoi, comment, pourquoi, effet sur les gens, limites, sources — plus une question humaine.', 'يجيب كل عمل عن الأسئلة نفسها: ماذا، كيف، لماذا، الأثر على الناس، الحدود، المصادر — مع سؤال إنساني.', 'Every work answers the same questions: what, how, why, effect on people, limits, sources — plus one human question.'),
   ],
+  counts: t3(
+    'La collection compte {t} entrées : {d} réussites documentées et sourcées ({p} de 2006 à 2025 et {n} de 2026) et {f} scénarios d’avenir (2027–2046).',
+    'تضم المجموعة {t} عملًا: {d} إنجازًا موثقًا بالمصادر ({p} من 2006 إلى 2025 و{n} من 2026) و{f} سيناريوهات للمستقبل (2027–2046).',
+    'The collection has {t} entries: {d} documented, sourced achievements ({p} from 2006 to 2025 and {n} from 2026) and {f} future scenarios (2027–2046).',
+  ),
   splitH: t3('Faits et scénarios ne se mélangent pas', 'الحقائق والسيناريوهات لا تختلط', 'Facts and scenarios never mix'),
   past: t3(
     'Réalisé (2006–2026) : seuls les faits présents dans les sources citées sont écrits. Les chiffres que nous n’avons pas pu vérifier ont été retirés.',
@@ -60,7 +65,7 @@ const M = {
   img: [
     t3('Aucune photo externe : toutes les illustrations sont des dessins SVG originaux créés pour ce musée. Elles évoquent le sujet ; ce ne sont pas des images documentaires.', 'لا توجد أي صورة خارجية: كل الرسوم رسومات SVG أصلية أُنجزت لهذا المتحف. وهي توحي بالموضوع، وليست صورًا توثيقية.', 'No external photos: every illustration is an original SVG drawing made for this museum. They evoke the subject; they are not documentary images.'),
     t3('Icônes : Lucide (licence ISC), un seul style.', 'الأيقونات: Lucide (رخصة ISC)، بأسلوب واحد.', 'Icons: Lucide (ISC licence), one consistent style.'),
-    t3('Polices : Inter et Noto Kufi Arabic (licence SIL Open Font License), servies par Google Fonts.', 'الخطوط: Inter وNoto Kufi Arabic (رخصة SIL Open Font License)، عبر Google Fonts.', 'Fonts: Inter and Noto Kufi Arabic (SIL Open Font License), served by Google Fonts.'),
+    t3('Polices : celles du système de votre appareil (dont ses polices arabes). Aucune police n’est téléchargée depuis un service externe.', 'الخطوط: خطوط النظام في جهازك (ومنها خطوطه العربية). لا يُحمَّل أي خط من خدمة خارجية.', 'Fonts: your device’s system fonts (including its Arabic fonts). No font is downloaded from an external service.'),
     t3('Code : React et Vite (licence MIT).', 'البرمجة: React وVite (رخصة MIT).', 'Code: React and Vite (MIT licence).'),
   ],
   ideasH: t3('Idées des visiteurs et vie privée', 'أفكار الزوار والخصوصية', 'Visitors’ ideas and privacy'),
@@ -77,9 +82,13 @@ const M = {
   ),
 };
 
+const fill = (str: string, v: Record<string, number>) => str.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k]));
+
 export default function Method() {
   const { lang } = useLang();
   const s = (x: L) => x[lang];
+  const count = { past: 0, present: 0, future: 0 };
+  for (const e of EXHIBITS) count[e.era]++;
   const nSources = new Set(EXHIBITS.flatMap((e) => e.sources.map((x) => x.url))).size;
 
   return (
@@ -93,6 +102,7 @@ export default function Method() {
         <ul>{M.sel.map((x, i) => <li key={i}>{s(x)}</li>)}</ul></section>
 
       <section aria-labelledby="m-split"><h2 id="m-split"><Scale aria-hidden size={20} />{s(M.splitH)}</h2>
+        <p>{fill(s(M.counts), { t: EXHIBITS.length, d: count.past + count.present, p: count.past, n: count.present, f: count.future })}</p>
         <div className="legend">
           <p className="legend-item past"><BadgeCheck aria-hidden size={20} /><span>{s(M.past)}</span></p>
           <p className="legend-item future"><Sparkles aria-hidden size={20} /><span>{s(M.future)} <b>{s(M.futureNote)}</b></span></p>

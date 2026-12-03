@@ -18,7 +18,9 @@ les sources soutiennent la science actuelle, pas la réalisation future.
 
 ## Contenu
 
-- `src/app/data/exhibits.ts` — 29 œuvres (20 réalisées 2006–2025, 1 en 2026, 8 scénarios), en **français, arabe et anglais**.
+- `src/app/data/exhibits.ts` — **29 entrées** en **français, arabe et anglais** :
+  - **21 réussites documentées** : 20 historiques (2006–2025) + 1 de 2026 (Artemis II, mission accomplie le 10 avril 2026) ;
+  - **8 scénarios d'avenir** (2027–2046), signalés comme tels.
 - `src/app/data/sources.ts` — 46 sources vérifiées le 3 décembre 2026 (DOI résolus via doi.org/Crossref, pages officielles ouvertes).
   Auteur uniquement s'il est indiqué (sinon `null` → « auteur non précisé » + éditeur). Types : institutionnelle / article évalué par des pairs / secondaire. Aucune encyclopédie comme source unique.
 - Les chiffres impossibles à vérifier dans la source ont été retirés.
@@ -30,7 +32,7 @@ les sources soutiennent la science actuelle, pas la réalisation future.
 | Illustrations des œuvres | dessins SVG originaux (`src/app/art/motifs.tsx`), chargés seulement à l'ouverture d'une fiche | créations du projet |
 | Image de partage `public/og.png`, favicon | créations du projet | — |
 | Icônes | [Lucide](https://lucide.dev) (`lucide-react`) | ISC |
-| Polices | Inter, Noto Kufi Arabic (Google Fonts) | SIL Open Font License 1.1 |
+| Polices | polices système de l'appareil (piles `system-ui` latine et arabe dans `src/app/styles.css`) ; aucune requête vers un service de polices | — |
 | Code | React, Vite | MIT |
 
 Aucune photo externe n'est utilisée.
@@ -59,6 +61,7 @@ Variables optionnelles : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (v
 npm install
 npm test         # 3 700+ contrôles : 3 langues complètes, époques/dates, scénarios signalés, sources, icônes, routes
 npm run build    # TypeScript + build
+npm run e2e      # 42 contrôles navigateur sur dist/ (FR/AR/EN, RTL, mobile) — nécessite Playwright + Chromium sur la machine
 ```
 
 Accessibilité : clavier, lien d'évitement, focus visible, RTL, `prefers-reduced-motion`, `prefers-contrast`, cibles tactiles ≥ 40 px.
