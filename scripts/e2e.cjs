@@ -435,6 +435,58 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   pass('no JS errors', errors.length === 0, errors.join(' / '));
   pass('no external requests except Supabase', external.every((h) => h.endsWith('.supabase.co')), [...new Set(external)].join(','));
 
+  // ── Bug in the matrix: 7 hidden anomalies, an investigation, a final report ──
+  const xc = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'fr-FR' });
+  const xp = await xc.newPage(); xp.on('pageerror', (e) => errors.push('matrix: ' + e.message));
+  const found = async () => Number(((await xp.textContent('.mx-pill')) || '').match(/(\d+)\/7/)?.[1] ?? -1);
+  await xp.goto(BASE + '#/method'); await xp.waitForSelector('.mx-claim');
+  pass('matrix: hidden until opened (no notebook, anomalies are plain text)', (await xp.locator('.mx-notebook').count()) === 0 && (await xp.locator('[role=button].mx-target').count()) === 0);
+  pass('matrix: the museum claims to have no errors', (await xp.textContent('.mx-claim')).includes('aucune erreur'));
+  const c1 = await xp.textContent('.mx-clock time'); await xp.waitForTimeout(2200); const c2 = await xp.textContent('.mx-clock time');
+  pass('matrix: museum clock runs backwards', c2 < c1, `${c1} → ${c2}`);
+  await xp.click('.mx-claim button');
+  pass('matrix: investigation opens with a notebook', (await xp.locator('#mx-panel').count()) === 1 && (await found()) === 0 && await xp.evaluate(() => document.documentElement.classList.contains('mx-lens')));
+  await xp.click('#mx-panel button:has-text("Un indice")');
+  pass('matrix: a hint links to where to look', (await xp.locator('#mx-panel li a[href="#/rooms/environment"]').count()) === 1);
+  await xp.keyboard.press('Escape'); await xp.waitForTimeout(500);
+  pass('matrix: Escape closes the notebook', (await xp.locator('#mx-panel').count()) === 0);
+  await xp.click('.mx-self-source .mx-target');
+  pass('matrix: circular source found', (await found()) === 1 && (await xp.textContent('.mx-toast')).includes('se cite elle-même'));
+  await xp.click('.mx-self-source .mx-target');
+  pass('matrix: reporting twice counts once', (await found()) === 1 && (await xp.textContent('.mx-toast')).includes('Déjà'));
+  await xp.click('footer .mx-clock .mx-target'); await xp.click('footer .mx-target[aria-label="HUMANITY 2046"]');
+  pass('matrix: clock and mirrored logo found', (await found()) === 3);
+  pass('matrix: footer logo is the mirror of the header one', await xp.evaluate(() => getComputedStyle(document.querySelector('footer svg')).transform !== 'none' && getComputedStyle(document.querySelector('header svg')).transform === 'none'));
+  await xp.goto(BASE + '#/rooms/health'); await xp.waitForTimeout(700); await xp.waitForSelector('.room-curator');
+  const q1 = await xp.textContent('.room-curator blockquote'); const s1 = await xp.textContent('.room-curator p:last-child');
+  await xp.goto(BASE + '#/rooms/space'); await xp.waitForTimeout(700); await xp.waitForSelector('.room-curator');
+  pass('matrix: five curators, one sentence', q1 === (await xp.textContent('.room-curator blockquote')) && s1 !== (await xp.textContent('.room-curator p:last-child')));
+  await xp.locator('.room-curator .mx-target').focus(); await xp.keyboard.press('Enter');
+  pass('matrix: curator found with the keyboard', (await found()) === 4);
+  await xp.goto(BASE + '#/rooms/environment'); await xp.waitForTimeout(700); await xp.waitForSelector('.room-next');
+  await xp.click('.room-next'); await xp.waitForTimeout(700);
+  pass('matrix: after the last room comes room 06/05', (await xp.evaluate(() => location.hash)) === '#/rooms/echo' && (await xp.textContent('.room header')).includes('06/5') && (await xp.locator('.room .room-door').count()) === 4);
+  await xp.click('.room header .mx-target');
+  pass('matrix: room 06/05 found', (await found()) === 5);
+  await xp.goto(BASE + '#/tours/1'); await xp.waitForTimeout(700); await xp.waitForSelector('.journey');
+  pass('matrix: the 1-minute tour starts at 61 s (the 3-minute one is exact)', /encore 61 s/.test(await xp.textContent('.jy-status')));
+  await xp.click('.jy-status .mx-target');
+  pass('matrix: 61-second minute found', (await found()) === 6);
+  await xp.goto(BASE); await xp.locator('#archive').scrollIntoViewIfNeeded();
+  for (let k = 0; k < 29; k++) { await xp.locator('.fragments button.fragment').first().click(); }
+  await xp.waitForSelector('.archive-end');
+  pass('matrix: the restored archive mentions a 30th fragment, from 2047', (await xp.textContent('.archive-ghost')).includes('2047'));
+  await xp.click('.archive-ghost .mx-target'); await xp.waitForTimeout(1300);
+  pass('matrix: 7/7 opens the report', (await found()) === 7 && (await xp.locator('.mx-report li').count()) === 7 && (await xp.textContent('.mx-report')).includes('Aucune œuvre'));
+  pass('matrix: report dialog has focus', await xp.evaluate(() => document.activeElement?.classList.contains('mx-report')));
+  await xp.keyboard.press('Escape'); await xp.waitForTimeout(500);
+  pass('matrix: report closes with Escape', (await xp.locator('.mx-report').count()) === 0);
+  await xp.reload(); await xp.waitForTimeout(500);
+  pass('matrix: progress kept after reload', (await found()) === 7);
+  await xp.evaluate(() => localStorage.setItem('h46.lang', 'en')); await xp.goto(BASE + '#/method'); await xp.reload(); await xp.waitForSelector('.mx-claim');
+  pass('matrix: English', (await xp.textContent('.mx-claim')).includes('no errors') && (await xp.textContent('.mx-pill')).includes('Investigation notebook'));
+  await xc.close();
+
   // ── Responsive: desktop, laptop, tablet — FR and EN, every page ──
   const PAGES = ['#/', '#/rooms', '#/rooms/space', '#/collections', '#/tours', '#/tours/7', '#/future', '#/map', '#/map/fusion-plant', '#/build', '#/explore', '#/explore?view=thread', '#/exhibit/webb', '#/exhibit/moon-station', '#/method', '#/suggest'];
   for (const [name, vp] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['laptop', { viewport: { width: 1280, height: 800 } }], ['tablet', devices['iPad (gen 7)']]]) {

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
-import { ArrowRight, BookOpenText, Check, CircleCheck, CircleDashed, Clock, Network, RotateCcw, Telescope } from 'lucide-react';
+import { ArrowRight, BookOpenText, Check, CircleCheck, CircleDashed, Clock, Ghost, Network, RotateCcw, Telescope } from 'lucide-react';
 import { SORTED } from '../data/exhibits';
 import { ARCHIVE, ROOMS, roomEntries } from '../data/museum';
 import { useLang } from '../lib/lang';
 import { exhibitHref, roomHref } from '../lib/router';
 import { ARROW, btn } from '../ui';
+import { Anomaly } from '../matrix/Matrix';
+import { MX } from '../matrix/anomalies';
 
 const KEY = 'h46.archive';
 const IDS = new Set(SORTED.map((e) => e.id));
@@ -145,6 +147,8 @@ export default function LostArchive({ next = '' }: { next?: string }) {
                     <li className="flex gap-3"><CircleCheck aria-hidden size={20} className="mt-0.5 shrink-0 text-emerald-300" />{fill(tr(ARCHIVE.summaryFacts), { n: FACTS.length, a: FACTS[0].year, b: FACTS[FACTS.length - 1].year, s: SOURCES })}</li>
                     <li className="flex gap-3"><CircleDashed aria-hidden size={20} className="mt-0.5 shrink-0 text-future-300" />{fill(tr(ARCHIVE.summaryScenarios), { n: SCEN.length, a: SCEN[0].year, b: SCEN[SCEN.length - 1].year })}</li>
                     <li className="flex gap-3"><Check aria-hidden size={20} className="mt-0.5 shrink-0 text-amber-300" />{tr(ARCHIVE.rooms)} : {ROOMS.map((r) => r.name[lang]).join(', ')}.</li>
+                    {/* anomaly "fragment-2047": a 30th fragment, from after the museum's last year */}
+                    <li className="archive-ghost flex gap-3 text-mist"><Ghost aria-hidden size={20} className="mt-0.5 shrink-0 opacity-70" /><Anomaly id="fragment-2047">{tr(MX.ghost)}</Anomaly></li>
                   </ul>
                   <h3 className="mt-8 font-sans text-xs font-bold uppercase tracking-[0.18em] text-mist">{tr(ARCHIVE.summaryNext)}</h3>
                   <p className="mt-3 flex flex-wrap gap-3">

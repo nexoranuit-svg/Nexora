@@ -72,3 +72,13 @@
 /* fine diagonal hatching = "imagined" (scenarios) */
 @utility hatch { background-image: repeating-linear-gradient(135deg, rgb(76 85 217 / 0.09) 0 6px, transparent 6px 12px); }
 @utility grain { background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px); background-size: 22px 22px; }
+
+/* ── Bug in the matrix (src/app/matrix) ──────────────────────────────────
+ * Investigation mode: the same crosshair everywhere, so the cursor never gives an anomaly away.
+ * An anomaly only gets a mark once the visitor has found it. */
+html.mx-lens, html.mx-lens * { cursor: crosshair; }
+.mx-target { border-radius: 4px; }
+.mx-found {
+  text-decoration: underline wavy var(--color-amber); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+  outline: 1px dashed color-mix(in srgb, var(--color-amber) 60%, transparent); outline-offset: 3px;
+}

@@ -6,6 +6,8 @@ import { LangProvider, useLang } from './lib/lang';
 import { useRoute, type Route } from './lib/router';
 import Home from './pages/Home';
 import { Mark, btn } from './ui';
+import { Anomaly, MatrixProvider, MuseumClock, OpenInvestigation } from './matrix/Matrix';
+import { MX } from './matrix/anomalies';
 
 // Loaded only when opened: keeps the first page light.
 const Explore = lazy(() => import('./pages/Explore'));
@@ -28,7 +30,10 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         {/* strict: only the light `m` components are allowed; their features load in a separate chunk */}
         <LazyMotion features={loadFeatures} strict>
-          <Shell />
+          {/* the investigation of "Bug in the matrix": hidden until a visitor opens it */}
+          <MatrixProvider>
+            <Shell />
+          </MatrixProvider>
         </LazyMotion>
       </MotionConfig>
     </LangProvider>
@@ -154,8 +159,12 @@ function Shell() {
       <footer className="foot bg-navy text-ivory">
         <div className="wrap grid gap-8 py-14 md:grid-cols-[1.2fr_1fr] md:items-end">
           <div>
-            <p className="mb-4 flex items-center gap-3"><Mark size={26} /><b className="font-display tracking-[0.08em]">HUMANITY 2046</b></p>
+            <p className="mb-4 flex items-center gap-3"><Anomaly id="logo" label="HUMANITY 2046" className="inline-flex"><Mark size={26} mirrored /></Anomaly><b className="font-display tracking-[0.08em]">HUMANITY 2046</b></p>
             <p className="max-w-xl text-sm leading-relaxed text-mist">{t('footer')}</p>
+            <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <MuseumClock />
+              <OpenInvestigation label={MX.report} className="inline-flex min-h-10 items-center gap-2 text-sm text-ivory/80 underline-offset-4 hover:text-amber-300 hover:underline" />
+            </p>
           </div>
           <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
             {[['#/rooms', t('navRooms')], ['#/collections', t('navCollections')], ['#/tours', t('navTours')], ['#/map', t('mapTitle')], ['#/future', t('navFuture')], ['#/explore', t('navExplore')],

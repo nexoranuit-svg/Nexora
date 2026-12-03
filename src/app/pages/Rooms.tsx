@@ -9,10 +9,14 @@ import { LINKS, STRAND } from '../data/thread';
 import { useLang } from '../lib/lang';
 import { exhibitHref, mapHref, roomHref } from '../lib/router';
 import { ARROW, Credit, EraBadge, Eyebrow, PageHead, Photo, Reveal, btn } from '../ui';
+import { Anomaly } from '../matrix/Matrix';
+import { CURATORS, ECHO_ROOM, MX } from '../matrix/anomalies';
 
 export default function Rooms({ id }: { id: string }) {
   const { lang, t } = useLang();
-  const room = ROOM_BY_ID[id];
+  // anomaly "echo-room": after the last room, the corridor leads to a mirrored copy of the first one
+  const echo = id === ECHO_ROOM;
+  const room = echo ? ROOMS[0] : ROOM_BY_ID[id];
 
   if (!room) {
     return (
@@ -29,8 +33,12 @@ export default function Rooms({ id }: { id: string }) {
 
   const list = roomEntries(room);
   const i = ROOMS.indexOf(room);
-  const prev = ROOMS[(i + ROOMS.length - 1) % ROOMS.length];
+  const last = !echo && i === ROOMS.length - 1;
+  const prev = echo ? ROOMS[ROOMS.length - 1] : ROOMS[(i + ROOMS.length - 1) % ROOMS.length];
   const next = ROOMS[(i + 1) % ROOMS.length];
+  const nextHref = last ? roomHref(ECHO_ROOM) : roomHref(next.id);
+  const mirror = echo ? { transform: 'scaleX(-1)' } : undefined;
+  const counter = `${String(echo ? ROOMS.length + 1 : i + 1).padStart(2, '0')}/${ROOMS.length}`;
   const cover = PHOTOS[room.cover];
   const centre = BY_ID[room.cover];
   const tone = ROOM_TONE[room.id];
@@ -38,15 +46,19 @@ export default function Rooms({ id }: { id: string }) {
   const links = LINKS.filter((l) => ids.has(l.from) && ids.has(l.to));
 
   return (
-    <section className={`room room-${room.id}`} aria-labelledby="room-h">
+    <section className={`room room-${room.id}${echo ? ' room-echo' : ''}`} aria-labelledby="room-h">
       {/* opening: the room's own documentary photo, full width, with its credit */}
       <header className="relative isolate overflow-hidden bg-navy text-ivory">
-        {cover && <div aria-hidden className="absolute inset-0 -z-20 opacity-55"><Photo p={cover} sizes="100vw" eager /></div>}
+        {cover && <div aria-hidden className="absolute inset-0 -z-20 opacity-55" style={mirror}><Photo p={cover} sizes="100vw" eager /></div>}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/30" />
         <div aria-hidden className={`absolute -left-24 -top-24 -z-10 size-96 rounded-full blur-[110px] ${tone.glow}`} />
         <div className="wrap pb-12 pt-14 lg:pb-20 lg:pt-24">
           <m.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-2xl">
-            <p className="mb-4"><a className={`inline-flex min-h-10 items-center gap-1 text-xs font-semibold uppercase tracking-[0.2em] hover:underline ${tone.text}`} href={roomHref()}><ArrowLeft aria-hidden size={14} />{t('roomsTitle')} · {String(i + 1).padStart(2, '0')}/{ROOMS.length}</a></p>
+            <p className={`mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] ${tone.text}`}>
+              <a className="inline-flex min-h-10 items-center gap-1 hover:underline" href={roomHref()}><ArrowLeft aria-hidden size={14} />{t('roomsTitle')}</a>
+              <span aria-hidden>·</span>
+              {echo ? <Anomaly id="echo-room" className="tabular-nums">{counter}</Anomaly> : <span className="tabular-nums">{counter}</span>}
+            </p>
             <h1 id="room-h" className="font-display text-[clamp(2.6rem,6vw,4.6rem)] leading-[1.02] tracking-tight">{room.name[lang]}</h1>
             <p className="mt-5 text-lg leading-relaxed text-ivory/85">{room.intro[lang]}</p>
             <p className="mt-6 flex flex-wrap gap-2">
@@ -70,7 +82,7 @@ export default function Rooms({ id }: { id: string }) {
             <p className="mt-1 leading-relaxed text-ink/85">{centre.why[lang]}</p>
             <p className="mt-6"><a className={btn.dark} href={exhibitHref(centre.id)}>{t('mapOpen')}<ArrowRight aria-hidden size={18} className={ARROW} /></a></p>
           </div>
-          {cover && <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl bg-navy"><Photo p={cover} sizes="(min-width: 768px) 40vw, 90vw" /></div>}
+          {cover && <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl bg-navy" style={mirror}><Photo p={cover} sizes="(min-width: 768px) 40vw, 90vw" /></div>}
         </Reveal>
 
         {links.length > 0 && (
@@ -101,13 +113,24 @@ export default function Rooms({ id }: { id: string }) {
         </ul>
       </div>
 
+      {/* anomaly "curator": five rooms, five signatures, one identical sentence */}
+      <aside aria-labelledby="curator-h" className="room-curator wrap pb-14">
+        <div className="max-w-3xl rounded-[2rem] border border-navy/10 bg-ivory-200/50 p-6 md:p-8">
+          <h2 id="curator-h" className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-muted">{MX.curatorH[lang]}</h2>
+          <blockquote className="mt-3 font-display text-xl leading-snug text-navy md:text-2xl">
+            <Anomaly id="curator">{lang === 'fr' ? `« ${MX.curatorText.fr} »` : `“${MX.curatorText.en}”`}</Anomaly>
+          </blockquote>
+          <p className="mt-3 text-sm text-muted">— {CURATORS[room.id]}, {room.name[lang]}</p>
+        </div>
+      </aside>
+
       <nav aria-labelledby="other-h" className="border-t border-navy/10 bg-paper">
         <div className="wrap py-14">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 id="other-h" className="font-display text-3xl text-navy">{t('roomOther')}</h2>
             <p className="flex gap-2">
               <a className={`${btn.ghost} room-prev`} href={roomHref(prev.id)}><ArrowLeft aria-hidden size={18} /><span className="sr-only">{t('roomPrev')} : </span>{prev.name[lang]}</a>
-              <a className={`${btn.dark} room-next`} href={roomHref(next.id)}><span className="sr-only">{t('roomNext')} : </span>{next.name[lang]}<ArrowRight aria-hidden size={18} className={ARROW} /></a>
+              <a className={`${btn.dark} room-next`} href={nextHref}><span className="sr-only">{t('roomNext')} : </span>{next.name[lang]}<ArrowRight aria-hidden size={18} className={ARROW} /></a>
             </p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

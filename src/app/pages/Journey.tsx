@@ -6,6 +6,7 @@ import { ICONS } from '../icons';
 import { useLang } from '../lib/lang';
 import { exhibitHref, exploreHref } from '../lib/router';
 import { ARROW, EraBadge, SourceList, Visual, btn } from '../ui';
+import { Anomaly } from '../matrix/Matrix';
 
 
 /**
@@ -14,8 +15,10 @@ import { ARROW, EraBadge, SourceList, Visual, btn } from '../ui';
  * Starts only when the visitor asks for it, can be paused, navigated by keyboard and skipped at any time.
  * With prefers-reduced-motion it never advances on its own.
  */
-export default function Journey({ onClose, ids = JOURNEY, stepMs = 20_000, title, closeLabel, endLinks }: {
+export default function Journey({ onClose, ids = JOURNEY, stepMs = 20_000, title, closeLabel, endLinks, driftSec = 0 }: {
   onClose: () => void; ids?: readonly string[]; stepMs?: number; title?: string; closeLabel?: string; endLinks?: React.ReactNode;
+  /** seconds added to the time left: the 1-minute tour's "61-second minute" (anomaly "minute", src/app/matrix) */
+  driftSec?: number;
 }) {
   const N = ids.length;
   const STEP_MS = stepMs;
@@ -66,7 +69,10 @@ export default function Journey({ onClose, ids = JOURNEY, stepMs = 20_000, title
       {/* where am I: stop n of N, time left in the whole tour, paused state */}
       <p className="jy-status flex flex-wrap items-center gap-x-4 gap-y-1 px-6 pt-4 text-sm text-muted md:px-8">
         <b className="text-navy">{step < N ? t('tourStop', { n: step + 1, m: N }) : t('tourEnd')}</b>
-        {step < N && <span className="tabular-nums">{t('tourLeft', { n: Math.ceil(((N - step) * STEP_MS - elapsed) / 1000) })}</span>}
+        {step < N && (() => {
+          const left = <span className="tabular-nums">{t('tourLeft', { n: Math.ceil(((N - step) * STEP_MS - elapsed) / 1000) + driftSec })}</span>;
+          return driftSec ? <Anomaly id="minute">{left}</Anomaly> : left;
+        })()}
         {step < N && !playing && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">{t('tourPaused')}</span>}
       </p>
       <ol className="flex gap-1.5 px-6 pt-3 md:px-8" aria-label={title ?? t('journeyTitle')}>

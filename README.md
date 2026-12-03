@@ -94,13 +94,57 @@ insert into public.admins (user_id) values ('<uuid de auth.users>');
 
 Variables optionnelles : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (valeurs publiques par défaut dans `src/app/lib/api.ts`).
 
+## Bug dans la matrice : anomalies volontaires
+
+> **À lire après l'évaluation.** Cette section dévoile tout : elle gâche la découverte.
+
+### Présentation
+
+À l'ère de l'IA, les sites se ressemblent. HUMANITY 2046 joue contre cette uniformité : le musée, qui affirme
+« Ce musée ne contient aucune erreur », a été (dans son récit) **restauré par une machine** qui a lissé, recopié et
+« corrigé » ce qu'elle ne comprenait pas. Elle a laissé des traces : **7 anomalies volontaires**, discrètes mais
+repérables par l'observation seule.
+
+Règles que l'équipe s'est fixées :
+
+- **aucune œuvre, date, chiffre ou source de la collection n'est modifié** : chaque anomalie vit dans l'interface ou dans la
+  couche de fiction (le récit *The Lost Archive*) ; `npm test` vérifie toujours toutes les données ;
+- chaque anomalie se trouve par l'observation, avec un **indice facultatif** ;
+- le **rapport final** redonne la vraie information : personne ne repart désinformé.
+
+### L'enquête (jouabilité)
+
+- **Entrée** : sur *Méthode & sources*, la phrase « Ce musée ne contient aucune erreur. » et le bouton **Ouvrir une enquête** ;
+  ou le lien **Signaler une anomalie** en pied de page, sur toutes les pages.
+- **Mode enquête** : un viseur (même curseur partout, pour ne rien trahir) ; on touche ou on active au clavier (Tab puis Entrée)
+  ce qui semble anormal. Aucune anomalie n'est marquée avant d'être trouvée ; une fois trouvée, elle est soulignée.
+- **Carnet d'enquête** (bouton en bas à gauche) : progression `n/7`, anomalies trouvées, **un indice à la fois** avec un lien
+  « Aller voir », pause, recommencer, « Tout révéler ».
+- **Rapport du restaurateur** à 7/7 (ou en révélant tout) : où, ce qui cloche, ce qui est vrai, pourquoi.
+- Accessible : clavier, lecteur d'écran (annonces `role=status`), Échap, `prefers-reduced-motion` ; progression gardée
+  dans le navigateur (`localStorage`, clé `h46.matrix`). Code : `src/app/matrix/` (textes FR/EN dans `anomalies.ts`).
+
+### Les 7 anomalies
+
+| # | Anomalie | Où / quand | Ce qui cloche (et ce qui est vrai) | Intention |
+|---|---|---|---|---|
+| 1 | **La salle 6 sur 5** | *Salles* : bouton « salle suivante » de la dernière salle (environnement) | Le musée a 5 salles ; le couloir mène pourtant à `#/rooms/echo`, compteur **06/5** : une copie de la salle des sciences, photos **inversées en miroir** | Déjà-vu : la machine recopie ce qu'elle connaît au lieu d'admettre que le couloir s'arrête |
+| 2 | **Cinq conservateurs, une phrase** | *Salles* : « Le mot du conservateur », en bas de chaque salle | Cinq signatures différentes, **le même texte au mot près**, creux et générique | L'uniformité des textes générés, à l'opposé des fiches écrites pour une seule œuvre |
+| 3 | **La minute de 61 secondes** | *Visites* : visite d'1 min | 3 étapes × 20 s = 60 s, mais le compteur démarre à **« encore 61 s »** (les autres visites sont exactes) | Le temps du musée n'est pas le nôtre : une seconde de trop, comme un saut d'enregistrement |
+| 4 | **L'horloge qui recule** | Pied de page, toutes les pages : « Heure du musée » | Part de l'heure réelle puis **recule** d'une seconde par seconde | Un musée qui voyage de 2046 vers 2026 remonte littéralement le temps |
+| 5 | **La source qui se cite elle-même** | *Méthode & sources*, bloc « Les sources » | « Vérifié par HUMANITY 2046 (HUMANITY 2046, 2046), consulté le 3 décembre 2046 » : source **circulaire et datée du futur** ; les 46 vraies sources sont externes | Le piège de l'information qui ne renvoie qu'à elle-même, ce que le musée refuse partout ailleurs |
+| 6 | **Le fragment de 2047** | Accueil : écran final de *The Lost Archive* (après avoir restauré les 29 fragments) | Le résumé mentionne un **fragment 30/29 daté de 2047**, hors des bornes 2006–2046 | Un souvenir d'après la fin : le récit laisse une porte ouverte, sans le présenter comme un fait |
+| 7 | **Le logo dans le miroir** | En-tête et pied de page | En haut, le point ambre (2026) est à droite ; en bas, le logo est **inversé** (point à gauche, anneau dans l'autre sens) | Une identité visuelle qui ne se ressemble plus d'un bout à l'autre de la page |
+
+Contrôles : `npm run e2e` joue l'enquête complète (souris et clavier, FR/EN, rapport, persistance), section « Bug in the matrix ».
+
 ## Développement
 
 ```bash
 npm install
 npm test         # contrôles : 2 langues (FR/EN), crédits photo, absence d'arabe et de références à l'événement, époques, scénarios, sources, icônes, fils, liens cités, relations de la carte (uniquement liens cités ou fils partagés), deux futurs, format des propositions, routes
 npm run build    # TypeScript + build
-npm run e2e      # contrôles navigateur sur dist/ (portail, parcours, archive, carte, salles, collections, visites, futur, fil, deux futurs, formulaire, FR/EN, icônes, navigation, animations, images, desktop/tablette/mobile) — nécessite Playwright + Chromium sur la machine
+npm run e2e      # contrôles navigateur sur dist/ (portail, parcours, archive, enquête « Bug dans la matrice », carte, salles, collections, visites, futur, fil, deux futurs, formulaire, FR/EN, icônes, navigation, animations, images, desktop/tablette/mobile) — nécessite Playwright + Chromium sur la machine
 ```
 
 Accessibilité : clavier, lien d'évitement, focus visible, `prefers-reduced-motion`, `prefers-contrast`, cibles tactiles ≥ 40 px, visualisations chargées seulement à l'approche (fil, deux futurs).

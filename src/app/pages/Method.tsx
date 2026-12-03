@@ -2,7 +2,9 @@ import { Accessibility, BookOpen, Camera, CircleCheck, CircleDashed, ExternalLin
 import type { ReactNode } from 'react';
 import { PHOTOS } from '../data/images';
 import { BY_ID } from '../data/exhibits';
-import { Eyebrow, Reveal } from '../ui';
+import { Eyebrow, Reveal, btn } from '../ui';
+import { Anomaly, OpenInvestigation } from '../matrix/Matrix';
+import { MX } from '../matrix/anomalies';
 import { LINKS } from '../data/thread';
 import { FUTURES } from '../data/futures';
 import { EXHIBITS } from '../data/exhibits';
@@ -136,6 +138,11 @@ export default function Method() {
               <div key={label} className="flex flex-col-reverse"><dt className="text-sm text-mist">{label}</dt><dd className={`font-display text-4xl font-semibold ${c}`}>{n}</dd></div>
             ))}
           </dl>
+          {/* the museum's claim, and the way into the investigation (Bug in the matrix, src/app/matrix) */}
+          <div className="mx-claim mt-10 flex max-w-2xl flex-wrap items-center gap-x-5 gap-y-3 border-l-2 border-amber-300/60 pl-4">
+            <p className="text-ivory/85"><b className="text-ivory">{MX.claim[lang]}</b> {MX.claimMore[lang]}</p>
+            <OpenInvestigation className={btn.ghostLight} />
+          </div>
         </div>
       </header>
 
@@ -161,6 +168,7 @@ export default function Method() {
         <Block id="m-src" icon={BookOpen} title={s(M.srcH)}>
           <List items={M.src.map(s)} />
           <p className="text-base text-muted">{s(M.srcCount).replace('{n}', String(bib.length)).replace('{w}', String(EXHIBITS.length))}</p>
+          <p className="mx-self-source text-base text-muted"><Anomaly id="self-source">{MX.selfSource[lang]}</Anomaly></p>
         </Block>
         <Block id="m-img" icon={Image} title={s(M.imgH)}><List items={M.img.map(s)} /></Block>
         <Block id="m-ideas" icon={ShieldCheck} title={s(M.ideasH)}><List items={M.ideas.map(s)} /></Block>

@@ -52,9 +52,10 @@ export function StrandTag({ id, second = false, dark = false }: { id: StrandId; 
 }
 
 /** The NEXORA mark: the 2006–2046 ring with its 2026 point — a miniature of the time portal. */
-export function Mark({ size = 30 }: { size?: number }) {
+/** The museum's mark. `mirrored`: the footer copy, flipped on purpose (anomaly "logo", see src/app/matrix). */
+export function Mark({ size = 30, mirrored = false }: { size?: number; mirrored?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="shrink-0" style={mirrored ? { transform: 'scaleX(-1)' } : undefined}>
       <circle cx="16" cy="16" r="12" fill="none" stroke="var(--color-emerald-300)" strokeWidth="2" strokeDasharray="44 4 28" transform="rotate(-80 16 16)" />
       <circle cx="16" cy="16" r="2.4" fill="var(--color-ivory)" />
       <circle cx="26.4" cy="22" r="2.8" fill="var(--color-amber)" />

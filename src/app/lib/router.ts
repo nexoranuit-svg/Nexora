@@ -53,7 +53,8 @@ export function parseRoute(hash = location.hash): Route {
       return { page: 'build' };
     case 'rooms':
     case 'room':
-      return { page: 'rooms', id: ROOMS.some((r) => r.id === arg) ? arg : '' };
+      // 'echo': the hidden sixth room of "Bug in the matrix" (src/app/matrix)
+      return { page: 'rooms', id: ROOMS.some((r) => r.id === arg) || arg === 'echo' ? arg : '' };
     case 'collections':
       return { page: 'collections', id: COLLECTIONS.some((c) => c.id === arg) ? arg : '' };
     case 'tours':

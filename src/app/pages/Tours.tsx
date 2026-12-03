@@ -19,7 +19,7 @@ export default function Tours({ minutes }: { minutes: number }) {
       <div className="wrap py-14 lg:py-20">
         {tour ? (
           <Suspense fallback={<Loading />}>
-            <Journey key={tour.minutes} ids={tour.ids} stepMs={tour.stepSec * 1000}
+            <Journey key={tour.minutes} ids={tour.ids} stepMs={tour.stepSec * 1000} driftSec={tour.minutes === 1 ? 1 : 0}
               title={`${t('tourMin', { n: tour.minutes })} · ${tour.name[lang]}`} closeLabel={t('tourQuit')}
               onClose={() => { location.hash = tourHref(); }}
               endLinks={<>
