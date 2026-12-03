@@ -31,6 +31,9 @@ export const P_LIMITS = {
   title: [3, 100], short: [20, 360], why: [20, 500], impact: [20, 360], source: [12, 300], by: [2, 100], name: [0, 60],
 } as const;
 export const YEARS = [2006, 2026] as const;
+/** "Build the future": ideas imagined for 2027–2046 */
+export const FUTURE_YEARS = [2027, 2046] as const;
+export type World = 'past' | 'future';
 const TAGS = ['impact', 'year', 'source', 'by', 'lang'] as const;
 type Tag = (typeof TAGS)[number];
 
@@ -48,12 +51,15 @@ export type ProblemKey = 'required' | 'min' | 'max' | 'year' | 'url';
 export interface Problem { key: ProblemKey; n?: number }
 
 /** Validates one field. Returns null when the value is acceptable. */
-export function check(field: keyof typeof P_LIMITS | 'year' | 'field', raw: string): Problem | null {
+export function check(field: keyof typeof P_LIMITS | 'year' | 'field', raw: string, world: World = 'past'): Problem | null {
   const v = clean(raw);
   if (field === 'year') {
     const y = Number(v);
-    return /^\d{4}$/.test(v) && y >= YEARS[0] && y <= YEARS[1] ? null : { key: 'year' };
+    const [a, b] = world === 'future' ? FUTURE_YEARS : YEARS;
+    return /^\d{4}$/.test(v) && y >= a && y <= b ? null : { key: 'year' };
   }
+  // a future idea may cite today's research, but does not have to; it has no author/institution
+  if (world === 'future' && (field === 'source' || field === 'by') && !v) return null;
   if (field === 'field') return v ? null : { key: 'required' };
   const [min, max] = P_LIMITS[field];
   if (!v) return min > 0 ? { key: 'required' } : null;
@@ -68,8 +74,8 @@ export function encodeDescription(p: Pick<Proposal, 'short' | 'impact' | 'year' 
     clean(p.short),
     `[impact] ${clean(p.impact)}`,
     `[year] ${p.year}`,
-    `[source] ${clean(p.source)}`,
-    `[by] ${clean(p.by)}`,
+    ...(clean(p.source) ? [`[source] ${clean(p.source)}`] : []),
+    ...(clean(p.by) ? [`[by] ${clean(p.by)}`] : []),
     `[lang] ${p.lang}`,
   ].join('\n');
 }
@@ -98,13 +104,14 @@ export function parseDescription(d: string): Parsed {
   };
 }
 
-export function toRow(p: Proposal) {
+export function toRow(p: Proposal, world: World = 'past') {
   return {
     title: clean(p.title),
     problem: clean(p.why),
     description: encodeDescription(p),
     category_id: p.field,
     author_name: clean(p.name) || null,
-    world: 'past' as const, // real achievements 2006–2026 (allowed values: past | future)
+    // past = a real achievement 2006–2026 (Suggest) · future = an idea imagined for 2027–2046 (Build the future)
+    world,
   };
 }

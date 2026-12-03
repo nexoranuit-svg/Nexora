@@ -3,14 +3,20 @@
 Un musée numérique simple : on comprend l'idée en quelques secondes, chaque information a une source,
 et les scénarios d'avenir ne sont jamais présentés comme des faits.
 
-## Quatre zones
+## Le musée
 
-| Zone | Contenu |
+| Espace | Contenu |
 |---|---|
-| **Accueil** `#/` | **le portail du temps** (anneau 2006 → 2046 dessiné à partir des données : 41 années, chaque entrée est un lien coloré selon son époque), « Franchir le portail » lance le voyage de 60 s (Chandrayaan‑3 2023 → Artemis II 2026 → station lunaire, scénario 2040 ; pause, clavier, passer à tout moment), la clé des trois époques, **le fil de l'humanité**, **deux futurs**, l'appel à proposer. |
-| **Explorer** `#/explore` | vue **Index** (catalogue éditorial ; recherche sans accents, filtres époque / fil d'impact) et vue **Fil** (`?view=thread`) ; fiche `#/exhibit/<id>`. |
-| **Méthode & sources** `#/method` | choix des œuvres, faits vs scénarios, maturité, sources, fil et liens cités, droits, vie privée. |
-| **Proposer** `#/suggest` | formulaire en 4 étapes (essentiel · importance · source + vérifications · relecture), propositions acceptées. |
+| **Accueil** `#/` | **le portail du temps** et le voyage de 60 s, **The Lost Archive** (récit d'introduction, toujours signalé comme fiction : 29 fragments qui s'effacent ; on les sauve un par un et chacun révèle s'il est *vérifié par des sources* ou un *souvenir incertain = scénario* ; progression gardée dans l'onglet seulement, `sessionStorage`), les six façons de visiter, la sélection, la clé des trois époques, **le fil de l'humanité**, **deux futurs**. |
+| **Salles** `#/rooms`, `#/rooms/<id>` | 5 salles (sciences, santé, espace, technologies, environnement) construites à partir des fils d'impact ; une entrée peut être dans deux salles. |
+| **Collections insolites** `#/collections`, `#/collections/<id>` | 6 angles (voir l'invisible, minuscules et décisifs, machines très loin de nous, apprendre du Soleil, dans la poche, une idée deux époques) ; chaque angle reprend le texte des fiches. |
+| **Visites guidées** `#/tours`, `#/tours/1|3|5|7` | 1 min (3 étapes × 20 s), 3 min (6 × 30 s), 5 min (10 × 30 s), 7 min (14 × 30 s) ; pause, clavier, quitter à tout moment, jamais d'avance automatique avec `prefers-reduced-motion`. |
+| **Galerie du futur** `#/future`, `#/future/<id>` | les 8 scénarios, tri par année ou maturité, « ce que nous imaginons » / « ce qui existe aujourd'hui », limites, deux futurs ; bandeau « hypothèses ». |
+| **Explorer** `#/explore` | vue **Index** (recherche sans accents, filtres époque / fil d'impact) et vue **Fil** (`?view=thread`) ; fiche `#/exhibit/<id>`. |
+| **Contribuer** `#/build` et `#/suggest` | *Construire l'avenir* : une idée pour 2027–2046 (source facultative, toujours publiée comme hypothèse de visiteur) ; *Une réussite qui manque* : 2006–2026 avec source obligatoire. Les deux passent par la relecture. |
+| **Méthode & sources** `#/method` | choix des œuvres, faits vs scénarios, récit et salles, maturité, sources, droits, vie privée. |
+
+Données des salles, collections, visites et du récit : `src/app/data/museum.ts` (vérifiées par `npm test`).
 
 ### Identité visuelle
 
@@ -48,7 +54,7 @@ les sources soutiennent la science actuelle, pas la réalisation future.
 | Illustrations des scénarios et des entrées sans photo libre | dessins SVG originaux (`src/app/art/motifs.tsx`) | créations du projet |
 | Image de partage `public/og.png`, favicon | créations du projet | — |
 | Icônes | [Lucide](https://lucide.dev) (`lucide-react`), une seule famille | ISC |
-| Polices | polices système de l'appareil ; aucune requête vers un service de polices | — |
+| Polices | Fraunces (titres) et Inter (texte), variables, empaquetées depuis npm (`@fontsource-variable/*`) et servies avec le site ; aucune requête vers un service de polices | SIL Open Font License 1.1 |
 | Code | React, Vite, Tailwind CSS, Motion | MIT |
 
 Les photos sont réencodées en WebP (800 et 1 600 px), chargées à la demande (`loading="lazy"`, `srcset`) avec des dimensions fixes (pas de décalage de mise en page).
@@ -74,7 +80,7 @@ ces champs sont rangés en lignes balisées dans `description` (≤ 1 200 caract
 [lang] fr
 ```
 
-`problem` contient « pourquoi c'est important », `world = 'past'`. Les anciennes idées sans balises restent lisibles.
+`problem` contient « pourquoi c'est important », `world = 'past'` (réussite proposée) ou `'future'` (idée « Construire l'avenir », année 2027–2046, ligne `[source]` facultative) — colonne et contrainte déjà présentes, aucune modification du schéma. Les anciennes idées sans balises restent lisibles.
 Une proposition acceptée est toujours affichée comme « proposition de visiteur », jamais comme une entrée sourcée du musée.
 *Option future (non appliquée)* : ajouter des colonnes dédiées (`year`, `source_url`, `impact`, `by`, `lang`) par une migration additive.
 

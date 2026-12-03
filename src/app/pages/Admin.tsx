@@ -77,6 +77,9 @@ export default function Admin() {
           <ul className="mt-6 space-y-4">
             {items?.map((i) => (
               <li key={i.id} className="idea space-y-2 rounded-3xl border border-navy/10 bg-paper p-6 shadow-card" dir="auto">
+                <p className={`inline-flex rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${i.world === 'future' ? 'bg-future-50 text-future-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                  {i.world === 'future' ? (lang === 'fr' ? 'Idée pour l’avenir (hypothèse)' : 'Idea for the future (hypothesis)') : (lang === 'fr' ? 'Réussite proposée' : 'Suggested achievement')}
+                </p>
                 <h2 className="font-display text-xl text-navy">{i.title}</h2>
                 {(() => {
                   const d = parseDescription(i.description);

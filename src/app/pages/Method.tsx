@@ -66,7 +66,7 @@ const M = {
     t3('Photographies documentaires : fichiers de Wikimedia Commons publiés par des agences et institutions (NASA, ESO, CERN, ISRO…) ou par leurs auteurs, sous licence libre (domaine public, CC BY, CC BY-SA). Auteur, licence et lien vers la page d’origine sont affichés sous chaque photo et listés ci-dessous.', 'Documentary photographs: Wikimedia Commons files published by agencies and institutions (NASA, ESO, CERN, ISRO…) or by their authors, under free licences (public domain, CC BY, CC BY-SA). Author, licence and a link to the original page are shown under each photo and listed below.'),
     t3('Les scénarios et les entrées sans photo libre adaptée gardent une illustration SVG originale : elle évoque le sujet, ce n’est pas une image documentaire.', 'Scenarios and entries without a suitable free photo keep an original SVG illustration: it evokes the subject, it is not a documentary image.'),
     t3('Icônes : Lucide (licence ISC), une seule famille, un seul trait.', 'Icons: Lucide (ISC licence), one family, one stroke.'),
-    t3('Polices : celles du système de votre appareil. Aucune police n’est téléchargée depuis un service externe.', 'Fonts: your device’s system fonts. No font is downloaded from an external service.'),
+    t3('Polices : Fraunces et Inter (licence SIL Open Font), hébergées avec le site. Aucune police n’est chargée depuis un service externe.', 'Fonts: Fraunces and Inter (SIL Open Font Licence), hosted with the site. No font is loaded from an external service.'),
     t3('Code : React, Vite, Tailwind CSS et Motion (licence MIT).', 'Code: React, Vite, Tailwind CSS and Motion (MIT licence).'),
   ],
   ideasH: t3('Idées des visiteurs et vie privée', 'Visitors’ ideas and privacy'),
@@ -83,6 +83,13 @@ const M = {
   ],
   bibH: t3('Toutes les références', 'All references'),
   bibIntro: t3('Chaque source citée par la collection, avec son auteur, son éditeur et sa date de publication.', 'Every source cited by the collection, with its author, publisher and publication date.'),
+  storyH: t3('Un récit, des salles, des visites', 'A story, rooms and tours'),
+  story: [
+    t3('« The Lost Archive » est une fiction qui sert de fil conducteur : des visiteurs venus de 2046 tentent de sauver leurs souvenirs du futur. Elle est toujours signalée comme un récit et n’ajoute aucun fait.', '“The Lost Archive” is a fiction that guides the visit: visitors from 2046 try to save their memories of the future. It is always marked as a story and adds no fact.'),
+    t3('Les salles regroupent les entrées selon leurs fils d’impact ; une entrée peut être dans deux salles. C’est un classement éditorial.', 'The rooms group entries by their impact threads; an entry can be in two rooms. This is an editorial arrangement.'),
+    t3('Les collections insolites et les visites guidées réutilisent les mêmes fiches et les mêmes sources : elles ne contiennent aucune information nouvelle.', 'The unusual collections and guided tours reuse the same entries and the same sources: they contain no new information.'),
+    t3('La Galerie du futur et les idées de « Construire l’avenir » sont des hypothèses. Les idées de visiteurs ne sont publiées qu’après relecture et ne deviennent jamais des scénarios du musée.', 'The Future gallery and the “Build the future” ideas are hypotheses. Visitors’ ideas are published only after review and never become museum scenarios.'),
+  ],
   a11yH: t3('Accessibilité', 'Accessibility'),
   a11y: t3(
     'Navigation au clavier, contrastes élevés, français et anglais, animations réduites si votre appareil le demande, images chargées à la demande et un site léger pour les connexions lentes.',
@@ -160,6 +167,7 @@ export default function Method() {
           <List items={M.thread.map((x) => fill(s(x), { l: LINKS.length, f: FUTURES.length }))} />
           <p><a className="inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-700 underline-offset-4 hover:underline" href="#/explore?view=thread">{s(M.threadH)}</a></p>
         </Block>
+        <Block id="m-story" icon={BookOpen} title={s(M.storyH)}><List items={M.story.map(s)} /></Block>
         <Block id="m-a11y" icon={Accessibility} title={s(M.a11yH)}><p>{s(M.a11y)}</p></Block>
 
         {photos.length > 0 && (

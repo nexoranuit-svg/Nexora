@@ -15,6 +15,7 @@ import { METHOD_TEXT } from '../src/app/pages/Method';
 import type { L, Lang } from '../src/app/data/types';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { PHOTOS } from '../src/app/data/images';
+import { ARCHIVE, ROOMS, COLLECTIONS, TOURS, roomEntries } from '../src/app/data/museum';
 import { join } from 'node:path';
 
 const LANGS: Lang[] = ['fr', 'en'];
@@ -163,6 +164,14 @@ ok(!/fonts\.(googleapis|gstatic)\.com/.test(html), 'index.html must not load Goo
 const css = readFileSync(join(process.cwd(), 'src/app/styles.css'), 'utf8');
 ok(/^@import "tailwindcss";/m.test(css), 'styles.css must load Tailwind CSS');
 ok(!/@font-face|url\(https?:/.test(css.replace('@import "tailwindcss";', '')) && (css.match(/@import/g) ?? []).length === 1, 'styles.css must not download fonts or remote resources');
+// fonts are self-hosted from npm (SIL OFL), never from a font CDN
+const mainTs = readFileSync(join(process.cwd(), 'src/main.tsx'), 'utf8');
+ok(/@fontsource-variable\/fraunces/.test(mainTs) && /@fontsource-variable\/inter/.test(mainTs), 'main.tsx: self-hosted Fraunces + Inter');
+for (const f of ['fraunces', 'inter']) {
+  const fp = JSON.parse(readFileSync(join(process.cwd(), `node_modules/@fontsource-variable/${f}/package.json`), 'utf8'));
+  ok(fp.license === 'OFL-1.1', `font ${f}: SIL Open Font Licence`);
+}
+ok(/"Fraunces Variable"/.test(css) && /"Inter Variable"/.test(css), 'styles.css: font tokens use the self-hosted fonts');
 ok(/@theme/.test(css) && ['#0b1726', '#f5f0e7', '#138477', '#d77a36', '#4c55d9'].every((c) => css.toLowerCase().includes(c)), 'styles.css: the five palette colours are design tokens');
 const cnt = { past: 0, present: 0, future: 0 } as Record<string, number>;
 for (const e of EXHIBITS) cnt[e.era]++;
@@ -211,6 +220,61 @@ ok(deps['lucide-react'] && deps.motion && deps.tailwindcss && deps['@tailwindcss
 const art = BY_ID['artemis-ii'];
 ok(art.sources.some((s) => s.url === 'https://www.nasa.gov/news-release/nasa-welcomes-record-setting-artemis-ii-moonfarers-back-to-earth/'), 'Artemis II: NASA post-mission source');
 ok(art.date.fr.includes('10 avril 2026') && art.date.en.includes('10 April 2026'), 'Artemis II: completion date in both languages');
+
+// ── The museum: story, rooms, collections, tours (src/app/data/museum.ts) ──
+checkL(ARCHIVE.label, 'archive.label'); checkL(ARCHIVE.title, 'archive.title'); checkL(ARCHIVE.note, 'archive.note');
+for (const k of ['howTo', 'saved', 'saveAll', 'verified', 'uncertain', 'done'] as const) checkL(ARCHIVE[k], `archive.${k}`);
+ARCHIVE.lines.forEach((l, i) => checkL(l, `archive.lines[${i}]`));
+ok(ARCHIVE.label.fr === 'Récit' && ARCHIVE.label.en === 'Story', 'archive: always labelled as a story (fiction)');
+ok(/fiction/.test(ARCHIVE.note.fr) && /fiction/.test(ARCHIVE.note.en), 'archive: the note says it is fiction');
+ok(/sc[ée]nario/i.test(ARCHIVE.uncertain.fr) && /scenario/i.test(ARCHIVE.uncertain.en), 'archive: uncertain memories are named scenarios');
+for (const l of LANGS) ok(ARCHIVE.saved[l].includes('{n}') && ARCHIVE.saved[l].includes('{m}'), `archive.saved.${l}: placeholders`);
+
+const ROOM_IDS = ['science', 'health', 'space', 'technology', 'environment'];
+ok(ROOMS.map((r) => r.id).join() === ROOM_IDS.join(), 'rooms: science, health, space, technology, environment');
+for (const r of ROOMS) {
+  checkL(r.name, `room ${r.id}.name`); checkL(r.intro, `room ${r.id}.intro`);
+  ok(r.strands.length > 0 && r.strands.every((s) => STRANDS.some((x) => x.id === s)), `room ${r.id}: known threads`);
+  ok(PHOTOS[r.cover] && BY_ID[r.cover]?.era !== 'future', `room ${r.id}: cover is a documented entry with a free-licence photo`);
+  ok(roomEntries(r).some((e) => e.id === r.cover), `room ${r.id}: cover belongs to the room`);
+  ok(roomEntries(r).length >= 3, `room ${r.id}: at least 3 entries`);
+}
+for (const e of EXHIBITS) ok(ROOMS.some((r) => roomEntries(r).includes(e)), `${e.id}: in no museum room`);
+
+ok(COLLECTIONS.length >= 5 && new Set(COLLECTIONS.map((c) => c.id)).size === COLLECTIONS.length, 'collections: at least 5, unique ids');
+for (const c of COLLECTIONS) {
+  checkL(c.name, `collection ${c.id}.name`); checkL(c.angle, `collection ${c.id}.angle`);
+  ok(c.ids.length >= 3 && new Set(c.ids).size === c.ids.length, `collection ${c.id}: 3+ distinct entries`);
+  for (const id of c.ids) ok(BY_ID[id], `collection ${c.id}: unknown entry ${id}`);
+}
+
+ok(TOURS.map((x) => x.minutes).join() === '1,3,5,7', 'tours: 1, 3, 5 and 7 minutes');
+for (const x of TOURS) {
+  checkL(x.name, `tour ${x.minutes}.name`); checkL(x.intro, `tour ${x.minutes}.intro`);
+  ok(x.ids.length * x.stepSec === x.minutes * 60, `tour ${x.minutes}: stops × pace = ${x.minutes} min`);
+  ok(new Set(x.ids).size === x.ids.length && x.ids.every((id) => BY_ID[id]), `tour ${x.minutes}: distinct known stops`);
+  ok(x.ids.every((id, i) => i === 0 || BY_ID[x.ids[i - 1]].year <= BY_ID[id].year), `tour ${x.minutes}: chronological`);
+}
+ok(TOURS[0].ids.join() === JOURNEY.join(), 'tour 1 min = the portal journey');
+
+// ── Routes of the museum ──
+ok(parseRoute('#/rooms').page === 'rooms' && (parseRoute('#/rooms/health') as { id: string }).id === 'health', 'route: rooms');
+ok((parseRoute('#/rooms/nope') as { id: string }).id === '', 'route: unknown room → rooms index');
+ok(parseRoute('#/collections/sun').page === 'collections', 'route: collections');
+ok((parseRoute('#/tours/5') as { minutes: number }).minutes === 5 && (parseRoute('#/tours/4') as { minutes: number }).minutes === 0, 'route: tours');
+ok(parseRoute('#/future/fusion-plant').page === 'future' && (parseRoute('#/future/crispr') as { id: string }).id === '', 'route: future gallery only opens scenarios');
+ok(parseRoute('#/build').page === 'build' && parseRoute('#/ideas').page === 'suggest', 'route: build / suggest');
+
+// ── "Build the future": ideas for 2027–2046, source optional, stored with world = future ──
+ok(check('year', '2035', 'future') === null && check('year', '2026', 'future') !== null && check('year', '2047', 'future') !== null, 'future idea: year 2027–2046');
+ok(check('year', '2035') !== null, 'past suggestion: 2035 refused');
+ok(check('source', '', 'future') === null && check('source', '') !== null, 'future idea: source optional (required for the past)');
+ok(check('source', 'http://x.org/a', 'future') !== null, 'future idea: a given source must still be https');
+const fp = { title: 'Pansements', year: 2035, field: 'health', short: 'Un pansement qui change de couleur en cas d’infection.', why: 'Les infections de plaies sont détectées tard.', impact: 'Les soignants agissent plus tôt.', source: '', by: '', lang: 'fr' as const, name: '' };
+const fr = toRow(fp, 'future');
+ok(fr.world === 'future' && toRow(fp).world === 'past', 'toRow: world');
+ok(!/\[source\]|\[by\]/.test(fr.description) && parseDescription(fr.description).year === 2035, 'future idea: empty source / by lines are omitted');
+ok(fr.description.length <= 1200, 'future idea: fits the description column');
 
 const n = (era: string) => EXHIBITS.filter((e) => e.era === era).length;
 const nSources = new Set(EXHIBITS.flatMap((e) => e.sources.map((s) => s.url))).size;

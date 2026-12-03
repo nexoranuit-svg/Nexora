@@ -1,12 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
-import { ArrowRight, DoorOpen, PenLine } from 'lucide-react';
+import { ArrowRight, Clock, DoorOpen, Lightbulb, Library, LayoutGrid, PenLine, Shapes, Telescope } from 'lucide-react';
+import LostArchive from '../components/LostArchive';
+import { COLLECTIONS, ROOMS } from '../data/museum';
 import Portal from '../components/Portal';
 import Card from '../components/Card';
 import { BY_ID, EXHIBITS } from '../data/exhibits';
 import type { Era } from '../data/types';
 import { useLang } from '../lib/lang';
 import { exhibitHref, exploreHref } from '../lib/router';
+import type { UIKey } from '../i18n';
 import { ARROW, ERA_ICON, ERA_DOT, ERA_TEXT, Eyebrow, Reveal, btn } from '../ui';
 import { Loading } from '../App';
 
@@ -44,6 +47,16 @@ function Near({ children, minH }: { children: React.ReactNode; minH: number }) {
   }, [seen]);
   return <div ref={ref} style={seen ? undefined : { minHeight: minH }}>{seen && children}</div>;
 }
+
+const SCEN = EXHIBITS.filter((e) => e.era === 'future').length;
+const EXPERIENCES: { href: string; Icon: typeof Library; title: UIKey; text: UIKey; stat: UIKey; n: number; tone: string }[] = [
+  { href: '#/rooms', Icon: Library, title: 'roomsTitle', text: 'roomsIntro', stat: 'expRooms', n: ROOMS.length, tone: 'border-navy/10 bg-paper text-navy' },
+  { href: '#/collections', Icon: Shapes, title: 'colTitle', text: 'colIntro', stat: 'expCollections', n: COLLECTIONS.length, tone: 'border-navy/10 bg-paper text-navy' },
+  { href: '#/tours', Icon: Clock, title: 'toursTitle', text: 'toursIntro', stat: 'expTours', n: 0, tone: 'border-amber/30 bg-amber-50 text-amber-700' },
+  { href: '#/future', Icon: Telescope, title: 'fgTitle', text: 'fgIntro', stat: 'expFuture', n: SCEN, tone: 'border-dashed border-future/40 bg-future-50 text-future-700' },
+  { href: '#/explore', Icon: LayoutGrid, title: 'exploreTitle', text: 'homeFeaturedText', stat: 'expExplore', n: EXHIBITS.length, tone: 'border-navy/10 bg-paper text-navy' },
+  { href: '#/build', Icon: Lightbulb, title: 'bfTitle', text: 'bfIntro', stat: 'expBuild', n: 0, tone: 'border-navy bg-navy text-ivory' },
+];
 
 const rise = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } } } as const;
 
@@ -86,6 +99,12 @@ export default function Home() {
               <a className={btn.ghostLight} href={exploreHref()}>{t('ctaExplore', { n: EXHIBITS.length })}<ArrowRight aria-hidden size={18} className={ARROW} /></a>
             </motion.p>
             <motion.p variants={rise} className="mt-6 text-sm text-mist">{t('portalHint')}</motion.p>
+            <motion.p variants={rise} className="mt-3">
+              <a className="group/btn inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-amber-300 underline-offset-4 hover:underline" href="#archive"
+                onClick={(e) => { e.preventDefault(); document.getElementById('archive')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }}>
+                {t('archiveEyebrow')} — {t('archiveCta')}<ArrowRight aria-hidden size={16} className={ARROW} />
+              </a>
+            </motion.p>
           </motion.div>
           <motion.div style={{ y: portalY }}><Portal crossed={crossed} /></motion.div>
         </div>
@@ -111,7 +130,33 @@ export default function Home() {
         )}
       </div>
 
-      <section className="wrap py-20 lg:py-28" aria-labelledby="feat-h">
+      <LostArchive />
+
+      <section className="wrap py-20 lg:py-28" aria-labelledby="exp-h">
+        <Reveal className="mb-10 max-w-2xl">
+          <Eyebrow>{t('expEyebrow')}</Eyebrow>
+          <h2 id="exp-h" className="font-display text-4xl leading-tight text-navy md:text-5xl">{t('expTitle')}</h2>
+        </Reveal>
+        <ul className="experiences grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {EXPERIENCES.map((x, i) => (
+            <Reveal as="li" key={x.href} delay={(i % 3) * 0.07}>
+              <article className={`exp group relative flex h-full flex-col rounded-3xl border p-6 shadow-card transition-all duration-500 ease-out-soft hover:-translate-y-1.5 hover:shadow-lift focus-within:-translate-y-1.5 ${x.tone}`}>
+                <p className="flex items-center justify-between gap-3">
+                  <span className="grid size-12 place-items-center rounded-2xl bg-current/10"><x.Icon aria-hidden size={22} /></span>
+                  <span className="text-sm font-semibold">{t(x.stat, { n: x.n })}</span>
+                </p>
+                <h3 className="mt-5 font-display text-2xl">
+                  <a href={x.href} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{t(x.title)}</a>
+                </h3>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed">{t(x.text)}</p>
+                <ArrowRight aria-hidden size={20} className="mt-5 transition-transform duration-300 group-hover:translate-x-1.5" />
+              </article>
+            </Reveal>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap pb-20 lg:pb-28" aria-labelledby="feat-h">
         <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <Eyebrow>{t('homeFeatured')}</Eyebrow>
@@ -190,7 +235,10 @@ export default function Home() {
             <h2 id="sg-h" className="font-display text-4xl leading-tight md:text-5xl">{t('homeSuggestTitle')}</h2>
             <p className="mt-4 text-lg leading-relaxed text-ivory/80">{t('sgIntro')}</p>
           </div>
-          <a className={btn.amber} href="#/suggest"><PenLine aria-hidden size={20} />{t('sgTitle')}</a>
+          <p className="flex flex-wrap gap-3">
+            <a className={btn.amber} href="#/build"><Lightbulb aria-hidden size={20} />{t('bfTitle')}</a>
+            <a className={btn.ghostLight} href="#/suggest"><PenLine aria-hidden size={20} />{t('sgTitle')}</a>
+          </p>
         </Reveal>
       </section>
     </>

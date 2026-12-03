@@ -3,7 +3,8 @@
 /*
  * NEXORA — design tokens. Palette: Midnight Navy, Museum Ivory, Emerald, Amber, Future Blue.
  * Darker / lighter steps keep every text colour at WCAG AA contrast on its background.
- * Fonts: device system fonts only (nothing is downloaded).
+ * Fonts: Fraunces (display) and Inter (text), variable, self-hosted from npm (@fontsource, SIL Open Font Licence);
+ * nothing is loaded from a third-party server. System fonts remain as fallbacks.
  */
 @theme {
   --color-navy: #0b1726;
@@ -32,12 +33,19 @@
   --color-future-50: #e6e7fb;
   --color-danger: #a3261b;
 
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Fraunces Variable", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --shadow-card: 0 1px 2px rgb(11 23 38 / 0.06), 0 8px 24px -12px rgb(11 23 38 / 0.18);
   --shadow-lift: 0 2px 4px rgb(11 23 38 / 0.08), 0 24px 48px -20px rgb(11 23 38 / 0.35);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* The Lost Archive: a memory that slowly fades (never runs with reduced motion: used as motion-safe:animate-fade) */
+  --animate-fade: fade 4.5s ease-in-out infinite alternate;
+  @keyframes fade {
+    0% { opacity: 1; filter: blur(0); }
+    100% { opacity: 0.4; filter: blur(1px); }
+  }
 }
 
 @layer base {

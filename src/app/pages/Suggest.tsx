@@ -6,22 +6,50 @@ import { FIELDS, LANGS } from '../i18n';
 import type { UIKey } from '../i18n';
 import { listApproved, submitIdea, type Idea } from '../lib/api';
 import { useLang } from '../lib/lang';
-import { check, P_LIMITS, parseDescription, toRow, type Problem, type Proposal, type ProposalLang } from '../lib/proposal';
+import { check, P_LIMITS, parseDescription, toRow, type Problem, type Proposal, type ProposalLang, type World } from '../lib/proposal';
 
 const COOLDOWN_KEY = 'h46.lastIdea';
 const COOLDOWN_MS = 60_000;
-const CHECKS = ['chkDoc', 'chkSrc', 'chkHuman', 'chkDate', 'chkReal'] as const;
+const CHECKS_P: UIKey[] = ['chkDoc', 'chkSrc', 'chkHuman', 'chkDate', 'chkReal'];
+const CHECKS_F: UIKey[] = ['bfChkIdea', 'bfChkHuman', 'bfChkSafe'];
 type Key = 'title' | 'year' | 'field' | 'short' | 'why' | 'impact' | 'source' | 'by' | 'name';
-const STEPS: { title: UIKey; fields: Key[] }[] = [
+const STEPS_P: { title: UIKey; fields: Key[] }[] = [
   { title: 'sgS1', fields: ['title', 'year', 'field'] },
   { title: 'sgS2', fields: ['short', 'why', 'impact'] },
   { title: 'sgS3', fields: ['source', 'by'] },
   { title: 'sgS4', fields: ['name'] },
 ];
+const STEPS_F: { title: UIKey; fields: Key[] }[] = [
+  { title: 'bfS1', fields: ['title', 'year', 'field'] },
+  { title: 'bfS2', fields: ['short', 'why', 'impact'] },
+  { title: 'bfS3', fields: ['source'] },
+  { title: 'sgS4', fields: ['name'] },
+];
+const LABEL_P: Record<Key, UIKey> = { title: 'fTitle', year: 'fYear', field: 'fField', short: 'fShort', why: 'fWhy', impact: 'fImpact', source: 'fSource', by: 'fBy', name: 'fName' };
+const LABEL_F: Record<Key, UIKey> = { ...LABEL_P, title: 'bfFTitle', year: 'bfYear', short: 'bfShort', why: 'bfWhy', impact: 'bfImpact', source: 'bfSource' };
+
+/** Tabs shared by the two ways to contribute. */
+function ContributeTabs({ world }: { world: World }) {
+  const { t } = useLang();
+  return (
+    <nav className="contribute-tabs mt-8 grid grid-cols-2 rounded-3xl border border-white/15 p-1 sm:inline-grid sm:rounded-full" aria-label={t('navBuild')}>
+      {([['future', '#/build', t('bfTabFuture')], ['past', '#/suggest', t('bfTabPast')]] as const).map(([w, href, label]) => (
+        <a key={w} href={href} aria-current={world === w ? 'page' : undefined}
+          className={`relative inline-flex min-h-11 items-center justify-center rounded-full px-3 py-1.5 text-center text-sm font-semibold leading-tight transition-colors sm:px-5 ${world === w ? 'text-navy' : 'text-ivory/80 hover:text-ivory'}`}>
+          {world === w && <motion.span layoutId="contribute-pill" className="absolute inset-0 rounded-full bg-ivory" />}
+          <span className="relative">{label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
 type Status = 'idle' | 'sending' | 'sent' | 'error' | 'wait';
 
-export default function Suggest() {
+export default function Suggest({ world = 'past' }: { world?: World }) {
   const { lang, t } = useLang();
+  const F = world === 'future';
+  const STEPS = F ? STEPS_F : STEPS_P;
+  const CHECKS = F ? CHECKS_F : CHECKS_P;
   const [step, setStep] = useState(0);
   const [v, setV] = useState<Record<Key, string>>({ title: '', year: '', field: '', short: '', why: '', impact: '', source: '', by: '', name: '' });
   const [writing, setWriting] = useState<ProposalLang>(lang);
@@ -33,13 +61,13 @@ export default function Suggest() {
   const moved = useRef(false);
   const hp = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { document.title = `${t('sgTitle')} — HUMANITY 2046`; return () => { document.title = 'HUMANITY 2046'; }; }, [t]);
+  useEffect(() => { document.title = `${t(F ? 'bfTitle' : 'sgTitle')} — HUMANITY 2046`; return () => { document.title = 'HUMANITY 2046'; }; }, [t, F]);
   useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = true; }, [step, status === 'sent']);
 
-  const probs = (keys: Key[]) => Object.fromEntries(keys.map((k) => [k, check(k, v[k])])) as Record<Key, Problem | null>;
+  const probs = (keys: Key[]) => Object.fromEntries(keys.map((k) => [k, check(k, v[k], world)])) as Record<Key, Problem | null>;
   const set = (k: Key) => (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setV((x) => ({ ...x, [k]: ev.target.value }));
-    if (shown[k]) setShown((s) => ({ ...s, [k]: check(k, ev.target.value) })); // live re-check once an error was shown
+    if (shown[k]) setShown((s) => ({ ...s, [k]: check(k, ev.target.value, world) })); // live re-check once an error was shown
   };
 
   function validate(i: number): boolean {
@@ -71,7 +99,7 @@ export default function Suggest() {
     setStatus('sending');
     const p: Proposal = { ...v, year: Number(v.year), lang: writing };
     try {
-      await submitIdea(toRow(p));
+      await submitIdea(toRow(p, world));
       try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch { /* ignore */ }
       setStatus('sent');
     } catch {
@@ -84,9 +112,9 @@ export default function Suggest() {
     setTicks({}); setShown({}); setStep(0); setStatus('idle');
   }
 
-  const errText = (p: Problem | null | undefined) => !p ? '' : p.key === 'min' ? t('errMin', { n: p.n! }) : p.key === 'max' ? t('errMax', { n: p.n! }) : p.key === 'year' ? t('errYear') : p.key === 'url' ? t('errUrl') : t('errRequired');
+  const errText = (p: Problem | null | undefined) => !p ? '' : p.key === 'min' ? t('errMin', { n: p.n! }) : p.key === 'max' ? t('errMax', { n: p.n! }) : p.key === 'year' ? t(F ? 'errYearF' : 'errYear') : p.key === 'url' ? t('errUrl') : t('errRequired');
   const stepErrors = [...STEPS[step].fields.filter((k) => shown[k]), ...(step === 2 && shown.checks ? ['checks' as const] : [])];
-  const labelOf: Record<Key, UIKey> = { title: 'fTitle', year: 'fYear', field: 'fField', short: 'fShort', why: 'fWhy', impact: 'fImpact', source: 'fSource', by: 'fBy', name: 'fName' };
+  const labelOf = F ? LABEL_F : LABEL_P;
 
   const input = (bad: boolean) => `w-full rounded-2xl border bg-ivory px-4 py-3 text-base text-ink transition-shadow placeholder:text-muted/70 focus:outline-none ${bad ? 'border-danger focus:shadow-[0_0_0_4px_rgb(163_38_27/0.15)]' : 'border-navy/15 focus:border-emerald focus:shadow-[0_0_0_4px_rgb(19_132_119/0.15)]'}`;
   const labelCls = 'block font-semibold text-navy';
@@ -120,9 +148,10 @@ export default function Suggest() {
         <div aria-hidden className="grain absolute inset-0 -z-10 opacity-60" />
         <div aria-hidden className="absolute -right-24 top-0 -z-10 size-96 rounded-full bg-amber/20 blur-[100px]" />
         <div className="wrap pb-14 pt-14 lg:pb-20 lg:pt-20">
-          <Eyebrow dark>2006 — 2026</Eyebrow>
-          <h1 className="max-w-3xl font-display text-[clamp(2.4rem,5.5vw,4.2rem)] leading-[1.05]">{t('sgTitle')}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory/80">{t('sgIntro')}</p>
+          <Eyebrow dark>{F ? '2027 — 2046' : '2006 — 2026'}</Eyebrow>
+          <h1 className="max-w-3xl font-display text-[clamp(2.4rem,5.5vw,4.2rem)] leading-[1.05]">{t(F ? 'bfTitle' : 'sgTitle')}</h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory/80">{t(F ? 'bfIntro' : 'sgIntro')}</p>
+          <ContributeTabs world={world} />
         </div>
       </header>
 
@@ -135,8 +164,8 @@ export default function Suggest() {
                 <CircleCheck aria-hidden size={44} />
               </motion.span>
               <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">{t('sgSuccessTitle')}</p>
-              <h2 ref={heading} tabIndex={-1} className="mx-auto mt-3 max-w-xl font-display text-2xl leading-snug text-navy outline-none">{t('fSent')}</h2>
-              <p className="mx-auto mt-4 max-w-xl text-muted">{t('sgReviewNote')}</p>
+              <h2 ref={heading} tabIndex={-1} className="mx-auto mt-3 max-w-xl font-display text-2xl leading-snug text-navy outline-none">{t(F ? 'bfSent' : 'fSent')}</h2>
+              <p className="mx-auto mt-4 max-w-xl text-muted">{t(F ? 'bfReviewNote' : 'sgReviewNote')}</p>
               <button type="button" className={`${btn.ghost} mt-8`} onClick={restart}>{t('sgAgain')}</button>
             </motion.div>
           ) : (
@@ -167,9 +196,9 @@ export default function Suggest() {
 
               {step === 0 && (
                 <>
-                  {Field({ k: 'title', ex: 'fTitleEx' })}
+                  {Field({ k: 'title', ex: F ? 'bfFTitleEx' : 'fTitleEx' })}
                   <div className="grid gap-6 sm:grid-cols-2">
-                    {Field({ k: 'year', hint: 'fYearHint', dir: 'ltr' })}
+                    {Field({ k: 'year', hint: F ? 'bfYearHint' : 'fYearHint', dir: 'ltr' })}
                     <div className={`field${shown.field ? ' bad' : ''} space-y-2`}>
                       <label className={labelCls} htmlFor="sg-field">{t('fField')}</label>
                       <p className="text-sm text-transparent select-none" aria-hidden="true">·</p>
@@ -184,15 +213,15 @@ export default function Suggest() {
               )}
               {step === 1 && (
                 <>
-                  {Field({ k: 'short', area: true, hint: 'fShortHint' })}
-                  {Field({ k: 'why', area: true, hint: 'fWhyHint' })}
-                  {Field({ k: 'impact', area: true, hint: 'fImpactHint' })}
+                  {Field({ k: 'short', area: true, hint: F ? 'bfShortHint' : 'fShortHint' })}
+                  {Field({ k: 'why', area: true, hint: F ? 'bfWhyHint' : 'fWhyHint' })}
+                  {Field({ k: 'impact', area: true, hint: F ? 'bfImpactHint' : 'fImpactHint' })}
                 </>
               )}
               {step === 2 && (
                 <>
-                  {Field({ k: 'source', type: 'url', hint: 'fSourceHint', dir: 'ltr' })}
-                  {Field({ k: 'by' })}
+                  {Field({ k: 'source', type: 'url', hint: F ? 'bfSourceHint' : 'fSourceHint', dir: 'ltr' })}
+                  {!F && Field({ k: 'by' })}
                   <fieldset id="sg-checks" className={`checklist${shown.checks ? ' bad border-danger/50' : ' border-navy/10'} space-y-2 rounded-2xl border bg-ivory p-5`} aria-describedby={shown.checks ? 'sg-checks-err' : undefined}>
                     <legend className="px-1 font-semibold text-navy">{t('chkTitle')}</legend>
                     {CHECKS.map((c) => (
@@ -223,7 +252,7 @@ export default function Suggest() {
                   <section className="sg-review rounded-2xl border border-navy/10 bg-ivory" aria-labelledby="sg-rev-h">
                     <h3 id="sg-rev-h" className="border-b border-navy/10 px-5 py-3 font-display text-lg text-navy">{t('sgS4')}</h3>
                     <dl dir="auto" className="divide-y divide-navy/10">
-                      {(['title', 'year', 'field', 'short', 'why', 'impact', 'source', 'by'] as Key[]).map((k) => (
+                      {((F ? ['title', 'year', 'field', 'short', 'why', 'impact', 'source'] : ['title', 'year', 'field', 'short', 'why', 'impact', 'source', 'by']) as Key[]).map((k) => (
                         <div key={k} className="grid gap-1 px-5 py-3 sm:grid-cols-[180px_1fr_auto] sm:gap-4">
                           <dt className="text-sm font-semibold text-muted">{t(labelOf[k])}</dt>
                           <dd dir={k === 'source' ? 'ltr' : 'auto'} className="min-w-0 break-words text-ink">{k === 'field' ? FIELDS.find((f) => f.id === v.field)?.name[lang] : v[k]}</dd>
@@ -232,7 +261,7 @@ export default function Suggest() {
                       ))}
                     </dl>
                   </section>
-                  <p className="rounded-2xl border-l-4 border-amber bg-amber-50 p-4 text-sm leading-relaxed text-ink">{t('sgReviewNote')}</p>
+                  <p className="rounded-2xl border-l-4 border-amber bg-amber-50 p-4 text-sm leading-relaxed text-ink">{t(F ? 'bfReviewNote' : 'sgReviewNote')}</p>
                   <p className="text-sm text-muted">{t('fPrivacy')}</p>
                   <label className="hp absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">Website<input ref={hp} name="website" tabIndex={-1} autoComplete="off" /></label>
                 </>
@@ -253,26 +282,27 @@ export default function Suggest() {
           )}
           </AnimatePresence>
         </div>
-        <Approved />
+        <Approved world={world} />
       </div>
     </div>
   );
 }
 
 /** Suggestions accepted by a moderator — clearly separated from the museum's sourced collection. */
-function Approved() {
+function Approved({ world }: { world: World }) {
+  const F = world === 'future';
   const { lang, t } = useLang();
   const [ideas, setIdeas] = useState<Idea[] | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
     const ctrl = new AbortController();
-    listApproved(ctrl.signal).then(setIdeas).catch((e) => { if (e.name !== 'AbortError') setErr(true); });
+    listApproved(world, ctrl.signal).then(setIdeas).catch((e) => { if (e.name !== 'AbortError') setErr(true); });
     return () => ctrl.abort();
-  }, []);
+  }, [world]);
   return (
     <aside className="approved h-fit lg:sticky lg:top-24" aria-labelledby="ap-h">
-      <h2 id="ap-h" className="font-display text-2xl text-navy">{t('approvedTitle')}</h2>
-      <p className="mt-2 text-sm text-muted">{t('approvedNote')}</p>
+      <h2 id="ap-h" className="font-display text-2xl text-navy">{t(F ? 'bfApprovedTitle' : 'approvedTitle')}</h2>
+      <p className="mt-2 text-sm text-muted">{t(F ? 'bfApprovedNote' : 'approvedNote')}</p>
       {err ? <p className="mt-6 text-muted">{t('approvedError')}</p>
         : ideas === null ? <p className="mt-6 flex items-center gap-2 text-muted" role="status"><LoaderCircle aria-hidden size={18} className="animate-spin text-emerald" />{t('loading')}</p>
         : ideas.length === 0 ? <p className="mt-6 rounded-2xl border border-dashed border-navy/20 p-6 text-center text-muted">{t('approvedNone')}</p>
@@ -283,7 +313,7 @@ function Approved() {
               return (
                 <li key={i.id} className="idea rounded-3xl border border-navy/10 bg-paper p-5 shadow-card" lang={d.lang} dir="auto">
                   <p className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full border border-dashed border-amber/60 bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{t('ideaTag')}</span>
+                    <span className="rounded-full border border-dashed border-amber/60 bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{t(F ? 'ideaTagFuture' : 'ideaTag')}</span>
                     {d.year && <span className="font-semibold text-navy">{d.year}</span>}
                     <span className="text-muted">{FIELDS.find((f) => f.id === i.category_id)?.name[lang]}</span>
                   </p>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { BY_ID } from '../data/exhibits';
+import { ROOMS, COLLECTIONS, TOURS } from '../data/museum';
 
-/** Hash routing: works on any static host, deep links included. Four public zones + a hidden admin page. */
+/** Hash routing: works on any static host, deep links included. public museum zones + a hidden admin page. */
 const EXPLORE = (p: URLSearchParams = new URLSearchParams()): Route => ({
   page: 'explore', q: p.get('q') ?? '', era: p.get('era') ?? '', theme: p.get('theme') ?? '', strand: p.get('strand') ?? '',
   view: p.get('view') === 'thread' ? 'thread' : 'index',
@@ -13,6 +14,11 @@ export type Route =
   | { page: 'exhibit'; id: string }
   | { page: 'method' }
   | { page: 'suggest' }
+  | { page: 'build' }
+  | { page: 'rooms'; id: string }
+  | { page: 'collections'; id: string }
+  | { page: 'tours'; minutes: number }
+  | { page: 'future'; id: string }
   | { page: 'admin' }
   | { page: 'notfound' };
 
@@ -41,9 +47,24 @@ export function parseRoute(hash = location.hash): Route {
       return { page: 'suggest' };
     case 'admin':
       return { page: 'admin' };
-    // previous version: years, rooms, timeline, 3D wing…
-    case 'years': case 'year': case 'rooms': case 'room': case 'timeline': case 'future': case 'past': case '3d': case 'visitor':
-      return EXPLORE(new URLSearchParams(page === 'future' ? 'era=future' : ''));
+    case 'build':
+    case 'future-ideas':
+      return { page: 'build' };
+    case 'rooms':
+    case 'room':
+      return { page: 'rooms', id: ROOMS.some((r) => r.id === arg) ? arg : '' };
+    case 'collections':
+      return { page: 'collections', id: COLLECTIONS.some((c) => c.id === arg) ? arg : '' };
+    case 'tours':
+    case 'tour':
+      return { page: 'tours', minutes: TOURS.some((x) => String(x.minutes) === arg) ? Number(arg) : 0 };
+    case 'future':
+    case 'future-gallery':
+    case 'gallery':
+      return { page: 'future', id: BY_ID[arg]?.era === 'future' ? arg : '' };
+    // previous version: years, timeline, 3D wing…
+    case 'years': case 'year': case 'timeline': case 'past': case '3d': case 'visitor':
+      return EXPLORE();
     default:
       return { page: 'notfound' };
   }
@@ -60,6 +81,10 @@ export function exploreHref(f: { q?: string; era?: string; theme?: string; stran
   return '#/explore' + (s ? '?' + s : '');
 }
 export const exhibitHref = (id: string) => `#/exhibit/${encodeURIComponent(id)}`;
+export const roomHref = (id = '') => `#/rooms${id ? '/' + id : ''}`;
+export const collectionHref = (id = '') => `#/collections${id ? '/' + id : ''}`;
+export const tourHref = (m = 0) => `#/tours${m ? '/' + m : ''}`;
+export const futureHref = (id = '') => `#/future${id ? '/' + id : ''}`;
 
 export function useRoute(): Route {
   const [r, setR] = useState(parseRoute);

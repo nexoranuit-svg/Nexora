@@ -123,3 +123,23 @@ export function Visual({ e, sizes, eager = false }: { e: Exhibit; sizes: string;
     </div>
   );
 }
+
+/** Dark page header shared by the museum pages. */
+export function PageHead({ id, eyebrow, title, intro, glow = 'bg-emerald/25', children }: {
+  id: string; eyebrow: ReactNode; title: ReactNode; intro?: ReactNode; glow?: string; children?: ReactNode;
+}) {
+  return (
+    <header className="relative isolate overflow-hidden bg-navy text-ivory">
+      <div aria-hidden className="grain absolute inset-0 -z-10 opacity-60" />
+      <div aria-hidden className={`absolute -right-20 -top-32 -z-10 size-96 rounded-full blur-[100px] ${glow}`} />
+      <div className="wrap pb-12 pt-14 lg:pb-16 lg:pt-20">
+        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="max-w-3xl">
+          <Eyebrow dark>{eyebrow}</Eyebrow>
+          <h1 id={id} className="font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.05] tracking-tight">{title}</h1>
+          {intro && <p className="mt-5 text-lg leading-relaxed text-ivory/80">{intro}</p>}
+        </motion.div>
+        {children}
+      </div>
+    </header>
+  );
+}

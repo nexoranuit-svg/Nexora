@@ -16,11 +16,12 @@ export interface Idea {
   problem: string;
   category_id: string;
   author_name: string | null;
+  world?: 'past' | 'future';
   created_at: string;
   status?: string;
 }
 
-const PUBLIC_COLS = 'id,title,description,problem,category_id,author_name,created_at';
+const PUBLIC_COLS = 'id,title,description,problem,category_id,world,author_name,created_at';
 
 function headers(token?: string): HeadersInit {
   return { apikey: KEY, Authorization: `Bearer ${token ?? KEY}`, 'Content-Type': 'application/json' };
@@ -31,8 +32,8 @@ async function ok(r: Response) {
   return r;
 }
 
-export async function listApproved(signal?: AbortSignal): Promise<Idea[]> {
-  const r = await fetch(`${URL_}/rest/v1/submissions?select=${PUBLIC_COLS}&status=eq.approved&order=created_at.desc&limit=12`, { headers: headers(), signal });
+export async function listApproved(world: 'past' | 'future', signal?: AbortSignal): Promise<Idea[]> {
+  const r = await fetch(`${URL_}/rest/v1/submissions?select=${PUBLIC_COLS}&status=eq.approved&world=eq.${world}&order=created_at.desc&limit=12`, { headers: headers(), signal });
   return (await ok(r)).json();
 }
 
