@@ -32,7 +32,8 @@ function serviceWorker(): Plugin {
         /^\/(index\.html|manifest\.webmanifest|favicon-h46\.svg|icons\/(icon-192|apple-touch-icon)\.png)$/.test(f));
       const precache = ['/', ...keep.sort()];
       const version = createHash('sha256').update(precache.join('\n')).digest('hex').slice(0, 12);
-      const src = readFileSync('src/sw/sw.js', 'utf8').replace('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(precache));
+      const src = readFileSync('src/sw/sw.js', 'utf8').replace("const VERSION = '__VERSION__';", `const VERSION = '${version}';`).replace('const PRECACHE = __PRECACHE__;', `const PRECACHE = ${JSON.stringify(precache)};`);
+      if (src.includes('= __PRECACHE__') || src.includes("'__VERSION__'")) throw new Error('sw.js placeholders not replaced');
       writeFileSync(join(outDir, 'sw.js'), src);
       const bytes = keep.reduce((a, f) => a + statSync(join(outDir, f)).size, 0);
       this.info?.(`sw.js: ${precache.length} files precached (${(bytes / 1024).toFixed(0)} kB), version ${version}`);

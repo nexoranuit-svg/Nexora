@@ -167,11 +167,13 @@ async function askAi(p, q) {
   await p.click('button:has-text("محادثة جديدة") >> nth=0');
   t = await askAi(p, 'ما هو الثقب الأسود؟');
   pass('ar: answer in Arabic with sources', /ثقب أسود/.test(t) && /المصادر/.test(t));
-  await p.goto(BASE + '#/rooms'); await p.waitForSelector('main h1');
+  await p.goto(BASE + '#/rooms'); await p.waitForSelector('text=محتوى المتحف متوفر', { timeout: 5000 }).catch(() => {}); await sleep(600);
   pass('ar: museum page shows the French-content notice and stays LTR', /محتوى المتحف متوفر/.test(await p.textContent('main')) && (await p.locator('main div[dir=ltr][lang=fr]').count()) >= 1);
   await shot(p, 'ar-rooms.png');
   await p.goto(BASE + '#/ai');
+  await p.waitForSelector('#ai-input');
   await p.click('header button[aria-label="الحسانية (تقريبية)"]');
+  await p.waitForSelector('text=ترجمة تقريبية', { timeout: 5000 }).catch(() => {});
   pass('hsn: approximate-translation warning shown', /ترجمة تقريبية/.test(await p.textContent('main')));
   t = await askAi(p, 'شنهو اللي يخدم بلا إنترنت؟');
   pass('hsn: answer from a Hassaniya document', /بلا إنترنت/.test(t));
@@ -193,6 +195,7 @@ async function askAi(p, q) {
   pass('a11y: every button / link has a name', unnamed === 0, `${unnamed}`);
   const labelled = await p.evaluate(() => !!document.querySelector('label[for=ai-input]'));
   pass('a11y: chat input has a label', labelled);
+  await p.reload(); await p.waitForSelector('#ai-input');
   await p.keyboard.press('Tab');
   pass('a11y: skip link first in tab order', /Aller au contenu/.test(await p.evaluate(() => document.activeElement.textContent)));
 
@@ -214,7 +217,9 @@ async function askAi(p, q) {
   const small = await mp.evaluate(() => [...document.querySelectorAll('main button, main a[href]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height && (r.height < 36 || r.width < 36); }).map((e) => e.textContent.trim().slice(0, 20)));
   pass('mobile: touch targets ≥ 36 px in NEXORA AI', small.length === 0, small.slice(0, 5).join(' | '));
   await shot(mp, 'ai-mobile.png', { fullPage: true });
-  await mp.click('header button[aria-label="العربية"]');
+  await mp.click('header button[aria-controls="mobile-menu"]');
+  await mp.click('#mobile-menu button[aria-label="العربية"]');
+  await sleep(500);
   const sxr = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   pass('mobile ar: no horizontal scroll in RTL', sxr <= 1, `${sxr}px`);
   await shot(mp, 'ai-mobile-ar.png', { fullPage: true });

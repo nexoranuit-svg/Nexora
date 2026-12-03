@@ -2,6 +2,12 @@
  * `npm test` — integrity checks for the museum content and the interface strings.
  * Fails (exit code 1) on the first category of error, listing every problem found.
  */
+import { AS, SUGGEST } from '../src/app/ai/strings';
+import { AI_LANGS } from '../src/app/ai/types';
+import { TOPIC } from '../src/app/ai/kb/national';
+import { Index } from '../src/app/ai/search';
+import { LocalEngine } from '../src/app/ai/engine';
+import { builtinDocs } from '../src/app/ai/kb';
 import { EXHIBITS, JOURNEY, BY_ID } from '../src/app/data/exhibits';
 import { THEMES } from '../src/app/data/themes';
 import { UI, FIELDS, fold, tr } from '../src/app/i18n';
@@ -201,17 +207,35 @@ for (const [id, p] of Object.entries(PHOTOS)) {
 const imgDir = join(process.cwd(), 'public/images');
 if (existsSync(imgDir)) for (const f of readdirSync(imgDir)) ok(Object.values(PHOTOS).some((p) => f.startsWith(p.file + '-')), `public/images/${f}: file without credits`);
 
-// ── Removed for good: Arabic, the old event, emoji/foreign icon sets ──
+// ── Museum content: French and English only, no reference to the event, no emoji/foreign icon sets ──
+// Arabic and Hassaniya are allowed only in the NEXORA AI layer (src/app/ai, i18n-rtl, service worker, shell)
+// added for the Frugal AI challenge; the national-topic pack is the only file that cites the official event page.
+const RTL_OK = /^(src\/app\/ai\/|src\/app\/i18n-rtl\.ts$|src\/sw\/sw\.js$|index\.html$|public\/manifest\.webmanifest$)/;
+const EVENT_OK = /^src\/app\/ai\/kb\/national\.ts$/;
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const x = join(d, f); return statSync(x).isDirectory() ? walk(x) : [x]; });
 const files = [...walk(join(process.cwd(), 'src')), join(process.cwd(), 'index.html'), join(process.cwd(), 'README.md'), join(process.cwd(), 'public/manifest.webmanifest')].filter(existsSync);
 for (const f of files) {
   const txt = readFileSync(f, 'utf8');
   const rel = f.replace(process.cwd() + '/', '');
-  ok(!ARABIC.test(txt), `${rel}: Arabic text`);
-  ok(!/Nuit de l|Night of Info|nuitdelinfo|hackathon|concours|compétition|competition/i.test(txt), `${rel}: reference to the event or a competition`);
+  if (!RTL_OK.test(rel)) ok(!ARABIC.test(txt), `${rel}: Arabic text`);
+  if (!EVENT_OK.test(rel)) ok(!/Nuit de l|Night of Info|nuitdelinfo|hackathon|concours|compétition|competition/i.test(txt), `${rel}: reference to the event or a competition`);
   ok(!/@tabler/.test(txt), `${rel}: old icon library`);
   ok(!/\p{Extended_Pictographic}/u.test(txt.replace(/[©®™]/g, '')), `${rel}: emoji used in the interface`);
 }
+// ── NEXORA AI: every assistant string exists in the 4 languages; the national pack names its source ──
+for (const [k, v] of Object.entries(AS)) for (const l of AI_LANGS) ok(typeof v[l] === 'string' && (v[l].trim().length > 0 || k === 'museumFallback'), `ai strings ${k}.${l}: empty`);
+for (const l of AI_LANGS) ok(SUGGEST[l].length >= 4, `ai suggestions ${l}: fewer than 4`);
+ok(TOPIC.sources.every((x) => x.url.startsWith('https://')) && /^\d{4}-\d{2}-\d{2}$/.test(TOPIC.verifiedOn), 'national topic: dated and sourced');
+{
+  const idx = new Index(builtinDocs());
+  const eng = new LocalEngine(idx);
+  ok(idx.size > 100, `ai index: ${idx.size} documents`);
+  ok(/CRISPR/.test(JSON.stringify(eng.answer('Explique CRISPR', 'fr').blocks)), 'ai: explains CRISPR');
+  ok(eng.answer('Quelle est la capitale du Pérou ?', 'fr').confidence === 0, 'ai: unknown question answered as unknown (no invention)');
+  ok(JSON.stringify(eng.answer('Traduis « vaccin » en arabe', 'fr').blocks).includes('\u0644\u0642\u0627\u062d'), 'ai: glossary translation');
+  for (const d of idx.docs()) if (d.sources) for (const x of d.sources) ok(x.url.startsWith('https://'), `ai doc ${d.id}: source without https`);
+}
+
 const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8'));
 const deps = { ...pkg.dependencies, ...pkg.devDependencies };
 ok(deps['lucide-react'] && deps.motion && deps.tailwindcss && deps['@tailwindcss/vite'] && !deps['@tabler/icons-react'], 'package.json: lucide-react, motion, tailwindcss, @tailwindcss/vite; no Tabler');
