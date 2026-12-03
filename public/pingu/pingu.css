@@ -1,0 +1,228 @@
+/* PINGU: HTML ADVENTURE — by NEXORA. Arctic look on top of the real page. */
+:root {
+  --pg-navy: #0b1726; --pg-navy2: #12233a; --pg-ice: #5ed3c2; --pg-ice2: #e1f1ed;
+  --pg-amber: #f2a86b; --pg-red: #ff2a6d; --pg-cyan: #05d9e8; --pg-ivory: #f5f0e7; --pg-blue: #a6acff;
+  --pg-z: 2147483000;
+}
+html.pingu-on { scroll-behavior: auto !important; }
+html.pingu-on body { overscroll-behavior: none; }
+
+/* ---------- launcher ---------- */
+.pingu-launcher {
+  position: fixed; left: 14px; bottom: 14px; z-index: calc(var(--pg-z) - 10);
+  display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 6px;
+  border: 1px solid rgba(94, 211, 194, .45); border-radius: 999px; cursor: pointer;
+  background: linear-gradient(135deg, var(--pg-navy), #1b3150); color: var(--pg-ivory);
+  font: 700 14px/1 "Inter Variable", system-ui, sans-serif; letter-spacing: .01em;
+  box-shadow: 0 6px 22px -8px rgba(5, 217, 232, .55), inset 0 1px 0 rgba(255, 255, 255, .08);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.pingu-launcher svg { width: 36px; height: 40px; transition: transform .3s ease; }
+.pingu-launcher:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -8px rgba(5, 217, 232, .8); }
+.pingu-launcher:hover svg { transform: rotate(-8deg) translateY(-2px); }
+.pingu-launcher:focus-visible { outline: 3px solid var(--pg-amber); outline-offset: 3px; }
+html.pingu-on .pingu-launcher { display: none; }
+
+/* ---------- world layer (document coordinates) ---------- */
+.pingu-layer { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow: visible; z-index: calc(var(--pg-z) - 5); pointer-events: none; }
+.pingu-layer > * { position: absolute; left: 0; top: 0; will-change: transform; }
+
+.pingu-player { width: 40px; height: 46px; filter: drop-shadow(0 3px 3px rgba(11, 23, 38, .35)) drop-shadow(0 0 10px rgba(94, 211, 194, .45)); }
+.pingu-player svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pingu-player .pg-flip { transform-origin: 20px 23px; transition: transform .12s; }
+.pingu-player.pg-left .pg-flip { transform: scaleX(-1); }
+.pingu-player.pg-walk svg { animation: pg-waddle .32s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.pingu-player.pg-air svg { animation: pg-stretch .25s ease-out both; transform-origin: 50% 100%; }
+.pingu-player.pg-air .pg-fin-l { transform: rotate(35deg); transform-origin: 8px 22px; }
+.pingu-player.pg-air .pg-fin-r { transform: rotate(-35deg); transform-origin: 32px 22px; }
+.pingu-player.pg-climb svg { animation: pg-climb .3s steps(2) infinite; }
+.pingu-player.pg-hit { opacity: .35; }
+.pingu-player.pingu-gone { opacity: 0; transition: opacity .6s; }
+@keyframes pg-waddle { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-1px); } }
+@keyframes pg-stretch { from { transform: scale(.9, 1.12); } to { transform: scale(1); } }
+@keyframes pg-climb { 50% { transform: translateY(-2px) rotate(3deg); } }
+
+/* corrupted bits: the collectible <span> */
+.pingu-bit {
+  width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px;
+  font: 800 13px/1 ui-monospace, "SFMono-Regular", Menlo, monospace; color: var(--pg-navy);
+  background: radial-gradient(circle at 35% 30%, #fff, var(--pg-ice) 60%, #138477);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .7), 0 0 16px 3px rgba(94, 211, 194, .85);
+  animation: pb-float 1.6s ease-in-out infinite alternate;
+}
+.pingu-bit.pingu-taken { animation: pb-take .4s ease-out forwards; }
+@keyframes pb-float { to { margin-top: -6px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 0 24px 6px rgba(94, 211, 194, .9); } }
+@keyframes pb-take { to { opacity: 0; scale: 2.2; filter: blur(2px); } }
+
+/* bugs */
+.pingu-bug { width: 30px; height: 20px; filter: drop-shadow(0 0 6px rgba(255, 42, 109, .7)); }
+.pingu-bug svg { width: 100%; height: 100%; display: block; animation: pbug .25s steps(2) infinite; }
+.pingu-bug.pb-left svg { transform: scaleX(-1); }
+.pingu-bug.pingu-squash svg { animation: none; transform: scaleY(.25) translateY(30px); opacity: .5; transition: .3s; }
+@keyframes pbug { 50% { translate: 0 -1px; } }
+
+/* firewalls: one per zone boundary */
+.pingu-firewall {
+  width: 100%; height: 6px; transform: none !important;
+  background: repeating-linear-gradient(90deg, var(--pg-red) 0 18px, #ff8a3d 18px 30px);
+  box-shadow: 0 0 14px 3px rgba(255, 42, 109, .7), 0 0 40px rgba(255, 42, 109, .35);
+  animation: pfw 1s linear infinite; transition: opacity .8s, transform .8s;
+}
+.pingu-firewall span {
+  position: absolute; right: 12px; top: -30px; padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+  background: rgba(43, 10, 20, .92); color: #ffd1dc; border: 1px solid var(--pg-red);
+  font: 700 11px/1.4 ui-monospace, Menlo, monospace; letter-spacing: .06em;
+}
+.pingu-firewall.pingu-open { opacity: 0; transform: scaleX(0) !important; }
+@keyframes pfw { to { background-position: 30px 0; } }
+
+/* vault in the footer */
+.pingu-vault {
+  width: 64px; height: 60px; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: 12px;
+  background: linear-gradient(160deg, #24406a, var(--pg-navy)); border: 2px solid var(--pg-amber);
+  box-shadow: 0 0 22px rgba(242, 168, 107, .55); color: var(--pg-ivory);
+}
+.pingu-vault .pv-lock { font-size: 24px; line-height: 1; }
+.pingu-vault .pv-lab { font: 700 10px/1 ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .08em; }
+.pingu-vault.pingu-unlocked { border-color: var(--pg-ice); box-shadow: 0 0 34px rgba(94, 211, 194, .9); }
+
+.pingu-pop { font: 800 15px/1 "Inter Variable", system-ui, sans-serif; color: #fff; text-shadow: 0 1px 0 #0b1726, 0 0 8px var(--pg-ice); animation: ppop .9s ease-out forwards; }
+@keyframes ppop { to { margin-top: -40px; opacity: 0; } }
+.pingu-spark { width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--pg-blue); box-shadow: 0 0 24px var(--pg-blue), inset 0 0 18px var(--pg-blue); animation: pspark .6s ease-out forwards; }
+@keyframes pspark { from { scale: .2; opacity: 1; } to { scale: 1.6; opacity: 0; } }
+
+/* ---------- what happens to the real page's elements ---------- */
+html.pingu-on .pingu-spring { box-shadow: 0 0 0 2px rgba(242, 168, 107, .75), 0 0 14px rgba(242, 168, 107, .45) !important; }
+html.pingu-on .pingu-portal { text-shadow: 0 0 10px rgba(166, 172, 255, .9); }
+html.pingu-on .pingu-ice { box-shadow: inset 0 0 0 2px rgba(94, 211, 194, .8), 0 0 12px rgba(94, 211, 194, .5) !important; background-image: linear-gradient(135deg, rgba(225, 241, 237, .55), rgba(255, 255, 255, 0)) !important; }
+html.pingu-on .pingu-ladder { outline: 2px dashed rgba(94, 211, 194, .75); outline-offset: 4px; }
+.pingu-touch { outline: 2px solid rgba(94, 211, 194, .95) !important; outline-offset: 2px; filter: drop-shadow(0 0 8px rgba(94, 211, 194, .8)); }
+.pingu-press { transform: translateY(3px) scale(.96) !important; transition: transform .1s !important; }
+.pingu-glitch { text-shadow: 2px 0 var(--pg-red), -2px 0 var(--pg-cyan) !important; animation: pglitch 1.4s steps(2, jump-none) infinite; }
+.pingu-cleaned { animation: pclean .9s ease-out; }
+@keyframes pglitch {
+  0%, 86%, 100% { transform: none; clip-path: none; }
+  88% { transform: translateX(-3px) skewX(-6deg); clip-path: inset(10% 0 55% 0); }
+  92% { transform: translateX(3px); clip-path: inset(55% 0 8% 0); }
+  96% { transform: translateX(-1px) skewX(4deg); }
+}
+@keyframes pclean { 0% { text-shadow: 0 0 18px var(--pg-ice); background-color: rgba(94, 211, 194, .25); } 100% { text-shadow: none; background-color: transparent; } }
+
+/* ---------- screen UI ---------- */
+.pingu-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: calc(var(--pg-z) - 6); }
+
+.pingu-hud {
+  position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: var(--pg-z);
+  display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; max-width: calc(100vw - 16px);
+  border-radius: 16px; border: 1px solid rgba(94, 211, 194, .35);
+  background: rgba(11, 23, 38, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  color: var(--pg-ivory); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
+  font: 500 12px/1.1 "Inter Variable", system-ui, sans-serif;
+}
+.ph-stat { display: grid; gap: 2px; padding: 0 8px; min-width: 44px; text-align: center; border-right: 1px solid rgba(255, 255, 255, .08); }
+.ph-stat span { font-size: 9.5px; text-transform: uppercase; letter-spacing: .1em; color: #a9b4c4; }
+.ph-stat b { font: 800 15px/1.1 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.ph-key b { color: var(--pg-ice); letter-spacing: .18em; }
+.ph-lives { color: #ff6b8b; letter-spacing: .05em; }
+.ph-warn { color: #ff6b8b; animation: pwarn .5s steps(2) infinite; }
+@keyframes pwarn { 50% { opacity: .4; } }
+.ph-btns { display: flex; gap: 4px; padding-left: 6px; }
+.ph-btns button, .pingu-touchpad button {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .15); cursor: pointer;
+  background: rgba(255, 255, 255, .06); color: var(--pg-ivory); font-size: 15px; transition: background .15s, transform .15s;
+}
+.ph-btns button:hover { background: rgba(94, 211, 194, .25); transform: translateY(-1px); }
+.ph-btns button:focus-visible, .pm-btn:focus-visible, .pingu-form input:focus-visible { outline: 3px solid var(--pg-amber); outline-offset: 2px; }
+
+.pingu-toast {
+  position: fixed; top: 74px; left: 50%; z-index: var(--pg-z); transform: translate(-50%, -10px); opacity: 0;
+  padding: 8px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
+  background: rgba(225, 241, 237, .96); color: var(--pg-navy); border: 1px solid var(--pg-ice);
+  font: 700 13px/1.2 "Inter Variable", system-ui, sans-serif; box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .5);
+  transition: opacity .25s, transform .25s;
+}
+.pingu-toast.pt-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* modal (intro, pause, vault <form>, victory) */
+.pingu-modal {
+  position: fixed; inset: 0; z-index: calc(var(--pg-z) + 1); display: grid; place-items: center; padding: 16px;
+  background: radial-gradient(ellipse at top, rgba(27, 49, 80, .55), rgba(11, 23, 38, .78)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: pm-in .3s ease-out;
+}
+.pm-card {
+  width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 26px 26px 22px; border-radius: 22px;
+  background: linear-gradient(170deg, #1b3150 0%, var(--pg-navy) 60%); color: var(--pg-ivory);
+  border: 1px solid rgba(94, 211, 194, .35); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08);
+  font: 400 15px/1.55 "Inter Variable", system-ui, sans-serif; animation: pm-card .35s cubic-bezier(.2, .9, .3, 1.2);
+}
+.pm-card h2 { margin: 0 0 10px; font: 700 26px/1.15 "Fraunces Variable", Georgia, serif; color: #fff; }
+.pm-card h3 { margin: 16px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--pg-ice); }
+.pm-card p { margin: 0 0 10px; color: #d6dde7; }
+.pm-card b { color: #fff; }
+.pm-hero { width: 84px; height: 96px; margin: -4px auto 4px; animation: pm-hero 1.6s ease-in-out infinite alternate; filter: drop-shadow(0 0 18px rgba(94, 211, 194, .55)); }
+.pm-hero svg { width: 100%; height: 100%; }
+.pm-kicker { text-align: center; font: 700 11px/1 ui-monospace, Menlo, monospace !important; letter-spacing: .2em; text-transform: uppercase; color: var(--pg-amber) !important; }
+.pm-card > h2:first-of-type { text-align: center; }
+.pm-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pm-legend li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .07); font-size: 13px; }
+.pm-legend code { font: 700 12px/1.2 ui-monospace, Menlo, monospace; color: var(--pg-ice); }
+.pm-legend span { color: #c3ccd8; }
+.pm-controls { margin-top: 12px !important; padding: 10px 12px; border-radius: 10px; background: rgba(242, 168, 107, .1); border: 1px solid rgba(242, 168, 107, .3); font-size: 13px; }
+.pm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pm-btn {
+  flex: 1 1 auto; min-height: 44px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); color: var(--pg-ivory);
+  font: 700 14px/1 "Inter Variable", system-ui, sans-serif; transition: transform .15s, background .15s, box-shadow .15s;
+}
+.pm-btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .12); }
+.pm-btn.pm-main { border: 0; background: linear-gradient(135deg, var(--pg-ice), #138477); color: var(--pg-navy); box-shadow: 0 8px 22px -8px rgba(94, 211, 194, .8); }
+.pm-btn.pm-main:hover { box-shadow: 0 12px 28px -8px rgba(94, 211, 194, 1); }
+.pm-score { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
+.pm-score dt { color: #a9b4c4; } .pm-score dd { margin: 0; text-align: right; font: 800 15px ui-monospace, Menlo, monospace; }
+.pm-score .pm-big { font-size: 22px; color: var(--pg-ice); }
+.pm-by { font-size: 12px; color: #8592a5 !important; text-align: center; }
+
+.pk-letters { display: flex; justify-content: center; gap: 8px; margin: 8px 0 14px !important; }
+.pk-letter { display: grid; place-items: center; width: 40px; height: 46px; border-radius: 10px; background: linear-gradient(160deg, var(--pg-ice2), var(--pg-ice)); color: var(--pg-navy); font: 800 22px/1 ui-monospace, Menlo, monospace; box-shadow: 0 6px 14px -6px rgba(94, 211, 194, .9); }
+.pingu-form { display: grid; gap: 8px; margin-top: 12px; }
+.pingu-form label { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--pg-ice); font-weight: 700; }
+.pingu-form input {
+  height: 50px; padding: 0 14px; border-radius: 12px; border: 2px solid rgba(94, 211, 194, .5); background: rgba(0, 0, 0, .25); color: #fff;
+  font: 800 22px/1 ui-monospace, Menlo, monospace; letter-spacing: .3em; text-transform: uppercase;
+}
+.pk-err { min-height: 1.2em; margin: 0 !important; color: #ff8fa6 !important; font-weight: 700; font-size: 13px; }
+.pk-shake { animation: pk-shake .4s; }
+@keyframes pk-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@keyframes pm-in { from { opacity: 0; } }
+@keyframes pm-card { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@keyframes pm-hero { to { transform: translateY(-6px) rotate(3deg); } }
+
+/* touch controls */
+.pingu-touchpad {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--pg-z); display: grid; grid-template-columns: 64px 64px 1fr 64px 76px; gap: 10px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); pointer-events: none;
+}
+.pingu-touchpad button { pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; font-size: 22px; background: rgba(11, 23, 38, .6); backdrop-filter: blur(6px); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pingu-touchpad .pt-jump { width: 76px; height: 76px; margin-top: -12px; background: rgba(19, 132, 119, .75); }
+.pingu-touchpad .pt-on { background: rgba(94, 211, 194, .6); transform: scale(.94); }
+
+@media (max-width: 640px) {
+  .pingu-hud { top: 6px; gap: 0; padding: 4px; width: calc(100vw - 12px); justify-content: space-between; }
+  .ph-stat { padding: 0 3px; min-width: 0; border: 0; }
+  .ph-stat span { font-size: 8px; letter-spacing: .04em; }
+  .ph-stat b { font-size: 12px; }
+  .ph-key b { letter-spacing: .05em; }
+  .ph-btns { padding-left: 2px; gap: 2px; }
+  .ph-btns button { width: 28px; height: 28px; font-size: 12px; }
+  .pingu-toast { top: 64px; font-size: 12px; }
+  .pm-card { padding: 20px 18px 18px; }
+  .pm-card h2 { font-size: 22px; }
+  .pm-legend { grid-template-columns: 1fr; }
+  .pingu-launcher span { display: none; }
+  .pingu-launcher { padding: 0 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pingu-player svg, .pingu-bit, .pingu-bug svg, .pingu-firewall, .pingu-glitch, .pm-hero, .ph-warn, .pm-card, .pingu-modal, .pingu-pop, .pingu-spark { animation: none !important; }
+  .pingu-launcher, .pingu-launcher svg { transition: none; }
+}

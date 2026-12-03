@@ -109,3 +109,27 @@ Accessibilité : clavier, lien d'évitement, focus visible, `prefers-reduced-mot
 Vercel, projet `nexora-2026` (intégration Git) : toute branche → Preview, `main` → Production. Site statique, routage `#/…`.
 Les anciens liens (`#/work/<id>`, `#/years/…`, `#/3d`…) redirigent vers les nouvelles pages.
 Version précédente conservée : branche Git `backup/pre-lean-2046` (commit 4dc3549) et l'ancien déploiement de production sur Vercel.
+
+## 🐧 PINGU : HTML Adventure (défi « Le pingouin prend la page ! », Kernel Panic Systems)
+
+Le site lui-même devient le niveau : Pingu, la mascotte de KPS, marche sur les vrais éléments HTML du musée.
+Lancement : bouton **🐧 Libérer Pingu** (en bas à gauche), le code Konami, ou l'adresse `/?pingu`.
+
+| Élément HTML | Rôle dans le jeu |
+|---|---|
+| titres, `<p>`, cartes, images | plateformes (on traverse par-dessous, on atterrit dessus) |
+| `<button>` | trampolines |
+| `<a>` + ↓ | portails vers un lien plus bas |
+| `<ul>` / `<ol>` + ↑↓ | échelles |
+| `<input>` | glace (ça glisse) |
+| `<span>` lumineux | bits corrompus à ramasser |
+| `<form>` | coffre du noyau : taper la clé pour gagner |
+
+Histoire : le virus *404-Glitch* a infecté la page. 3 zones, chacune fermée par un firewall qui tombe quand on a ramassé ses 5 bits ;
+chaque zone révèle 2 lettres de la clé (mélangées). En bas, le coffre demande la clé remise dans l'ordre.
+Score, chrono (5 min), 3 vies, bugs à écraser, pause / recommencer / quitter, écran de victoire, meilleur score (`localStorage`),
+contrôles clavier (flèches, WASD/ZQSD selon la position physique des touches) et tactiles, neige, `prefers-reduced-motion` respecté.
+Quitter remet la page exactement comme avant.
+
+Code : `public/pingu/pingu.js` et `public/pingu/pingu.css`, HTML5 + CSS3 + JavaScript natif, sans moteur ni framework.
+Le pingouin est un dessin SVG original ; pour utiliser l'image officielle de la mascotte KPS, remplacer `PENGUIN_SVG` dans `pingu.js`.
