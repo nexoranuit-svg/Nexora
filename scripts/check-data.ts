@@ -10,6 +10,8 @@ import { ICONS } from '../src/app/icons';
 import { parseRoute } from '../src/app/lib/router';
 import { METHOD_TEXT } from '../src/app/pages/Method';
 import type { L, Lang } from '../src/app/data/types';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const LANGS: Lang[] = ['fr', 'ar', 'en'];
 const errors: string[] = [];
@@ -104,11 +106,27 @@ const ex = parseRoute('#/explore?q=lune&era=future&theme=universe');
 ok(ex.page === 'explore' && ex.q === 'lune' && ex.era === 'future' && ex.theme === 'universe', 'route: explore filters');
 ok(parseRoute('#/zzz').page === 'notfound', 'route: 404');
 
+// ── index.html: no external font service, description matches the collection ──
+const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+ok(!/fonts\.(googleapis|gstatic)\.com/.test(html), 'index.html must not load Google Fonts');
+const css = readFileSync(join(process.cwd(), 'src/app/styles.css'), 'utf8');
+ok(!/@import|@font-face|url\(https?:/.test(css), 'styles.css must not download fonts or remote resources');
+const cnt = { past: 0, present: 0, future: 0 } as Record<string, number>;
+for (const e of EXHIBITS) cnt[e.era]++;
+const desc = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '';
+ok(desc.includes(`${EXHIBITS.length} entrées`) && desc.includes(`${cnt.past + cnt.present} réussites documentées`) && desc.includes(`${cnt.future} scénarios`),
+  `index.html description must state ${EXHIBITS.length} entries = ${cnt.past + cnt.present} documented + ${cnt.future} scenarios`);
+
+// ── Artemis II is a completed mission (10 April 2026), sourced by NASA's post-mission release ──
+const art = BY_ID['artemis-ii'];
+ok(art.sources.some((s) => s.url === 'https://www.nasa.gov/news-release/nasa-welcomes-record-setting-artemis-ii-moonfarers-back-to-earth/'), 'Artemis II: NASA post-mission source');
+ok(art.date.fr.includes('10 avril 2026') && art.date.en.includes('10 April 2026') && art.date.ar.includes('10 أبريل 2026'), 'Artemis II: completion date in 3 languages');
+
 const n = (era: string) => EXHIBITS.filter((e) => e.era === era).length;
 const nSources = new Set(EXHIBITS.flatMap((e) => e.sources.map((s) => s.url))).size;
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  - ` + errors.join('\n  - '));
   process.exit(1);
 }
-console.log(`${EXHIBITS.length} works (${n('past')} documented, ${n('present')} in 2026, ${n('future')} scenarios) · ${nSources} sources · ${Object.keys(UI).length} UI strings × 3 languages`);
+console.log(`${EXHIBITS.length} entries: ${n('past') + n('present')} documented (${n('past')} historical + ${n('present')} from 2026), ${n('future')} scenarios (2027–2046) · ${nSources} sources · ${Object.keys(UI).length} UI strings × 3 languages`);
 console.log(`All ${checks} checks passed ✓`);
