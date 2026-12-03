@@ -32,6 +32,9 @@
   --color-future-300: #a6acff;
   --color-future-50: #e6e7fb;
   --color-danger: #a3261b;
+  /* room accents (Technology, Environment) — used on dark backgrounds only */
+  --color-sky-300: #8fd0f0;
+  --color-leaf-300: #b5dc8f;
 
   --font-display: "Fraunces Variable", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

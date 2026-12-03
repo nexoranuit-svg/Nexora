@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react';
+import { m, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Link2, TriangleAlert } from 'lucide-react';
 import { BY_ID, SORTED } from '../data/exhibits';
 import { LINKS, STRANDS_OF } from '../data/thread';
@@ -54,7 +54,7 @@ export default function Exhibit({ id }: { id: string }) {
       <header ref={hero} className="relative isolate overflow-hidden bg-navy text-ivory">
         <div aria-hidden className="grain absolute inset-0 -z-10 opacity-50" />
         <div className="wrap grid items-center gap-10 pb-14 pt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:pb-20 lg:pt-14">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+          <m.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
             <a className="group/btn inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ivory/80 hover:text-ivory" href={exploreHref()}>
               <ArrowLeft aria-hidden size={16} className="transition-transform group-hover/btn:-translate-x-1" />{t('back')}
             </a>
@@ -62,13 +62,13 @@ export default function Exhibit({ id }: { id: string }) {
             <p className="ex-meta mt-5 flex flex-wrap gap-2"><EraBadge era={e.era} long dark /><StrandTag id={main} dark />{second && <StrandTag id={second} dark />}</p>
             <h1 id="ex-title" className="mt-5 font-display text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.08]">{e.title[lang]}</h1>
             <p className="mt-5 flex items-start gap-3 text-ivory/80">{Icon && <Icon aria-hidden size={22} className="mt-0.5 shrink-0 text-amber-300" />}<span><b className="text-ivory">{e.date[lang]}</b> · {e.by[lang]}</span></p>
-          </motion.div>
-          <motion.figure className="plate" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+          </m.div>
+          <m.figure className="plate" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
             <div className={`group relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-white/10 ${future ? 'bg-navy-800' : 'bg-navy-700'}`}>
-              <motion.div style={{ y: imgY }} className="absolute -inset-y-8 inset-x-0"><Visual e={e} sizes="(min-width: 1024px) 50vw, 94vw" eager /></motion.div>
+              <m.div style={{ y: imgY }} className="absolute -inset-y-8 inset-x-0"><Visual e={e} sizes="(min-width: 1024px) 50vw, 94vw" eager /></m.div>
             </div>
             {photo && <figcaption className="mt-3"><Credit p={photo} dark /></figcaption>}
-          </motion.figure>
+          </m.figure>
         </div>
       </header>
 

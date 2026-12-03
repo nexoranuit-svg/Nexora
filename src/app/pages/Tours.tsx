@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Clock, Footprints, Play } from 'lucide-react';
+import { Clock, Footprints, Play, Sparkles } from 'lucide-react';
 import { BY_ID } from '../data/exhibits';
 import { TOURS } from '../data/museum';
 import { useLang } from '../lib/lang';
@@ -31,7 +31,8 @@ export default function Tours({ minutes }: { minutes: number }) {
           <ul className="grid gap-6 md:grid-cols-2">
             {TOURS.map((x, i) => (
               <Reveal as="li" key={x.minutes} delay={(i % 2) * 0.08}>
-                <article className="tour-card group relative flex h-full flex-col rounded-3xl border border-navy/10 bg-paper p-7 shadow-card transition-all duration-500 ease-out-soft hover:-translate-y-1.5 hover:shadow-lift focus-within:-translate-y-1.5 md:p-8">
+                <article className={`tour-card group relative flex h-full flex-col rounded-3xl border p-7 shadow-card ${i === 0 ? 'tour-recommended border-amber/50 bg-amber-50/70 ring-1 ring-amber/30' : 'border-navy/10 bg-paper'} transition-all duration-500 ease-out-soft hover:-translate-y-1.5 hover:shadow-lift focus-within:-translate-y-1.5 md:p-8`}>
+                  {i === 0 && <p className="mb-3 inline-flex items-center gap-1.5 self-start rounded-full bg-amber px-3 py-1 text-xs font-bold text-navy"><Sparkles aria-hidden size={13} />{t('tourForNew')}</p>}
                   <p className="flex items-baseline gap-2 text-navy">
                     <span className="font-display text-6xl font-semibold leading-none">{x.minutes}</span>
                     <span className="text-lg font-semibold text-muted">min</span>

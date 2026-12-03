@@ -15,7 +15,7 @@ import { METHOD_TEXT } from '../src/app/pages/Method';
 import type { L, Lang } from '../src/app/data/types';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { PHOTOS } from '../src/app/data/images';
-import { ARCHIVE, ROOMS, COLLECTIONS, TOURS, roomEntries } from '../src/app/data/museum';
+import { ARCHIVE, ROOMS, COLLECTIONS, TOURS, roomEntries, relations } from '../src/app/data/museum';
 import { join } from 'node:path';
 
 const LANGS: Lang[] = ['fr', 'en'];
@@ -275,6 +275,22 @@ const fr = toRow(fp, 'future');
 ok(fr.world === 'future' && toRow(fp).world === 'past', 'toRow: world');
 ok(!/\[source\]|\[by\]/.test(fr.description) && parseDescription(fr.description).year === 2035, 'future idea: empty source / by lines are omitted');
 ok(fr.description.length <= 1200, 'future idea: fits the description column');
+
+// ── Memory map: only relations that already exist in the data ──
+for (const e of EXHIBITS) {
+  const { before, after } = relations(e.id);
+  const all = [...before, ...after];
+  ok(new Set(all.map((r) => r.id)).size === all.length && !all.some((r) => r.id === e.id), `map ${e.id}: duplicate or self relation`);
+  for (const r of all) {
+    ok(BY_ID[r.id], `map ${e.id}: unknown ${r.id}`);
+    if (r.kind === 'cited') ok(!!r.link && LINKS.includes(r.link) && [r.link.from, r.link.to].sort().join() === [e.id, r.id].sort().join(), `map ${e.id}→${r.id}: cited relation must be one of LINKS`);
+    else ok(r.strands.length > 0 && r.strands.every((s) => STRANDS_OF[e.id].includes(s) && STRANDS_OF[r.id].includes(s)), `map ${e.id}→${r.id}: editorial relation must share a thread`);
+  }
+  for (const l of LINKS.filter((l) => l.from === e.id || l.to === e.id)) ok(all.some((r) => r.kind === 'cited' && r.link === l), `map ${e.id}: cited link ${l.from}→${l.to} missing`);
+  ok(before.every((r) => BY_ID[r.id].year <= e.year) && after.every((r) => BY_ID[r.id].year >= e.year), `map ${e.id}: before/after order`);
+}
+ok(JSON.stringify(parseRoute('#/map/crispr')) === JSON.stringify({ page: 'map', id: 'crispr' }), 'route: #/map/crispr');
+ok((parseRoute('#/map/nope') as { id?: string }).id !== 'nope', 'route: unknown map id falls back');
 
 const n = (era: string) => EXHIBITS.filter((e) => e.era === era).length;
 const nSources = new Set(EXHIBITS.flatMap((e) => e.sources.map((s) => s.url))).size;

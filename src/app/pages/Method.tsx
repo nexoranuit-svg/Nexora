@@ -43,8 +43,8 @@ const M = {
     'Scenario (2027–2046): a projection imagined by the team, always marked by the blue colour, a dotted circle and a warning. Each scenario states what already exists and a maturity score.',
   ),
   futureNote: t3(
-    'Les sources d’un scénario soutiennent la science actuelle ; elles ne prouvent pas que l’invention aura lieu.',
-    'A scenario’s sources support current science; they do not prove that the invention will happen.',
+    'Les sources d’un scénario soutiennent la science actuelle ; elles ne prouvent pas que l’invention aura lieu. La note de maturité est une estimation éditoriale de l’équipe, pas une mesure.',
+    'A scenario’s sources support current science; they do not prove that the invention will happen. The maturity score is the team’s editorial estimate, not a measurement.',
   ),
   matH: t3('Échelle de maturité (scénarios)', 'Maturity scale (scenarios)'),
   mat: [
@@ -79,6 +79,7 @@ const M = {
   thread: [
     t3('Le fil de l’humanité range chaque entrée sur un ou deux fils d’impact humain (santé, science, technologie, environnement, communication, exploration, société). C’est un choix éditorial de l’équipe, pas une relation de cause à effet.', 'The thread of humanity places each entry on one or two strands of human impact (health, science, technology, environment, communication, exploration, society). This is an editorial choice by the team, not a cause-and-effect claim.'),
     t3('Un lien entre deux entrées n’est tracé que si le texte de l’une nomme l’autre. Il y en a {l} ; un test automatique vérifie que la phrase citée existe bien dans les deux langues.', 'A link between two entries is drawn only when one entry’s text names the other. There are {l}; an automatic test checks that the cited sentence exists in both languages.'),
+    t3('La carte des souvenirs relie une entrée à ses voisines dans le temps : un trait plein ambré pour un lien cité, un trait en pointillés quand deux entrées partagent seulement un fil. Aucune nouvelle relation n’est inventée.', 'The memory map connects an entry to its neighbours in time: a solid amber line for a cited link, a dashed line when two entries only share a thread. No new relation is invented.'),
     t3('« Deux futurs » existe pour {f} scénarios. Les deux chemins sont des hypothèses : ils ne développent que ce que le scénario dit déjà de ses effets et de ses limites.', '“Two futures” exists for {f} scenarios. Both paths are hypotheses: they only develop what the scenario already says about its effects and limits.'),
   ],
   bibH: t3('Toutes les références', 'All references'),

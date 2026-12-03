@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, CircleCheck, ExternalLink, LoaderCircle, Pencil, Send } from 'lucide-react';
 import { ARROW, Eyebrow, btn } from '../ui';
 import { FIELDS, LANGS } from '../i18n';
@@ -36,7 +36,7 @@ function ContributeTabs({ world }: { world: World }) {
       {([['future', '#/build', t('bfTabFuture')], ['past', '#/suggest', t('bfTabPast')]] as const).map(([w, href, label]) => (
         <a key={w} href={href} aria-current={world === w ? 'page' : undefined}
           className={`relative inline-flex min-h-11 items-center justify-center rounded-full px-3 py-1.5 text-center text-sm font-semibold leading-tight transition-colors sm:px-5 ${world === w ? 'text-navy' : 'text-ivory/80 hover:text-ivory'}`}>
-          {world === w && <motion.span layoutId="contribute-pill" className="absolute inset-0 rounded-full bg-ivory" />}
+          {world === w && <m.span layoutId="contribute-pill" className="absolute inset-0 rounded-full bg-ivory" />}
           <span className="relative">{label}</span>
         </a>
       ))}
@@ -159,22 +159,22 @@ export default function Suggest({ world = 'past' }: { world?: World }) {
         <div className="wizard rounded-[2rem] border border-navy/10 bg-paper p-6 shadow-card md:p-10">
           <AnimatePresence mode="wait" initial={false}>
           {status === 'sent' ? (
-            <motion.div key="done" className="sg-done py-6 text-center" role="status" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
-              <motion.span className="mx-auto grid size-20 place-items-center rounded-full bg-emerald-50 text-emerald-700" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }}>
+            <m.div key="done" className="sg-done py-6 text-center" role="status" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+              <m.span className="mx-auto grid size-20 place-items-center rounded-full bg-emerald-50 text-emerald-700" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }}>
                 <CircleCheck aria-hidden size={44} />
-              </motion.span>
+              </m.span>
               <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">{t('sgSuccessTitle')}</p>
               <h2 ref={heading} tabIndex={-1} className="mx-auto mt-3 max-w-xl font-display text-2xl leading-snug text-navy outline-none">{t(F ? 'bfSent' : 'fSent')}</h2>
               <p className="mx-auto mt-4 max-w-xl text-muted">{t(F ? 'bfReviewNote' : 'sgReviewNote')}</p>
               <button type="button" className={`${btn.ghost} mt-8`} onClick={restart}>{t('sgAgain')}</button>
-            </motion.div>
+            </m.div>
           ) : (
-            <motion.form key="form" noValidate onSubmit={(ev) => { ev.preventDefault(); if (step < 3) next(); else send(); }} exit={{ opacity: 0 }}>
+            <m.form key="form" noValidate onSubmit={(ev) => { ev.preventDefault(); if (step < 3) next(); else send(); }} exit={{ opacity: 0 }}>
               <ol className="sg-progress grid grid-cols-4 gap-2" aria-label={t('sgStep', { n: step + 1, m: STEPS.length })}>
                 {STEPS.map((s, i) => (
                   <li key={i} className={i < step ? 'done' : i === step ? 'cur' : ''} aria-current={i === step ? 'step' : undefined}>
                     <span className="block h-1.5 overflow-hidden rounded-full bg-navy/10">
-                      <motion.span className="block h-full rounded-full bg-emerald" initial={false} animate={{ width: i <= step ? '100%' : '0%' }} transition={{ duration: 0.5 }} />
+                      <m.span className="block h-full rounded-full bg-emerald" initial={false} animate={{ width: i <= step ? '100%' : '0%' }} transition={{ duration: 0.5 }} />
                     </span>
                     <span className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${i === step ? 'text-navy' : i < step ? 'text-emerald-700' : 'text-muted'}`}>
                       <span className={`grid size-5 shrink-0 place-items-center rounded-full text-[0.65rem] ${i < step ? 'bg-emerald text-white' : i === step ? 'bg-navy text-ivory' : 'bg-navy/10'}`}>{i < step ? <Check aria-hidden size={12} strokeWidth={3} /> : i + 1}</span>
@@ -184,7 +184,7 @@ export default function Suggest({ world = 'past' }: { world?: World }) {
                 ))}
               </ol>
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="mt-8 space-y-6">
+                <m.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="mt-8 space-y-6">
               <div>
                 <p className="text-sm font-semibold text-amber-700">{t('sgStep', { n: step + 1, m: STEPS.length })}</p>
                 <h2 ref={heading} tabIndex={-1} className="sg-h mt-1 font-display text-3xl text-navy outline-none">{t(STEPS[step].title)}</h2>
@@ -266,7 +266,7 @@ export default function Suggest({ world = 'past' }: { world?: World }) {
                   <label className="hp absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">Website<input ref={hp} name="website" tabIndex={-1} autoComplete="off" /></label>
                 </>
               )}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
 
               <div className="sg-nav mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-navy/10 pt-6">
@@ -278,7 +278,7 @@ export default function Suggest({ world = 'past' }: { world?: World }) {
                     </button>}
               </div>
               <p className={`form-msg ${status} mt-4 text-sm font-medium ${status === 'error' ? 'text-danger' : 'text-amber-700'}`} role="status" aria-live="polite">{status === 'error' ? t('fError') : status === 'wait' ? t('fWait') : ''}</p>
-            </motion.form>
+            </m.form>
           )}
           </AnimatePresence>
         </div>

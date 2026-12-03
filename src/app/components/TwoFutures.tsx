@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight, MessageCircleQuestion, Split } from 'lucide-react';
 import { BY_ID } from '../data/exhibits';
 import { FUTURES, FUTURES_OF } from '../data/futures';
@@ -63,13 +63,13 @@ export default function TwoFutures({ id, pick = false, headingLevel = 2 }: { id:
         </div>
         <div className={`path-card ${path} relative overflow-hidden rounded-3xl border p-7 md:p-9 ${bright ? 'border-emerald/30 bg-emerald-50/60' : 'border-amber/40 bg-amber-50/60'}`} aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={cur + path} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.3 }}>
+            <m.div key={cur + path} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.3 }}>
               <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${bright ? 'text-emerald-700' : 'text-amber-700'}`}>{bright ? t('futuresBright') : t('futuresHard')} — {t('hypothesis')}</p>
               <Sub className="path-title mt-3 font-display text-2xl leading-snug text-navy md:text-3xl">{p.title[lang]}</Sub>
               <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/85">{p.text[lang]}</p>
               <p className="mt-6 flex items-start gap-3 rounded-2xl bg-paper/80 p-4 font-display text-lg text-navy"><MessageCircleQuestion aria-hidden size={22} className="mt-1 shrink-0 text-future" />{f.question[lang]}</p>
               {pick && <a className="group/btn mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-navy underline-offset-4 hover:underline" href={exhibitHref(f.id)}>{e.title[lang]}<ArrowRight aria-hidden size={16} className={ARROW} /></a>}
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
       </div>

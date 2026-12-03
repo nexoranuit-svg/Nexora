@@ -7,11 +7,12 @@ et les scénarios d'avenir ne sont jamais présentés comme des faits.
 
 | Espace | Contenu |
 |---|---|
-| **Accueil** `#/` | **le portail du temps** et le voyage de 60 s, **The Lost Archive** (récit d'introduction, toujours signalé comme fiction : 29 fragments qui s'effacent ; on les sauve un par un et chacun révèle s'il est *vérifié par des sources* ou un *souvenir incertain = scénario* ; progression gardée dans l'onglet seulement, `sessionStorage`), les six façons de visiter, la sélection, la clé des trois époques, **le fil de l'humanité**, **deux futurs**. |
-| **Salles** `#/rooms`, `#/rooms/<id>` | 5 salles (sciences, santé, espace, technologies, environnement) construites à partir des fils d'impact ; une entrée peut être dans deux salles. |
-| **Collections insolites** `#/collections`, `#/collections/<id>` | 6 angles (voir l'invisible, minuscules et décisifs, machines très loin de nous, apprendre du Soleil, dans la poche, une idée deux époques) ; chaque angle reprend le texte des fiches. |
-| **Visites guidées** `#/tours`, `#/tours/1|3|5|7` | 1 min (3 étapes × 20 s), 3 min (6 × 30 s), 5 min (10 × 30 s), 7 min (14 × 30 s) ; pause, clavier, quitter à tout moment, jamais d'avance automatique avec `prefers-reduced-motion`. |
-| **Galerie du futur** `#/future`, `#/future/<id>` | les 8 scénarios, tri par année ou maturité, « ce que nous imaginons » / « ce qui existe aujourd'hui », limites, deux futurs ; bandeau « hypothèses ». |
+| **Accueil** `#/` | un parcours en 6 étapes (barre de progression collante) : **1 le récit** (clé des trois époques, portail du temps et voyage de 60 s), **2 The Lost Archive** (fiction signalée : 29 fragments à sauver ; barres séparées faits / scénarios, récompense quand une salle est complète, « passer le récit », raccourci seulement après 5 fragments, écran final qui résume ce que l'on a découvert ; `sessionStorage`), **3 les salles**, **4 les réussites** (sélection + carte), **5 le futur** (deux futurs), **6 construire l'avenir**. Le fil de l'humanité est dans Explorer (vue Fil) et la carte des souvenirs. |
+| **Carte des souvenirs** `#/map`, `#/map/<id>` | une entrée au centre, ses voisines avant / après ; trait plein ambré = lien cité (avec la phrase citée), pointillés = même fil d'impact (éditorial, aucune causalité) ; sources de la fiche ; vue Liste équivalente (mobile, lecteurs d'écran). SVG maison, aucune bibliothèque de graphes. |
+| **Salles** `#/rooms`, `#/rooms/<id>` | 5 salles (sciences, santé, espace, technologies, environnement) construites à partir des fils d'impact ; une entrée peut être dans deux salles. Chaque salle : photo d'ouverture créditée, couleur propre, pièce maîtresse, liens cités internes, toutes les pièces, salle précédente / suivante. |
+| **Collections insolites** `#/collections`, `#/collections/<id>` | 6 angles (voir l'invisible, minuscules et décisifs, machines très loin de nous, apprendre du Soleil, dans la poche, une idée deux époques) ; chaque angle reprend le texte des fiches ; visionneuse pièce par pièce (flèches, clavier, vignettes), fils partagés. |
+| **Visites guidées** `#/tours`, `#/tours/1|3|5|7` | 1 min (3 étapes × 20 s), 3 min (6 × 30 s), 5 min (10 × 30 s), 7 min (14 × 30 s) ; pause, clavier, quitter à tout moment, jamais d'avance automatique avec `prefers-reduced-motion` ; visite d'1 min recommandée aux nouveaux visiteurs, étape et temps restant, sources de chaque étape, récapitulatif final. |
+| **Galerie du futur** `#/future`, `#/future/<id>` | les 8 scénarios, tri par année ou maturité (estimation éditoriale), « ce qui existe aujourd'hui » à côté de « ce que nous imaginons », sources de la science actuelle, limites, deux futurs, scénario précédent / suivant ; bandeau « hypothèses ». |
 | **Explorer** `#/explore` | vue **Index** (recherche sans accents, filtres époque / fil d'impact) et vue **Fil** (`?view=thread`) ; fiche `#/exhibit/<id>`. |
 | **Contribuer** `#/build` et `#/suggest` | *Construire l'avenir* : une idée pour 2027–2046 (source facultative, toujours publiée comme hypothèse de visiteur) ; *Une réussite qui manque* : 2006–2026 avec source obligatoire. Les deux passent par la relecture. |
 | **Méthode & sources** `#/method` | choix des œuvres, faits vs scénarios, récit et salles, maturité, sources, droits, vie privée. |
@@ -20,7 +21,7 @@ Données des salles, collections, visites et du récit : `src/app/data/museum.ts
 
 ### Identité visuelle
 
-React + **Tailwind CSS v4** (`@tailwindcss/vite`, jetons dans `src/app/styles.css` → `@theme`), animations **Motion** (`motion/react`), icônes **Lucide** (`lucide-react`).
+React + **Tailwind CSS v4** (`@tailwindcss/vite`, jetons dans `src/app/styles.css` → `@theme`), animations **Motion** (`motion/react`, via `LazyMotion` : les fonctions d'animation sont chargées à part, `src/app/lib/motion-features.ts`), icônes **Lucide** (`lucide-react`).
 Palette : Midnight Navy `#0B1726`, Museum Ivory `#F5F0E7`, Emerald `#138477` (documenté), Amber `#D77A36` (2026), Future Blue `#4C55D9` (scénario, pointillés).
 Pour le petit texte, des teintes plus foncées (`emerald-700`, `amber-700`) gardent un contraste AA.
 Animations : apparition au défilement, transitions de page, indicateur de navigation animé, parallaxe légère, zoom des images au survol ;
@@ -97,9 +98,9 @@ Variables optionnelles : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (v
 
 ```bash
 npm install
-npm test         # contrôles : 2 langues (FR/EN), crédits photo, absence d'arabe et de références à l'événement, époques, scénarios, sources, icônes, fils, liens cités, deux futurs, format des propositions, routes
+npm test         # contrôles : 2 langues (FR/EN), crédits photo, absence d'arabe et de références à l'événement, époques, scénarios, sources, icônes, fils, liens cités, relations de la carte (uniquement liens cités ou fils partagés), deux futurs, format des propositions, routes
 npm run build    # TypeScript + build
-npm run e2e      # contrôles navigateur sur dist/ (portail, fil, deux futurs, formulaire, FR/EN, icônes, navigation, animations, images, desktop/tablette/mobile) — nécessite Playwright + Chromium sur la machine
+npm run e2e      # contrôles navigateur sur dist/ (portail, parcours, archive, carte, salles, collections, visites, futur, fil, deux futurs, formulaire, FR/EN, icônes, navigation, animations, images, desktop/tablette/mobile) — nécessite Playwright + Chromium sur la machine
 ```
 
 Accessibilité : clavier, lien d'évitement, focus visible, `prefers-reduced-motion`, `prefers-contrast`, cibles tactiles ≥ 40 px, visualisations chargées seulement à l'approche (fil, deux futurs).

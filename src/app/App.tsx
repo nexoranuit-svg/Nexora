@@ -1,15 +1,16 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, m, LazyMotion } from 'motion/react';
 import { LoaderCircle, Menu, X } from 'lucide-react';
 import { LANGS } from './i18n';
 import { LangProvider, useLang } from './lib/lang';
 import { useRoute, type Route } from './lib/router';
 import Home from './pages/Home';
-import Explore from './pages/Explore';
 import { Mark, btn } from './ui';
 
 // Loaded only when opened: keeps the first page light.
+const Explore = lazy(() => import('./pages/Explore'));
 const Exhibit = lazy(() => import('./pages/Exhibit'));
+const MemoryMap = lazy(() => import('./pages/MemoryMap'));
 const Method = lazy(() => import('./pages/Method'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Suggest = lazy(() => import('./pages/Suggest'));
@@ -18,12 +19,17 @@ const Collections = lazy(() => import('./pages/Collections'));
 const Tours = lazy(() => import('./pages/Tours'));
 const FutureGallery = lazy(() => import('./pages/FutureGallery'));
 
+const loadFeatures = () => import('./lib/motion-features').then((r) => r.default);
+
 export default function App() {
   return (
     <LangProvider>
       {/* every animation follows the visitor's "reduce motion" setting */}
       <MotionConfig reducedMotion="user">
-        <Shell />
+        {/* strict: only the light `m` components are allowed; their features load in a separate chunk */}
+        <LazyMotion features={loadFeatures} strict>
+          <Shell />
+        </LazyMotion>
       </MotionConfig>
     </LangProvider>
   );
@@ -66,7 +72,8 @@ function Shell() {
     { href: '#/rooms', page: 'rooms', label: t('navRooms') },
     { href: '#/collections', page: 'collections', label: t('navCollections') },
     { href: '#/tours', page: 'tours', label: t('navTours') },
-    { href: '#/future', page: 'future', label: t('navFuture') },
+    { href: '#/map', page: 'map', label: t('navMap') },
+    { href: '#/future', page: 'future', label: t('navFutureShort') },
     { href: '#/explore', page: 'explore', label: t('navExplore') },
     { href: '#/build', page: 'build', label: t('navBuild') },
     { href: '#/method', page: 'method', label: t('navMethodShort') },
@@ -77,7 +84,7 @@ function Shell() {
       {LANGS.map((l) => (
         <button key={l.id} type="button" lang={l.id} aria-pressed={lang === l.id} title={l.name} aria-label={l.name} onClick={() => setLang(l.id)}
           className={`relative min-h-9 min-w-10 rounded-full px-2.5 text-xs font-bold tracking-wider transition-colors ${lang === l.id ? 'text-navy' : 'text-ivory/75 hover:text-ivory'}`}>
-          {lang === l.id && <motion.span layoutId="lang-pill" className="absolute inset-0 rounded-full bg-ivory" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+          {lang === l.id && <m.span layoutId="lang-pill" className="absolute inset-0 rounded-full bg-ivory" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
           <span className="relative">{l.label}</span>
         </button>
       ))}
@@ -103,9 +110,9 @@ function Shell() {
               return (
                 <a key={n.page} href={n.href} aria-current={on ? 'page' : undefined}
                   className={`relative whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${on ? 'text-ivory' : 'text-ivory/70 hover:text-ivory'}`}>
-                  {on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full border border-white/10 bg-white/10" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}
+                  {on && <m.span layoutId="nav-pill" className="absolute inset-0 rounded-full border border-white/10 bg-white/10" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}
                   <span className="relative">{n.label}</span>
-                  {on && <motion.span layoutId="nav-dot" className="absolute -bottom-[3px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-amber" />}
+                  {on && <m.span layoutId="nav-dot" className="absolute -bottom-[3px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-amber" />}
                 </a>
               );
             })}
@@ -118,30 +125,30 @@ function Shell() {
         </div>
         <AnimatePresence>
           {open && (
-            <motion.div id="mobile-menu" key="menu" className="overflow-hidden border-t border-white/10 xl:hidden"
+            <m.div id="mobile-menu" key="menu" className="overflow-hidden border-t border-white/10 xl:hidden"
               initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
               <nav aria-label="Menu mobile" className="wrap grid gap-1 py-4 sm:grid-cols-2">
                 {nav.map((n, i) => (
-                  <motion.a key={n.page} href={n.href} aria-current={zone === n.page ? 'page' : undefined}
+                  <m.a key={n.page} href={n.href} aria-current={zone === n.page ? 'page' : undefined}
                     initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}
                     className={`flex min-h-12 items-center rounded-xl px-4 font-display text-xl ${zone === n.page ? 'bg-white/10 text-ivory' : 'text-ivory/80'}`}>
                     {n.label}
-                  </motion.a>
+                  </m.a>
                 ))}
                 <div className="mt-3 px-1 sm:col-span-2">{langSwitch}</div>
               </nav>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="outline-none">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={key} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+          <m.div key={key} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
             <Suspense fallback={<Loading />}>
               <Page route={route} />
             </Suspense>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </main>
       <footer className="foot bg-navy text-ivory">
@@ -151,7 +158,7 @@ function Shell() {
             <p className="max-w-xl text-sm leading-relaxed text-mist">{t('footer')}</p>
           </div>
           <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
-            {[['#/rooms', t('navRooms')], ['#/collections', t('navCollections')], ['#/tours', t('navTours')], ['#/future', t('navFuture')], ['#/explore', t('navExplore')],
+            {[['#/rooms', t('navRooms')], ['#/collections', t('navCollections')], ['#/tours', t('navTours')], ['#/map', t('mapTitle')], ['#/future', t('navFuture')], ['#/explore', t('navExplore')],
               ['#/build', t('bfTitle')], ['#/suggest', t('sgTitle')], ['#/method', t('navMethod')]].map(([h, l]) => (
               <a key={h} className="text-ivory/80 underline-offset-4 hover:text-amber-300 hover:underline" href={h}>{l}</a>
             ))}
@@ -175,6 +182,7 @@ function Page({ route }: { route: Route }) {
     case 'collections': return <Collections id={route.id} />;
     case 'tours': return <Tours minutes={route.minutes} />;
     case 'future': return <FutureGallery id={route.id} />;
+    case 'map': return <MemoryMap id={route.id} />;
     case 'admin': return <Admin />;
     default: return (
       <section className="wrap py-28 text-center">
