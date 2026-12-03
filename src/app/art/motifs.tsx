@@ -416,7 +416,7 @@ export const MOTIFS: Record<string, Motif> = {
     <g>
       <path d="M70 90 q 0 -36 36 -36 q 30 0 30 30 q 0 20 -20 26 l -6 40 q -2 10 -12 10 q -10 0 -10 -10 l 0 -34 q -18 -6 -18 -26z" fill={u('s')} stroke={G} strokeWidth="2" />
       <circle cx="108" cy="84" r="9" fill={u('g')} />
-      {['ب', 'A', 'ߞ', '文', 'ñ', 'ي'].map((c, i) => (
+      {['Ж', 'A', 'Ω', '文', 'ñ', 'あ'].map((c, i) => (
         <text key={i} x={150 + (i % 2) * 22} y={50 + i * 22} fontSize="16" fill={G} opacity={1 - i * 0.12} fontFamily="serif">{c}</text>
       ))}
       {[16, 28].map((r) => <path key={r} d={`M${140} ${84 - r} q ${r} ${r} 0 ${2 * r}`} stroke={u('c')} strokeWidth="2" fill="none" />)}
@@ -467,7 +467,7 @@ export const MOTIFS: Record<string, Motif> = {
     <g>
       <rect x="20" y="24" width="160" height="80" rx="4" fill="#1f3b2c" stroke="#7a5a1a" strokeWidth="4" />
       <text x="40" y="60" fill="#fff" opacity=".75" fontSize="16" fontFamily="serif">a² + b² = c²</text>
-      <text x="40" y="88" fill="#fff" opacity=".6" fontSize="14" fontFamily="serif">أ ب ت · A B C</text>
+      <text x="40" y="88" fill="#fff" opacity=".6" fontSize="14" fontFamily="serif">α β γ · A B C</text>
       <path d="M40 170 q 60 -20 60 -30 q 0 10 60 30 v 8 q -60 -16 -60 -16 q 0 0 -60 16z" fill={u('g')} />
       <circle cx="100" cy="126" r="12" fill={u('w')} />
     </g>

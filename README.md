@@ -1,6 +1,5 @@
 # HUMANITY 2046 — Musée des réussites humaines (2006–2046)
 
-Projet pour **La Nuit de l'Info 2026** — sujet : « créer votre musée des réussites de l'Humanité ».
 Un musée numérique simple : on comprend l'idée en quelques secondes, chaque information a une source,
 et les scénarios d'avenir ne sont jamais présentés comme des faits.
 
@@ -9,21 +8,23 @@ et les scénarios d'avenir ne sont jamais présentés comme des faits.
 | Zone | Contenu |
 |---|---|
 | **Accueil** `#/` | **le portail du temps** (anneau 2006 → 2046 dessiné à partir des données : 41 années, chaque entrée est un lien coloré selon son époque), « Franchir le portail » lance le voyage de 60 s (Chandrayaan‑3 2023 → Artemis II 2026 → station lunaire, scénario 2040 ; pause, clavier, passer à tout moment), la clé des trois époques, **le fil de l'humanité**, **deux futurs**, l'appel à proposer. |
-| **Explorer** `#/explore` | vue **Index** (catalogue éditorial ; recherche sans accents ni voyelles arabes, filtres époque / fil d'impact) et vue **Fil** (`?view=thread`) ; fiche `#/exhibit/<id>`. |
+| **Explorer** `#/explore` | vue **Index** (catalogue éditorial ; recherche sans accents, filtres époque / fil d'impact) et vue **Fil** (`?view=thread`) ; fiche `#/exhibit/<id>`. |
 | **Méthode & sources** `#/method` | choix des œuvres, faits vs scénarios, maturité, sources, fil et liens cités, droits, vie privée. |
 | **Proposer** `#/suggest` | formulaire en 4 étapes (essentiel · importance · source + vérifications · relecture), propositions acceptées. |
 
 ### Identité visuelle
 
-Papier ivoire pour lire, encre bleu nuit pour les moments immersifs. Les couleurs ont un sens :
-**pétrole** = documenté (2006–2025), **cuivre** = 2026, **cobalt en pointillés / creux** = scénario imaginé (2027–2046).
-Titres en serif du système (Iowan, Palatino, Georgia ; Noto Naskh / Geeza pour l'arabe), aucun dégradé décoratif, aucun effet de verre.
+React + **Tailwind CSS v4** (`@tailwindcss/vite`, jetons dans `src/app/styles.css` → `@theme`), animations **Motion** (`motion/react`), icônes **Lucide** (`lucide-react`).
+Palette : Midnight Navy `#0B1726`, Museum Ivory `#F5F0E7`, Emerald `#138477` (documenté), Amber `#D77A36` (2026), Future Blue `#4C55D9` (scénario, pointillés).
+Pour le petit texte, des teintes plus foncées (`emerald-700`, `amber-700`) gardent un contraste AA.
+Animations : apparition au défilement, transitions de page, indicateur de navigation animé, parallaxe légère, zoom des images au survol ;
+toutes suivent `prefers-reduced-motion` (`MotionConfig reducedMotion="user"`), et rien n'exige le survol sur mobile.
 
 ### Le fil de l'humanité, les liens, les deux futurs (`src/app/data/thread.ts`)
 
 - Chaque entrée est placée sur 1 ou 2 **fils d'impact** (santé, science, technologie, environnement, communication, exploration, société) :
   un **classement éditorial**, affiché comme tel, pas une relation de cause à effet.
-- Un **lien cité** (arc cuivre) n'existe que si le texte d'une entrée nomme l'autre ; `npm test` vérifie que la phrase citée existe dans les 3 langues.
+- Un **lien cité** (arc ambre) n'existe que si le texte d'une entrée nomme l'autre ; `npm test` vérifie que la phrase citée existe dans les 2 langues.
 - **Deux futurs, une humanité** : pour 4 scénarios, un chemin prometteur et un chemin difficile, toujours marqués « hypothèse ».
 
 Chaque œuvre répond à : *que s'est-il passé · comment ça marche · pourquoi c'est important · effet sur les gens · limites · sources*, plus une **question humaine**.
@@ -32,7 +33,7 @@ les sources soutiennent la science actuelle, pas la réalisation future.
 
 ## Contenu
 
-- `src/app/data/exhibits.ts` — **29 entrées** en **français, arabe et anglais** :
+- `src/app/data/exhibits.ts` — **29 entrées** en **français et anglais** :
   - **21 réussites documentées** : 20 historiques (2006–2025) + 1 de 2026 (Artemis II, mission accomplie le 10 avril 2026) ;
   - **8 scénarios d'avenir** (2027–2046), signalés comme tels.
 - `src/app/data/sources.ts` — 46 sources vérifiées le 3 décembre 2026 (DOI résolus via doi.org/Crossref, pages officielles ouvertes).
@@ -43,13 +44,14 @@ les sources soutiennent la science actuelle, pas la réalisation future.
 
 | Élément | Origine | Licence |
 |---|---|---|
-| Illustrations des œuvres | dessins SVG originaux (`src/app/art/motifs.tsx`), chargés seulement à l'ouverture d'une fiche | créations du projet |
+| Photographies documentaires (`public/images/*.webp`, `src/app/data/images.ts`) | fichiers Wikimedia Commons (NASA, ESO/EHT, CERN/CMS, LIGO, LLNL, NREL, ISRO…, ou leurs auteurs) ; auteur, licence et page d'origine copiés depuis la page du fichier, affichés sous chaque photo et dans *Méthode & sources* | domaine public, CC BY ou CC BY-SA (selon le fichier) |
+| Illustrations des scénarios et des entrées sans photo libre | dessins SVG originaux (`src/app/art/motifs.tsx`) | créations du projet |
 | Image de partage `public/og.png`, favicon | créations du projet | — |
-| Icônes | [Tabler Icons](https://tabler.io/icons) (`@tabler/icons-react`), une seule famille, trait 1,5 | MIT |
-| Polices | polices système de l'appareil (piles `system-ui` latine et arabe dans `src/app/styles.css`) ; aucune requête vers un service de polices | — |
-| Code | React, Vite | MIT |
+| Icônes | [Lucide](https://lucide.dev) (`lucide-react`), une seule famille | ISC |
+| Polices | polices système de l'appareil ; aucune requête vers un service de polices | — |
+| Code | React, Vite, Tailwind CSS, Motion | MIT |
 
-Aucune photo externe n'est utilisée.
+Les photos sont réencodées en WebP (800 et 1 600 px), chargées à la demande (`loading="lazy"`, `srcset`) avec des dimensions fixes (pas de décalage de mise en page).
 
 ## Idées des visiteurs (Supabase, projet `musee-2046`)
 
@@ -89,12 +91,12 @@ Variables optionnelles : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (v
 
 ```bash
 npm install
-npm test         # 4 800+ contrôles : 3 langues, époques, scénarios, sources, icônes, fils, liens cités, deux futurs, format des propositions, routes
+npm test         # contrôles : 2 langues (FR/EN), crédits photo, absence d'arabe et de références à l'événement, époques, scénarios, sources, icônes, fils, liens cités, deux futurs, format des propositions, routes
 npm run build    # TypeScript + build
-npm run e2e      # 99 contrôles navigateur sur dist/ (portail, fil, deux futurs, formulaire, FR/AR/EN, RTL, mobile) — nécessite Playwright + Chromium sur la machine
+npm run e2e      # contrôles navigateur sur dist/ (portail, fil, deux futurs, formulaire, FR/EN, icônes, navigation, animations, images, desktop/tablette/mobile) — nécessite Playwright + Chromium sur la machine
 ```
 
-Accessibilité : clavier, lien d'évitement, focus visible, RTL, `prefers-reduced-motion`, `prefers-contrast`, cibles tactiles ≥ 40 px, visualisations chargées seulement à l'approche (fil, deux futurs).
+Accessibilité : clavier, lien d'évitement, focus visible, `prefers-reduced-motion`, `prefers-contrast`, cibles tactiles ≥ 40 px, visualisations chargées seulement à l'approche (fil, deux futurs).
 
 ## Déploiement
 

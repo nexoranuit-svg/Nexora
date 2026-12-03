@@ -12,7 +12,7 @@
  *
  * `problem` holds "why it matters". Suggestions sent before this format are shown as plain text.
  */
-export type ProposalLang = 'fr' | 'ar' | 'en';
+export type ProposalLang = 'fr' | 'en';
 
 export interface Proposal {
   title: string;
@@ -86,7 +86,7 @@ export function parseDescription(d: string): Parsed {
     else body.push(line);
   }
   const year = tags.year && /^\d{4}$/.test(tags.year) ? Number(tags.year) : undefined;
-  const lang = tags.lang === 'fr' || tags.lang === 'ar' || tags.lang === 'en' ? tags.lang : undefined;
+  const lang = tags.lang === 'fr' || tags.lang === 'en' ? tags.lang : undefined;
   return {
     short: body.join('\n').trim(),
     impact: tags.impact || undefined,

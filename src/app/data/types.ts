@@ -1,4 +1,4 @@
-export type Lang = 'fr' | 'ar' | 'en';
+export type Lang = 'fr' | 'en';
 export type L = Record<Lang, string>;
 
 /** past = documented (2006–2025) · present = documented, 2026 · future = imagined scenario (2027–2046) */
@@ -27,7 +27,7 @@ export interface Exhibit {
   era: Era;
   year: number;
   theme: ThemeId;
-  /** Lucide icon name */
+  /** Lucide icon name (src/app/icons.tsx) */
   icon: string;
   /** key of the original SVG illustration (src/app/art/motifs.tsx) */
   art: string;

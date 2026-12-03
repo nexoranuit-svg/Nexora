@@ -7,10 +7,9 @@ const KEY = 'h46.lang';
 function initial(): Lang {
   try {
     const s = localStorage.getItem(KEY);
-    if (s === 'fr' || s === 'ar' || s === 'en') return s;
+    if (s === 'fr' || s === 'en') return s;
   } catch { /* storage blocked */ }
-  const n = (navigator.language || 'fr').slice(0, 2);
-  return n === 'ar' ? 'ar' : n === 'en' ? 'en' : 'fr';
+  return (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 }
 
 interface Ctx { lang: Lang; setLang: (l: Lang) => void; t: (k: UIKey, v?: Record<string, string | number>) => string }
@@ -20,7 +19,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, set] = useState<Lang>(initial);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = 'ltr';
   }, [lang]);
   const setLang = useCallback((l: Lang) => {
     set(l);

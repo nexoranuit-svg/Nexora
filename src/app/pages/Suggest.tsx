@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconArrowLeft, IconArrowRight, IconCircleCheck, IconExternalLink, IconPencil, IconSend } from '@tabler/icons-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, ArrowRight, Check, CircleCheck, ExternalLink, LoaderCircle, Pencil, Send } from 'lucide-react';
+import { ARROW, Eyebrow, btn } from '../ui';
 import { FIELDS, LANGS } from '../i18n';
 import type { UIKey } from '../i18n';
 import { listApproved, submitIdea, type Idea } from '../lib/api';
@@ -86,72 +88,96 @@ export default function Suggest() {
   const stepErrors = [...STEPS[step].fields.filter((k) => shown[k]), ...(step === 2 && shown.checks ? ['checks' as const] : [])];
   const labelOf: Record<Key, UIKey> = { title: 'fTitle', year: 'fYear', field: 'fField', short: 'fShort', why: 'fWhy', impact: 'fImpact', source: 'fSource', by: 'fBy', name: 'fName' };
 
+  const input = (bad: boolean) => `w-full rounded-2xl border bg-ivory px-4 py-3 text-base text-ink transition-shadow placeholder:text-muted/70 focus:outline-none ${bad ? 'border-danger focus:shadow-[0_0_0_4px_rgb(163_38_27/0.15)]' : 'border-navy/15 focus:border-emerald focus:shadow-[0_0_0_4px_rgb(19_132_119/0.15)]'}`;
+  const labelCls = 'block font-semibold text-navy';
+
   function Field({ k, area = false, hint, ex, type = 'text', dir }: { k: Key; area?: boolean; hint?: UIKey; ex?: UIKey; type?: string; dir?: 'ltr' }) {
     const lim = (P_LIMITS as Record<string, readonly [number, number]>)[k];
     const err = shown[k];
     const ids = [hint && `sg-${k}-hint`, ex && `sg-${k}-ex`, err && `sg-${k}-err`].filter(Boolean).join(' ') || undefined;
     const common = {
       id: `sg-${k}`, name: k, value: v[k], onChange: set(k), 'aria-invalid': err ? true : undefined, 'aria-describedby': ids,
-      maxLength: lim ? lim[1] + 20 : undefined, dir, autoComplete: k === 'name' ? 'given-name' : 'off',
+      maxLength: lim ? lim[1] + 20 : undefined, dir, autoComplete: k === 'name' ? 'given-name' : 'off', className: input(!!err),
     };
+    const n = v[k].trim().length;
     return (
-      <div className={`field${err ? ' bad' : ''}`}>
-        <label htmlFor={`sg-${k}`}>{t(labelOf[k])}{k === 'name' && <small> ({t('fOptional')})</small>}</label>
-        {hint && <p className="hint" id={`sg-${k}-hint`}>{t(hint)}</p>}
+      <div className={`field${err ? ' bad' : ''} space-y-2`}>
+        <label className={labelCls} htmlFor={`sg-${k}`}>{t(labelOf[k])}{k === 'name' && <small className="font-normal text-muted"> ({t('fOptional')})</small>}</label>
+        {hint && <p className="text-sm text-muted" id={`sg-${k}-hint`}>{t(hint)}</p>}
         {area ? <textarea rows={3} {...common} /> : <input type={type} inputMode={k === 'year' ? 'numeric' : undefined} {...common} />}
-        <p className="field-foot">
-          {err ? <span className="err" id={`sg-${k}-err`}>{errText(err)}</span> : <span />}
-          {lim && lim[1] > 60 && <span className="count" aria-hidden="true">{v[k].trim().length}/{lim[1]}</span>}
+        <p className="flex justify-between gap-4 text-sm">
+          {err ? <span className="err font-medium text-danger" id={`sg-${k}-err`}>{errText(err)}</span> : <span />}
+          {lim && lim[1] > 60 && <span className={`tabular-nums ${n > lim[1] ? 'text-danger' : 'text-muted'}`} aria-hidden="true">{n}/{lim[1]}</span>}
         </p>
-        {ex && <p className="example" id={`sg-${k}-ex`}><b>{t('sgExample')} :</b> {t(ex)}</p>}
+        {ex && <p className="rounded-xl bg-ivory-200/70 px-4 py-2 text-sm text-muted" id={`sg-${k}-ex`}><b className="text-ink">{t('sgExample')} :</b> {t(ex)}</p>}
       </div>
     );
   }
 
   return (
-    <div className="wrap page suggest">
-      <header className="page-head">
-        <h1>{t('sgTitle')}</h1>
-        <p className="section-lead">{t('sgIntro')}</p>
+    <div className="suggest">
+      <header className="relative isolate overflow-hidden bg-navy text-ivory">
+        <div aria-hidden className="grain absolute inset-0 -z-10 opacity-60" />
+        <div aria-hidden className="absolute -right-24 top-0 -z-10 size-96 rounded-full bg-amber/20 blur-[100px]" />
+        <div className="wrap pb-14 pt-14 lg:pb-20 lg:pt-20">
+          <Eyebrow dark>2006 — 2026</Eyebrow>
+          <h1 className="max-w-3xl font-display text-[clamp(2.4rem,5.5vw,4.2rem)] leading-[1.05]">{t('sgTitle')}</h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory/80">{t('sgIntro')}</p>
+        </div>
       </header>
 
-      <div className="sg-grid">
-        <div className="wizard">
+      <div className="wrap grid gap-10 py-12 lg:grid-cols-[1fr_380px] lg:py-16">
+        <div className="wizard rounded-[2rem] border border-navy/10 bg-paper p-6 shadow-card md:p-10">
+          <AnimatePresence mode="wait" initial={false}>
           {status === 'sent' ? (
-            <div className="sg-done" role="status">
-              <IconCircleCheck aria-hidden size={40} stroke={1.5} />
-              <h2 ref={heading} tabIndex={-1}>{t('fSent')}</h2>
-              <p>{t('sgReviewNote')}</p>
-              <button type="button" className="btn ghost" onClick={restart}>{t('sgAgain')}</button>
-            </div>
+            <motion.div key="done" className="sg-done py-6 text-center" role="status" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+              <motion.span className="mx-auto grid size-20 place-items-center rounded-full bg-emerald-50 text-emerald-700" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }}>
+                <CircleCheck aria-hidden size={44} />
+              </motion.span>
+              <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">{t('sgSuccessTitle')}</p>
+              <h2 ref={heading} tabIndex={-1} className="mx-auto mt-3 max-w-xl font-display text-2xl leading-snug text-navy outline-none">{t('fSent')}</h2>
+              <p className="mx-auto mt-4 max-w-xl text-muted">{t('sgReviewNote')}</p>
+              <button type="button" className={`${btn.ghost} mt-8`} onClick={restart}>{t('sgAgain')}</button>
+            </motion.div>
           ) : (
-            <form noValidate onSubmit={(ev) => { ev.preventDefault(); if (step < 3) next(); else send(); }}>
-              <ol className="sg-progress" aria-label={t('sgStep', { n: step + 1, m: STEPS.length })}>
+            <motion.form key="form" noValidate onSubmit={(ev) => { ev.preventDefault(); if (step < 3) next(); else send(); }} exit={{ opacity: 0 }}>
+              <ol className="sg-progress grid grid-cols-4 gap-2" aria-label={t('sgStep', { n: step + 1, m: STEPS.length })}>
                 {STEPS.map((s, i) => (
                   <li key={i} className={i < step ? 'done' : i === step ? 'cur' : ''} aria-current={i === step ? 'step' : undefined}>
-                    <span className="sp-n">{i + 1}</span><span className="sp-t">{t(s.title)}</span>
+                    <span className="block h-1.5 overflow-hidden rounded-full bg-navy/10">
+                      <motion.span className="block h-full rounded-full bg-emerald" initial={false} animate={{ width: i <= step ? '100%' : '0%' }} transition={{ duration: 0.5 }} />
+                    </span>
+                    <span className={`mt-2 flex items-center gap-1.5 text-xs font-semibold ${i === step ? 'text-navy' : i < step ? 'text-emerald-700' : 'text-muted'}`}>
+                      <span className={`grid size-5 shrink-0 place-items-center rounded-full text-[0.65rem] ${i < step ? 'bg-emerald text-white' : i === step ? 'bg-navy text-ivory' : 'bg-navy/10'}`}>{i < step ? <Check aria-hidden size={12} strokeWidth={3} /> : i + 1}</span>
+                      <span className="hidden sm:inline">{t(s.title)}</span>
+                    </span>
                   </li>
                 ))}
               </ol>
-              <p className="sg-stepno">{t('sgStep', { n: step + 1, m: STEPS.length })}</p>
-              <h2 ref={heading} tabIndex={-1} className="sg-h">{t(STEPS[step].title)}</h2>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="mt-8 space-y-6">
+              <div>
+                <p className="text-sm font-semibold text-amber-700">{t('sgStep', { n: step + 1, m: STEPS.length })}</p>
+                <h2 ref={heading} tabIndex={-1} className="sg-h mt-1 font-display text-3xl text-navy outline-none">{t(STEPS[step].title)}</h2>
+              </div>
 
-              <div ref={summary} tabIndex={-1} className="sg-summary" role="alert">
-                {stepErrors.length > 0 && <p>{t('errFix', { n: stepErrors.map((k) => k === 'checks' ? t('chkTitle').replace(/\s*:$/, '') : t(labelOf[k as Key])).join(' · ') })}</p>}
+              <div ref={summary} tabIndex={-1} className="sg-summary outline-none" role="alert">
+                {stepErrors.length > 0 && <p className="rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">{t('errFix', { n: stepErrors.map((k) => k === 'checks' ? t('chkTitle').replace(/\s*:$/, '') : t(labelOf[k as Key])).join(' · ') })}</p>}
               </div>
 
               {step === 0 && (
                 <>
                   {Field({ k: 'title', ex: 'fTitleEx' })}
-                  <div className="field-row">
+                  <div className="grid gap-6 sm:grid-cols-2">
                     {Field({ k: 'year', hint: 'fYearHint', dir: 'ltr' })}
-                    <div className={`field${shown.field ? ' bad' : ''}`}>
-                      <label htmlFor="sg-field">{t('fField')}</label>
-                      <select id="sg-field" name="field" value={v.field} onChange={set('field')} aria-invalid={shown.field ? true : undefined} aria-describedby={shown.field ? 'sg-field-err' : undefined}>
+                    <div className={`field${shown.field ? ' bad' : ''} space-y-2`}>
+                      <label className={labelCls} htmlFor="sg-field">{t('fField')}</label>
+                      <p className="text-sm text-transparent select-none" aria-hidden="true">·</p>
+                      <select id="sg-field" name="field" value={v.field} onChange={set('field')} aria-invalid={shown.field ? true : undefined} aria-describedby={shown.field ? 'sg-field-err' : undefined} className={input(!!shown.field)}>
                         <option value="">—</option>
                         {FIELDS.map((f) => <option key={f.id} value={f.id}>{f.name[lang]}</option>)}
                       </select>
-                      <p className="field-foot">{shown.field && <span className="err" id="sg-field-err">{errText(shown.field)}</span>}</p>
+                      <p className="text-sm">{shown.field && <span className="err font-medium text-danger" id="sg-field-err">{errText(shown.field)}</span>}</p>
                     </div>
                   </div>
                 </>
@@ -167,11 +193,11 @@ export default function Suggest() {
                 <>
                   {Field({ k: 'source', type: 'url', hint: 'fSourceHint', dir: 'ltr' })}
                   {Field({ k: 'by' })}
-                  <fieldset id="sg-checks" className={`checklist${shown.checks ? ' bad' : ''}`} aria-describedby={shown.checks ? 'sg-checks-err' : undefined}>
-                    <legend>{t('chkTitle')}</legend>
+                  <fieldset id="sg-checks" className={`checklist${shown.checks ? ' bad border-danger/50' : ' border-navy/10'} space-y-2 rounded-2xl border bg-ivory p-5`} aria-describedby={shown.checks ? 'sg-checks-err' : undefined}>
+                    <legend className="px-1 font-semibold text-navy">{t('chkTitle')}</legend>
                     {CHECKS.map((c) => (
-                      <label key={c}>
-                        <input type="checkbox" checked={!!ticks[c]} onChange={(ev) => {
+                      <label key={c} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-paper">
+                        <input type="checkbox" className="size-5 shrink-0 accent-emerald" checked={!!ticks[c]} onChange={(ev) => {
                           const nt = { ...ticks, [c]: ev.target.checked };
                           setTicks(nt);
                           if (shown.checks) setShown((s) => ({ ...s, checks: CHECKS.every((x) => nt[x]) ? null : { key: 'required' } }));
@@ -179,48 +205,53 @@ export default function Suggest() {
                         <span>{t(c)}</span>
                       </label>
                     ))}
-                    {shown.checks && <p className="err" id="sg-checks-err">{t('errCheck')}</p>}
+                    {shown.checks && <p className="err text-sm font-medium text-danger" id="sg-checks-err">{t('errCheck')}</p>}
                   </fieldset>
                 </>
               )}
               {step === 3 && (
                 <>
-                  <div className="field-row">
-                    <div className="field">
-                      <label htmlFor="sg-lang">{t('fLang')}</label>
-                      <select id="sg-lang" value={writing} onChange={(ev) => setWriting(ev.target.value as ProposalLang)}>
+                  <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="field space-y-2">
+                      <label className={labelCls} htmlFor="sg-lang">{t('fLang')}</label>
+                      <select id="sg-lang" value={writing} onChange={(ev) => setWriting(ev.target.value as ProposalLang)} className={input(false)}>
                         {LANGS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                       </select>
                     </div>
                     {Field({ k: 'name' })}
                   </div>
-                  <section className="sg-review" aria-labelledby="sg-rev-h">
-                    <h3 id="sg-rev-h">{t('sgS4')}</h3>
-                    <dl dir="auto">
+                  <section className="sg-review rounded-2xl border border-navy/10 bg-ivory" aria-labelledby="sg-rev-h">
+                    <h3 id="sg-rev-h" className="border-b border-navy/10 px-5 py-3 font-display text-lg text-navy">{t('sgS4')}</h3>
+                    <dl dir="auto" className="divide-y divide-navy/10">
                       {(['title', 'year', 'field', 'short', 'why', 'impact', 'source', 'by'] as Key[]).map((k) => (
-                        <div key={k}>
-                          <dt>{t(labelOf[k])}</dt>
-                          <dd dir={k === 'source' ? 'ltr' : 'auto'}>{k === 'field' ? FIELDS.find((f) => f.id === v.field)?.name[lang] : v[k]}</dd>
-                          <dd className="edit"><button type="button" className="link" onClick={() => setStep(STEPS.findIndex((s) => s.fields.includes(k)))}><IconPencil aria-hidden size={15} stroke={1.75} />{t('sgEdit')}<span className="sr"> {t(labelOf[k])}</span></button></dd>
+                        <div key={k} className="grid gap-1 px-5 py-3 sm:grid-cols-[180px_1fr_auto] sm:gap-4">
+                          <dt className="text-sm font-semibold text-muted">{t(labelOf[k])}</dt>
+                          <dd dir={k === 'source' ? 'ltr' : 'auto'} className="min-w-0 break-words text-ink">{k === 'field' ? FIELDS.find((f) => f.id === v.field)?.name[lang] : v[k]}</dd>
+                          <dd className="edit"><button type="button" className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline" onClick={() => setStep(STEPS.findIndex((s) => s.fields.includes(k)))}><Pencil aria-hidden size={14} />{t('sgEdit')}<span className="sr-only"> {t(labelOf[k])}</span></button></dd>
                         </div>
                       ))}
                     </dl>
                   </section>
-                  <p className="note">{t('sgReviewNote')}</p>
-                  <p className="muted small">{t('fPrivacy')}</p>
-                  <label className="hp" aria-hidden="true">Website<input ref={hp} name="website" tabIndex={-1} autoComplete="off" /></label>
+                  <p className="rounded-2xl border-l-4 border-amber bg-amber-50 p-4 text-sm leading-relaxed text-ink">{t('sgReviewNote')}</p>
+                  <p className="text-sm text-muted">{t('fPrivacy')}</p>
+                  <label className="hp absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">Website<input ref={hp} name="website" tabIndex={-1} autoComplete="off" /></label>
                 </>
               )}
+                </motion.div>
+              </AnimatePresence>
 
-              <div className="sg-nav">
-                {step > 0 ? <button type="button" className="btn ghost" onClick={back}>{lang === 'ar' ? <IconArrowRight aria-hidden size={18} stroke={1.75} /> : <IconArrowLeft aria-hidden size={18} stroke={1.75} />}{t('sgBack')}</button> : <span />}
+              <div className="sg-nav mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-navy/10 pt-6">
+                {step > 0 ? <button type="button" className={btn.ghost} onClick={back}><ArrowLeft aria-hidden size={18} />{t('sgBack')}</button> : <span />}
                 {step < 3
-                  ? <button type="submit" className="btn">{t('sgNext')}<IconArrowRight aria-hidden size={18} stroke={1.75} className="flip" /></button>
-                  : <button type="submit" className="btn copper" disabled={status === 'sending'}><IconSend aria-hidden size={18} stroke={1.75} className="flip" />{status === 'sending' ? t('fSending') : t('fSend')}</button>}
+                  ? <button type="submit" className={btn.dark}>{t('sgNext')}<ArrowRight aria-hidden size={18} className={ARROW} /></button>
+                  : <button type="submit" className={btn.amber} disabled={status === 'sending'}>
+                      {status === 'sending' ? <LoaderCircle aria-hidden size={18} className="animate-spin" /> : <Send aria-hidden size={18} />}{status === 'sending' ? t('fSending') : t('fSend')}
+                    </button>}
               </div>
-              <p className={`form-msg ${status}`} role="status" aria-live="polite">{status === 'error' ? t('fError') : status === 'wait' ? t('fWait') : ''}</p>
-            </form>
+              <p className={`form-msg ${status} mt-4 text-sm font-medium ${status === 'error' ? 'text-danger' : 'text-amber-700'}`} role="status" aria-live="polite">{status === 'error' ? t('fError') : status === 'wait' ? t('fWait') : ''}</p>
+            </motion.form>
           )}
+          </AnimatePresence>
         </div>
         <Approved />
       </div>
@@ -239,25 +270,29 @@ function Approved() {
     return () => ctrl.abort();
   }, []);
   return (
-    <aside className="approved" aria-labelledby="ap-h">
-      <h2 id="ap-h">{t('approvedTitle')}</h2>
-      <p className="muted small">{t('approvedNote')}</p>
-      {err ? <p className="muted">{t('approvedError')}</p>
-        : ideas === null ? <p className="muted" role="status">{t('loading')}</p>
-        : ideas.length === 0 ? <p className="muted">{t('approvedNone')}</p>
+    <aside className="approved h-fit lg:sticky lg:top-24" aria-labelledby="ap-h">
+      <h2 id="ap-h" className="font-display text-2xl text-navy">{t('approvedTitle')}</h2>
+      <p className="mt-2 text-sm text-muted">{t('approvedNote')}</p>
+      {err ? <p className="mt-6 text-muted">{t('approvedError')}</p>
+        : ideas === null ? <p className="mt-6 flex items-center gap-2 text-muted" role="status"><LoaderCircle aria-hidden size={18} className="animate-spin text-emerald" />{t('loading')}</p>
+        : ideas.length === 0 ? <p className="mt-6 rounded-2xl border border-dashed border-navy/20 p-6 text-center text-muted">{t('approvedNone')}</p>
         : (
-          <ul className="idea-list">
+          <ul className="mt-6 space-y-4">
             {ideas.map((i) => {
               const d = parseDescription(i.description);
               return (
-                <li key={i.id} className="idea" lang={d.lang} dir="auto">
-                  <p className="idea-tag"><span className="badge badge-visitor">{t('ideaTag')}</span>{d.year && <span className="small"> {d.year}</span>} <span className="muted small">{FIELDS.find((f) => f.id === i.category_id)?.name[lang]}</span></p>
-                  <h3>{i.title}</h3>
-                  {d.short && <p>{d.short}</p>}
-                  <p className="muted small">{i.problem}</p>
-                  {d.by && <p className="small">{d.by}</p>}
-                  {d.source && <p className="small"><a href={d.source} target="_blank" rel="noopener noreferrer nofollow ugc" dir="ltr">{t('ideaSource')} <IconExternalLink aria-hidden size={14} stroke={1.75} /><span className="sr"> {t('opensNew')}</span></a></p>}
-                  {i.author_name && <p className="small">{t('approvedBy', { name: i.author_name })}</p>}
+                <li key={i.id} className="idea rounded-3xl border border-navy/10 bg-paper p-5 shadow-card" lang={d.lang} dir="auto">
+                  <p className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full border border-dashed border-amber/60 bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{t('ideaTag')}</span>
+                    {d.year && <span className="font-semibold text-navy">{d.year}</span>}
+                    <span className="text-muted">{FIELDS.find((f) => f.id === i.category_id)?.name[lang]}</span>
+                  </p>
+                  <h3 className="mt-3 font-display text-lg text-navy">{i.title}</h3>
+                  {d.short && <p className="mt-2 text-sm leading-relaxed">{d.short}</p>}
+                  <p className="mt-2 text-sm text-muted">{i.problem}</p>
+                  {d.by && <p className="mt-2 text-sm">{d.by}</p>}
+                  {d.source && <p className="mt-2 text-sm"><a className="inline-flex items-center gap-1 font-semibold text-emerald-700 underline underline-offset-2" href={d.source} target="_blank" rel="noopener noreferrer nofollow ugc" dir="ltr">{t('ideaSource')} <ExternalLink aria-hidden size={13} /><span className="sr-only"> {t('opensNew')}</span></a></p>}
+                  {i.author_name && <p className="mt-2 text-xs text-muted">{t('approvedBy', { name: i.author_name })}</p>}
                 </li>
               );
             })}

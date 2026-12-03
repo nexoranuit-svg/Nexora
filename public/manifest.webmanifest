@@ -4,8 +4,8 @@
   "description": "Musée numérique des réussites humaines : 21 réussites documentées (2006–2026) et 8 scénarios d'avenir (2027–2046).",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e1a2b",
-  "theme_color": "#0e1a2b",
+  "background_color": "#0b1726",
+  "theme_color": "#0b1726",
   "lang": "fr",
   "icons": [{ "src": "/favicon-h46.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -1,5 +1,6 @@
 /*
- * End-to-end checks on the production build (dist/): desktop FR/AR/EN, RTL, mobile, keyboard.
+ * End-to-end checks on the production build (dist/): FR/EN, icons, navigation, animations, photos,
+ * keyboard, reduced motion, and desktop / laptop / tablet / mobile layouts.
  * Usage: npm run build && npm run e2e      (needs Playwright with Chromium installed on the machine;
  * it is not a project dependency). Supabase is mocked: no data is written. Screenshots: E2E_SHOTS=<dir>.
  */
@@ -8,7 +9,7 @@ const http = require('http'); const fs = require('fs'); const path = require('pa
 const DIST = path.join(__dirname, '..', 'dist');
 const SP = process.env.E2E_SHOTS || null;
 const shot = (p, name, o = {}) => (SP ? p.screenshot({ path: path.join(SP, name), ...o }) : null);
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp' };
 const srv = http.createServer((q, r) => {
   let f = path.join(DIST, decodeURIComponent(q.url.split('?')[0]));
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(DIST, 'index.html');
@@ -40,25 +41,48 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   await p.goto(BASE);
   pass('home: h1', (await p.textContent('h1')).includes('2006'));
   pass('home: 4 nav zones', (await p.locator('.nav a').count()) === 4);
-  pass('home: no <img>', (await p.locator('img').count()) === 0);
-  pass('fonts: system stack', /^system-ui/.test(await p.evaluate(() => getComputedStyle(document.body).fontFamily)));
+  pass('nav: animated indicator on the current page', (await p.locator('.nav a[aria-current="page"] > span.absolute').count()) >= 1 && (await p.textContent('.nav a[aria-current="page"]')).includes('Accueil'));
+  pass('lang: only FR and EN', (await p.locator('header button[lang]').count()) === 2 && (await p.locator('button[lang=ar]').count()) === 0);
+  pass('fonts: system stack', /system-ui/.test(await p.evaluate(() => getComputedStyle(document.body).fontFamily)));
   pass('fonts: serif headings (system)', /Iowan|Palatino|Georgia/.test(await p.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily)));
+  pass('palette: navy hero, ivory page', await p.evaluate(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 240, 231)' && getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(11, 23, 38)'));
   pass('portal: 29 entries as links', (await p.locator('.portal a.p-dot').count()) === 29);
   pass('portal: 41 year ticks', (await p.locator('.portal .p-tick').count()) === 41);
   pass('portal: era classes 20/1/8', (await p.locator('.p-dot.past').count()) === 20 && (await p.locator('.p-dot.present').count()) === 1 && (await p.locator('.p-dot.future').count()) === 8);
   await p.locator('.p-dot').first().focus();
   pass('portal: focus shows the title', (await p.textContent('.portal-core')).includes('2007'));
-  pass('icons: all icons are Tabler SVGs', await p.evaluate(() => [...document.querySelectorAll('svg[class*="tabler-icon"]')].length > 5 && ![...document.querySelectorAll('svg.lucide')].length));
+  pass('icons: Lucide SVGs only', await p.evaluate(() => document.querySelectorAll('svg.lucide').length > 5 && !document.querySelector('svg[class*="tabler"]')));
+  pass('icons: no emoji in the interface', await p.evaluate(() => !/\p{Extended_Pictographic}/u.test(document.body.innerText.replace(/[©®™]/g, ''))));
+  pass('stats: computed from the collection', await p.evaluate(() => [...document.querySelectorAll('dl dd')].slice(0, 4).map((d) => d.textContent).join() === '29,21,8,46'), await p.evaluate(() => [...document.querySelectorAll('dl dd')].slice(0, 4).map((d) => d.textContent).join()));
+  pass('no event / competition mention', await p.evaluate(() => !/Nuit de l|concours|compétition|competition/i.test(document.documentElement.outerHTML)));
   await shot(p, 'home-fr.png');
 
+  // ── Featured gallery: real photos, credited, lazy ──
+  await p.locator('#feat-h').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(900);
+  const imgs = await p.evaluate(() => [...document.querySelectorAll('main img')].map((i) => ({ alt: i.alt, w: i.getAttribute('width'), h: i.getAttribute('height'), lazy: i.loading, ok: i.complete && i.naturalWidth > 0, src: i.currentSrc })));
+  pass('photos: on the home gallery', imgs.length >= 4, String(imgs.length));
+  pass('photos: alt + fixed size + lazy', imgs.every((i) => i.alt.length > 10 && i.w && i.h && i.lazy === 'lazy'), JSON.stringify(imgs.filter((i) => !(i.alt.length > 10 && i.w && i.h && i.lazy === 'lazy'))));
+  pass('photos: WebP served from the site', imgs.every((i) => /\/images\/[\w-]+-(800|1600)\.webp$/.test(i.src) || !i.src), imgs.map((i) => i.src).join(','));
+  await p.locator('#feat-h').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200);
+  pass('photos: loaded', await p.evaluate(() => [...document.querySelectorAll('#feat-h ~ ul img, section[aria-labelledby=feat-h] img')].every((i) => i.complete && i.naturalWidth > 0)));
+  pass('cards: photo credit on each photo card', await p.evaluate(() => [...document.querySelectorAll('section[aria-labelledby=feat-h] article')].filter((a) => a.querySelector('img')).every((a) => /Photo :/.test(a.textContent))));
+  pass('animation: revealed on scroll', await p.evaluate(() => getComputedStyle(document.querySelector('section[aria-labelledby=feat-h] li')).opacity === '1'));
+  const hov = p.locator('section[aria-labelledby=feat-h] article').first();
+  await hov.hover(); await p.waitForTimeout(800);
+  pass('animation: card lifts and image zooms on hover', await hov.evaluate((a) => getComputedStyle(a).translate !== 'none' && getComputedStyle(a.querySelector('img')).scale !== 'none'));
+  await shot(p, 'gallery-fr.png');
+
   // ── Journey through the portal ──
+  await p.evaluate(() => scrollTo(0, 0));
   await p.click('text=Franchir le portail');
   await p.waitForSelector('.journey');
+  await p.waitForTimeout(500);
   pass('portal: hand turned to 2046', (await p.textContent('.portal-core')).includes('2046'));
   pass('journey: step 1 is Chandrayaan-3', (await p.textContent('.jy-stop h3')).includes('Chandrayaan'));
-  await p.keyboard.press('ArrowRight');
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(600);
   pass('journey: arrow → 2026', (await p.textContent('.jy-stop h3')).includes('2026'));
-  await p.click('[aria-label="Étape suivante"]');
+  await p.click('[aria-label="Étape suivante"]'); await p.waitForTimeout(600);
   pass('journey: step 3 scenario labelled', (await p.textContent('.jy-stop')).includes('Scénario'));
   await shot(p, 'journey.png');
   await p.click('text=Passer le voyage');
@@ -80,14 +104,15 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   pass('thread: filter dims others', (await p.locator('.lanes .node.dim').count()) === 29 - 10, String(await p.locator('.lanes .node.dim').count()));
   await p.click('.lanes .node[aria-label*="CRISPR"]');
   pass('thread: cited link shown with citation', (await p.textContent('.thread-detail')).includes('Casgevy') && (await p.textContent('.thread-detail')).includes('Cité dans'));
-  await shot(p, 'thread-fr.png', { clip: await p.locator('.paper-band').boundingBox() });
+  await shot(p, 'thread-fr.png', { clip: await p.locator('section[aria-labelledby=thread-h]').boundingBox() });
 
   // ── Two futures ──
-  await p.locator('.futures').scrollIntoViewIfNeeded();
+  await p.locator('section[aria-label="Deux futurs, une humanité"]').scrollIntoViewIfNeeded();
   await p.waitForSelector('.futures .path-card');
+  await p.locator('.futures').scrollIntoViewIfNeeded();
   pass('futures: hypothesis banner', (await p.textContent('.futures-banner')).includes('Hypothèse'));
   const before = await p.textContent('.path-title');
-  await p.check('.fr-opt.hard input');
+  await p.click('.fr-opt.hard'); await p.waitForTimeout(700);
   const after = await p.textContent('.path-title');
   pass('futures: switch path', before !== after && (await p.locator('.fork.hard').count()) === 1);
   await p.click('.futures-pick >> text=Écrire par la pensée');
@@ -103,62 +128,65 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   await p.click('.sg-nav button[type=submit]');
   pass('suggest: blocks empty step', (await p.locator('.field.bad').count()) === 3 && (await p.textContent('.sg-summary')).length > 5);
   await p.waitForTimeout(100);
-  pass('suggest: error summary focused', (await p.evaluate(() => document.activeElement.className)) === 'sg-summary');
+  pass('suggest: error summary focused', await p.evaluate(() => document.activeElement.classList.contains('sg-summary')));
   await p.fill('#sg-title', 'Purificateur d’eau solaire');
   await p.fill('#sg-year', '2031');
   await p.selectOption('#sg-field', 'energy');
   await p.click('.sg-nav button[type=submit]');
   pass('suggest: year must be 2006–2026', (await p.textContent('.field.bad')).includes('2006'));
   await p.fill('#sg-year', '2019');
-  await p.click('.sg-nav button[type=submit]');
+  await p.click('.sg-nav button[type=submit]'); await p.waitForTimeout(500);
   pass('suggest: step 2', (await p.textContent('.sg-h')).includes('importance'));
   await p.fill('#sg-short', 'Un filtre alimenté par le soleil installé dans des écoles.');
   await p.fill('#sg-why', 'L’eau non potable rend malades de nombreux enfants.');
   await p.fill('#sg-impact', 'Des écoles ont de l’eau potable chaque jour.');
-  await p.click('.sg-nav button[type=submit]');
+  await p.click('.sg-nav button[type=submit]'); await p.waitForTimeout(500);
   await p.fill('#sg-source', 'http://exemple.org');
   await p.fill('#sg-by', 'Université Y');
   await p.click('.sg-nav button[type=submit]');
   pass('suggest: https + checklist required', (await p.textContent('.sg-summary')).length > 5 && (await p.locator('#sg-checks.bad').count()) === 1 && (await p.textContent('.wizard')).includes('https://'));
   await p.fill('#sg-source', 'https://www.exemple.org/rapport');
   for (const c of await p.locator('.checklist input').all()) await c.check();
-  await p.click('.sg-nav button[type=submit]');
+  await p.click('.sg-nav button[type=submit]'); await p.waitForTimeout(500);
   pass('suggest: review shows answers', (await p.textContent('.sg-review')).includes('Université Y') && (await p.textContent('.sg-review')).includes('2019'));
-  await p.selectOption('#sg-lang', 'ar');
+  pass('suggest: writing language FR/EN only', (await p.locator('#sg-lang option').allTextContents()).join() === 'Français,English');
+  await p.selectOption('#sg-lang', 'en');
   await shot(p, 'suggest-review-fr.png', { fullPage: true });
   await p.click('button[type=submit] >> text=Envoyer');
   await p.waitForSelector('.sg-done');
   const sent = posted[0];
   const d = sent && sent.body.description;
-  pass('suggest: POST fits table', sent && sent.body.category_id === 'energy' && sent.body.world === 'past' && !('status' in sent.body) && d.length <= 1200 && d.includes('[year] 2019') && d.includes('[source] https://www.exemple.org/rapport') && d.includes('[lang] ar'), JSON.stringify(sent && sent.body));
+  pass('suggest: POST fits table', sent && sent.body.category_id === 'energy' && sent.body.world === 'past' && !('status' in sent.body) && d.length <= 1200 && d.includes('[year] 2019') && d.includes('[source] https://www.exemple.org/rapport') && d.includes('[lang] en'), JSON.stringify(sent && sent.body));
   pass('suggest: uses publishable key only', sent && /sb_publishable_/.test(sent.headers.apikey) && !/service_role|sb_secret/.test(JSON.stringify(sent.headers)));
   pass('suggest: honest pending message', (await p.textContent('.sg-done')).includes('en attente'));
-  await p.click('text=Faire une autre proposition');
-  await p.fill('#sg-title', 'Deuxième'); await p.fill('#sg-year', '2020'); await p.selectOption('#sg-field', 'space'); await p.click('.sg-nav button[type=submit]');
-  await p.fill('#sg-short', 'Deuxième proposition de test assez longue.'); await p.fill('#sg-why', 'Raison de test assez longue pour passer.'); await p.fill('#sg-impact', 'Effet de test assez long pour passer.'); await p.click('.sg-nav button[type=submit]');
+  await p.click('text=Faire une autre proposition'); await p.waitForSelector('#sg-title');
+  await p.fill('#sg-title', 'Deuxième'); await p.fill('#sg-year', '2020'); await p.selectOption('#sg-field', 'space'); await p.click('.sg-nav button[type=submit]'); await p.waitForTimeout(500);
+  await p.fill('#sg-short', 'Deuxième proposition de test assez longue.'); await p.fill('#sg-why', 'Raison de test assez longue pour passer.'); await p.fill('#sg-impact', 'Effet de test assez long pour passer.'); await p.click('.sg-nav button[type=submit]'); await p.waitForTimeout(500);
   await p.fill('#sg-source', 'https://www.exemple.org/b'); await p.fill('#sg-by', 'Agence Z');
   for (const c of await p.locator('.checklist input').all()) await c.check();
-  await p.click('.sg-nav button[type=submit]'); await p.click('button[type=submit] >> text=Envoyer');
+  await p.click('.sg-nav button[type=submit]'); await p.waitForTimeout(500); await p.click('button[type=submit] >> text=Envoyer');
   await p.waitForSelector('.form-msg.wait');
   pass('suggest: cooldown, nothing sent twice', posted.length === 1);
 
   // ── Explore: index + thread view ──
   await p.click('.nav >> text=Explorer');
   await p.waitForSelector('.catalogue');
+  await p.waitForTimeout(600);
+  pass('nav: indicator moved to Explorer', (await p.textContent('.nav a[aria-current="page"]')).includes('Explorer') && (await p.locator('.nav a > span.absolute').count()) >= 1);
   const total = await p.locator('.entry').count();
   pass('explore: all entries', total === 29, String(total));
-  await p.fill('input[type=search]', 'vaccin');
+  await p.fill('input[type=search]', 'vaccin'); await p.waitForTimeout(1500);
   const nv = await p.locator('.entry').count();
   pass('explore: search "vaccin"', nv >= 2 && nv < 29, String(nv));
   await p.fill('input[type=search]', '');
-  await p.click('.seg >> text=Scénario'); await p.waitForTimeout(150);
+  await p.click('.seg >> text=Scénario'); await p.waitForTimeout(900);
   pass('explore: era filter future', (await p.locator('.entry').count()) === 8);
-  await p.click('.chips >> text=Santé'); await p.waitForTimeout(150);
+  await p.click('.chips >> text=Santé'); await p.waitForTimeout(900);
   pass('explore: era + thread', (await p.locator('.entry').count()) === 3, String(await p.locator('.entry').count()));
   await p.fill('input[type=search]', 'zzzzzz'); await p.waitForTimeout(400);
   pass('explore: empty state', (await p.locator('.empty').count()) === 1);
   await p.click('text=Effacer les filtres');
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(1200);
   pass('explore: reset', (await p.locator('.entry').count()) === 29);
   await shot(p, 'explore-fr.png');
   await p.click('.view-switch >> text=Fil');
@@ -172,16 +200,19 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   await p.goto(BASE + '#/exhibit/crispr');
   await p.waitForSelector('.exhibit');
   const qs = await p.locator('.q h2').allTextContents();
-  pass('exhibit: 5 numbered sections', qs.length === 5 && qs[0].startsWith('01'), qs.join(' | '));
+  pass('exhibit: 5 numbered sections', qs.length === 5 && (await p.locator('.q').first().textContent()).startsWith('01'), qs.join(' | '));
   pass('exhibit: human question', (await p.locator('.hq-box').count()) === 1);
   pass('exhibit: numbered references with author/publisher/year/type', (await p.locator('.src').count()) === 2 && (await p.locator('.src dl > div').count()) === 8);
-  pass('exhibit: plate fixed ratio', (await p.locator('.plate svg').count()) === 1 && (await p.locator('.plate svg').evaluate((e) => getComputedStyle(e).aspectRatio)) === '1 / 1');
+  await p.waitForTimeout(800);
+  pass('exhibit: large photo, eager, fixed size', await p.evaluate(() => { const i = document.querySelector('.plate img'); return !!i && i.loading === 'eager' && i.getAttribute('width') && i.complete && i.naturalWidth > 0; }));
+  pass('exhibit: photo credit (author, licence link, Commons page)', await p.evaluate(() => { const c = document.querySelector('.plate figcaption'); return !!c && /Nishimasu/.test(c.textContent) && !!c.querySelector('a[href^="https://creativecommons.org/licenses/"]') && !!c.querySelector('a[href^="https://commons.wikimedia.org/wiki/File:"]'); }));
   pass('exhibit: on the thread + cited link', (await p.textContent('.ex-side')).includes('Casgevy'));
   pass('exhibit: external links rel', (await p.locator('.src a').first().getAttribute('rel')).includes('noopener'));
   pass('exhibit: documented fact label', (await p.textContent('.ex-meta')).includes('Fait documenté'));
   await shot(p, 'exhibit-fr.png', { fullPage: true });
   await p.goto(BASE + '#/exhibit/fusion-plant');
   await p.waitForSelector('.scenario');
+  pass('scenario: original illustration, never a photo', (await p.locator('.plate svg').count()) >= 1 && (await p.locator('.plate img').count()) === 0);
   pass('scenario: banner + maturity', (await p.textContent('.scenario')).includes('2/5'));
   pass('scenario: "auteur non précisé"', (await p.textContent('.sources')).includes('Auteur non précisé'));
   pass('scenario: no two futures where none written', (await p.locator('.futures').count()) === 0);
@@ -195,7 +226,10 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   pass('old route #/work/crispr', true);
   await p.goto(BASE + '#/method'); await p.waitForSelector('.method');
   const mt = await p.textContent('.method');
-  pass('method: Tabler credited', mt.includes('Tabler') && !mt.includes('Lucide'));
+  pass('method: Lucide credited', mt.includes('Lucide') && !mt.includes('Tabler'));
+  pass('method: photo credits listed', (await p.locator('.credits li').count()) >= 10 && (await p.locator('.credits a[href^="https://commons.wikimedia.org/wiki/File:"]').count()) === (await p.locator('.credits li').count()));
+  pass('method: full bibliography with author/publisher/year', (await p.locator('.bib li').count()) === 46);
+  pass('method: no event brief', !/Nuit de l/.test(mt));
   pass('method: 29 = 21 documented + 8 scenarios', mt.includes('29 entrées') && mt.includes('21 réussites documentées') && mt.includes('20 de 2006 à 2025') && mt.includes('8 scénarios'));
   pass('method: thread methodology', mt.includes('Il y en a 4') && mt.includes('pour 4 scénarios'));
   await p.goto(BASE + '#/exhibit/artemis-ii'); await p.waitForSelector('.exhibit');
@@ -203,71 +237,101 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   pass('artemis-ii: completed 10 April 2026', at.includes('10 avril 2026') && at.includes('Mission accomplie'));
   pass('artemis-ii: NASA post-mission source', (await p.locator('.src a[href*="nasa-welcomes-record-setting-artemis-ii"]').count()) === 1);
 
-  // ── Arabic RTL ──
-  await p.goto(BASE); await p.click('button[lang=ar]');
-  pass('ar: dir=rtl', (await p.getAttribute('html', 'dir')) === 'rtl' && (await p.getAttribute('html', 'lang')) === 'ar');
-  pass('ar: Arabic heading', /[؀-ۿ]/.test(await p.textContent('h1')));
-  pass('ar: Arabic serif stack', /Naskh|Geeza|Traditional Arabic/.test(await p.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily)));
-  await p.locator('#thread-h').scrollIntoViewIfNeeded(); await p.waitForSelector('.lanes .node');
-  const xs = await p.evaluate(() => { const a = document.querySelector('.node[aria-label^="2007"]').getBoundingClientRect().x; const b = document.querySelector('.node[aria-label^="2045"]').getBoundingClientRect().x; return [a, b]; });
-  pass('ar: thread runs right → left', xs[0] > xs[1], xs.join(','));
-  const bodyText = await p.evaluate(() => { const c = document.querySelector('main').cloneNode(true); c.querySelectorAll('.portal-core,.idea-list').forEach((x) => x.remove()); return c.textContent; });
-  pass('ar: no French on home', !/ réussites | le | les /.test(bodyText.replace(/Nuit de l’Info/g, '')));
-  await p.evaluate(() => scrollTo(0, 0));
-  await shot(p, 'home-ar.png');
-  await p.goto(BASE + '#/exhibit/thought-to-text'); await p.waitForSelector('.futures');
-  await shot(p, 'exhibit-ar.png', { fullPage: true });
-  await p.goto(BASE + '#/explore?q=' + encodeURIComponent('القمر')); await p.waitForSelector('.catalogue');
-  pass('ar: search القمر', (await p.locator('.entry').count()) >= 2, String(await p.locator('.entry').count()));
-  await p.goto(BASE + '#/suggest'); await p.waitForSelector('.wizard'); await p.click('button[type=submit]');
-  pass('ar: wizard errors in Arabic', /[؀-ۿ]/.test(await p.textContent('.sg-summary')));
-  // English
-  await p.click('button[lang=en]');
-  pass('en: lang', (await p.getAttribute('html', 'lang')) === 'en' && (await p.textContent('h1')).includes('Suggest'));
+  // ── English ──
+  await p.goto(BASE); await p.click('button[lang=en]');
+  pass('en: lang attribute', (await p.getAttribute('html', 'lang')) === 'en' && (await p.getAttribute('html', 'dir')) === 'ltr');
+  pass('en: English heading', (await p.textContent('h1')).includes('40 years of human achievements'));
+  pass('en: no French in nav', (await p.textContent('.nav')).includes('Explore') && !(await p.textContent('.nav')).includes('Accueil'));
+  await p.reload(); await p.waitForSelector('h1');
+  pass('en: choice remembered', (await p.getAttribute('html', 'lang')) === 'en');
+  await shot(p, 'home-en.png');
+  await p.goto(BASE + '#/explore?q=moon'); await p.waitForSelector('.catalogue'); await p.waitForTimeout(500);
+  pass('en: search "moon"', (await p.locator('.entry').count()) >= 2, String(await p.locator('.entry').count()));
+  await p.goto(BASE + '#/exhibit/webb'); await p.waitForSelector('.exhibit');
+  pass('en: exhibit in English', (await p.textContent('.ex-meta')).includes('Documented fact') && (await p.textContent('.q h2')).includes('What happened'));
+  pass('en: photo credit in English', (await p.textContent('.plate figcaption')).includes('Photo:'));
+  await p.goto(BASE + '#/method'); await p.waitForSelector('.method');
+  pass('en: method in English', (await p.textContent('.method')).includes('Photo credits') && (await p.textContent('.method')).includes('All references'));
+  await p.goto(BASE + '#/suggest'); await p.waitForSelector('.wizard'); await p.click('.sg-nav button[type=submit]');
+  pass('en: wizard errors in English', (await p.textContent('.sg-summary')).includes('Fix the marked fields'));
+  pass('en: lang', (await p.textContent('h1')).includes('Suggest'));
   await p.goto(BASE + '#/explore?view=thread'); await p.waitForSelector('.lanes');
   pass('en: thread note', (await p.textContent('.thread-note')).includes('editorial choice'));
+  await p.click('button[lang=fr]');
+  pass('fr: switch back', (await p.getAttribute('html', 'lang')) === 'fr' && (await p.textContent('h1')).includes('Explorer'));
   // keyboard
   await p.goto(BASE); await p.keyboard.press('Tab');
-  pass('kbd: skip link first', (await p.evaluate(() => document.activeElement.className)) === 'skip');
+  pass('kbd: skip link first', await p.evaluate(() => document.activeElement.classList.contains('skip')));
   // reduced motion: the portal never animates
   const rm = await b.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   await rm.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   const rp = await rm.newPage(); await rp.goto(BASE);
-  pass('reduced motion: no transition', (await rp.evaluate(() => getComputedStyle(document.querySelector('.p-hand')).transitionDuration)) === '0s');
+  pass('reduced motion: no transition', await rp.evaluate(() => { const s = getComputedStyle(document.querySelector('.p-hand')); return s.transitionProperty === 'none' || s.transitionDuration === '0s'; }));
+  await rp.locator('#feat-h').scrollIntoViewIfNeeded(); await rp.waitForTimeout(100);
+  pass('reduced motion: content shown at once (no reveal animation)', await rp.evaluate(() => getComputedStyle(document.querySelector('section[aria-labelledby=feat-h] li')).opacity === '1'));
   await rm.close();
   pass('no JS errors', errors.length === 0, errors.join(' / '));
   pass('no external requests except Supabase', external.every((h) => h.endsWith('.supabase.co')), [...new Set(external)].join(','));
 
-  // ── Mobile (Arabic, then French) ──
-  for (const loc of ['ar', 'fr']) {
+  // ── Responsive: desktop, laptop, tablet — FR and EN, every page ──
+  const PAGES = ['#/', '#/explore', '#/explore?view=thread', '#/exhibit/webb', '#/exhibit/moon-station', '#/method', '#/suggest'];
+  for (const [name, vp] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['laptop', { viewport: { width: 1280, height: 800 } }], ['tablet', devices['iPad (gen 7)']]]) {
+    for (const loc of ['fr', 'en']) {
+      const c = await b.newContext({ ...vp, locale: loc });
+      await c.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      const cp = await c.newPage();
+      cp.on('pageerror', (e) => errors.push(`${name}: ` + e.message));
+      const bad = [];
+      for (const h of PAGES) {
+        await cp.goto(BASE + h); await cp.waitForTimeout(400);
+        const r = await cp.evaluate(() => ({ over: document.documentElement.scrollWidth > window.innerWidth, lang: document.documentElement.lang, h1: !!document.querySelector('h1') }));
+        if (r.over || r.lang !== loc || !r.h1) bad.push(`${h}:${JSON.stringify(r)}`);
+      }
+      pass(`${name} ${loc}: all pages fit, right language`, bad.length === 0, bad.join(' '));
+      if (loc === 'fr') { await cp.goto(BASE + '#/'); await cp.waitForTimeout(600); await shot(cp, `${name}-home.png`); await cp.goto(BASE + '#/exhibit/webb'); await cp.waitForTimeout(600); await shot(cp, `${name}-exhibit.png`); }
+      await c.close();
+    }
+  }
+
+  // ── Mobile (French, then English) ──
+  for (const loc of ['fr', 'en']) {
     const m = await b.newContext({ ...devices['Pixel 7'], locale: loc });
     await m.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     const mp = await m.newPage();
     mp.on('pageerror', (e) => errors.push('mobile: ' + e.message));
     const noScroll = () => mp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
     await mp.goto(BASE);
+    pass(`mobile ${loc}: language from the device`, (await mp.getAttribute('html', 'lang')) === loc);
     pass(`mobile ${loc}: no horizontal scroll (home)`, await noScroll());
+    pass(`mobile ${loc}: desktop nav hidden, menu button`, !(await mp.locator('.nav').isVisible()) && (await mp.locator('button[aria-controls=mobile-menu]').isVisible()));
+    await mp.click('button[aria-controls=mobile-menu]'); await mp.waitForTimeout(500);
+    pass(`mobile ${loc}: menu opens with 4 links + languages`, (await mp.locator('#mobile-menu a').count()) === 4 && (await mp.locator('#mobile-menu button[lang]').count()) === 2);
+    await shot(mp, `mobile-menu-${loc}.png`);
+    await mp.locator('#mobile-menu a').nth(1).click(); await mp.waitForSelector('.catalogue'); await mp.waitForTimeout(500);
+    pass(`mobile ${loc}: menu navigates and closes`, (await mp.locator('#mobile-menu').count()) === 0);
+    pass(`mobile ${loc}: no horizontal scroll (explore)`, await noScroll());
+    await shot(mp, `mobile-explore-${loc}.png`);
+    await mp.goto(BASE); await mp.waitForTimeout(300);
     await shot(mp, `mobile-home-${loc}.png`);
     await mp.locator('#thread-h').scrollIntoViewIfNeeded(); await mp.waitForSelector('.rows .row-item');
     pass(`mobile ${loc}: thread as vertical rows`, (await mp.locator('.rows .row-item').count()) === 29 && (await mp.locator('.lanes').count()) === 0);
-    await mp.locator('.row-item button').nth(4).click();
+    await mp.locator('.row-item button').nth(4).click(); await mp.waitForTimeout(500);
     pass(`mobile ${loc}: row opens detail inline`, (await mp.locator('.rows .thread-detail').count()) === 1);
     pass(`mobile ${loc}: no horizontal scroll (thread)`, await noScroll());
-    await mp.locator('.rows .thread-detail').scrollIntoViewIfNeeded();
-    await shot(mp, `mobile-thread-${loc}.png`);
+    pass(`mobile ${loc}: cards show their link arrow without hover`, await mp.evaluate(() => [...document.querySelectorAll('section[aria-labelledby=feat-h] article span.rounded-full')].every((s) => getComputedStyle(s).opacity === '1')));
     await mp.goto(BASE + '#/exhibit/moon-station'); await mp.waitForSelector('.futures');
     pass(`mobile ${loc}: no horizontal scroll (exhibit)`, await noScroll());
     await shot(mp, `mobile-exhibit-${loc}.png`, { fullPage: true });
-    await mp.goto(BASE + '#/explore'); await mp.waitForSelector('.catalogue');
-    pass(`mobile ${loc}: no horizontal scroll (explore)`, await noScroll());
-    await shot(mp, `mobile-explore-${loc}.png`);
+    await mp.goto(BASE + '#/method'); await mp.waitForSelector('.method');
+    pass(`mobile ${loc}: no horizontal scroll (method)`, await noScroll());
     await mp.goto(BASE + '#/suggest'); await mp.waitForSelector('.wizard');
     pass(`mobile ${loc}: no horizontal scroll (suggest)`, await noScroll());
     await shot(mp, `mobile-suggest-${loc}.png`);
     for (const h of ['#/', '#/explore', '#/suggest', '#/exhibit/crispr']) {
-      await mp.goto(BASE + h); await mp.waitForTimeout(200);
-      const small = await mp.evaluate(() => [...document.querySelectorAll('a,button,input,select,textarea')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 24 || r.width < 24) && !e.closest('.src,.foot,p,li.idea,.side-links,.td-links,dd') && !e.classList.contains('p-dot'); }).map((e) => (e.textContent.trim() || e.outerHTML).slice(0, 30)));
+      await mp.goto(BASE + h); await mp.waitForTimeout(400);
+      const small = await mp.evaluate(() => [...document.querySelectorAll('a,button,input,select,textarea')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 24 || r.width < 24) && !e.closest('.src,.foot,p,li.idea,dd,.bib,.credits') && !e.classList.contains('p-dot') && !e.classList.contains('sr-only') && !e.matches('article h3 a'); /* card titles: the whole card is the tap target */ }).map((e) => (e.textContent.trim() || e.outerHTML).slice(0, 40)));
       pass(`mobile ${loc}: tap targets ≥ 24px (${h})`, small.length === 0, small.join(','));
+      pass(`mobile ${loc}: whole card is the link (${h})`, await mp.evaluate(() => [...document.querySelectorAll('article h3 a')].every((a) => getComputedStyle(a, '::after').position === 'absolute')));
     }
     await m.close();
   }
