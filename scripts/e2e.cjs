@@ -40,9 +40,9 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
   // ── Home + time portal ──
   await p.goto(BASE);
   pass('home: h1', (await p.textContent('h1')).includes('2006'));
-  pass('home: 7 museum zones in the nav', (await p.locator('.nav a').count()) === 7 && (await p.textContent('.nav')).includes('Galerie du futur'));
+  pass('home: 7 museum zones + NEXORA AI in the nav', (await p.locator('.nav a').count()) === 8 && (await p.textContent('.nav')).includes('Galerie du futur') && (await p.textContent('.nav')).includes('NEXORA AI'));
   pass('nav: no zone marked on the home page', (await p.locator('.nav a[aria-current="page"]').count()) === 0);
-  pass('lang: only FR and EN', (await p.locator('header button[lang]').count()) === 2 && (await p.locator('button[lang=ar]').count()) === 0);
+  pass('lang: FR, EN, Arabic and Hassaniya', (await p.locator('header button[lang]').count()) === 4 && (await p.locator('header button[aria-label="العربية"]').count()) === 1);
   pass('fonts: Inter for text, system fallback', /^"?Inter Variable"?,.*system-ui/.test(await p.evaluate(() => getComputedStyle(document.body).fontFamily)));
   pass('fonts: Fraunces for headings, serif fallback', /^"?Fraunces Variable"?,.*Georgia/.test(await p.evaluate(() => getComputedStyle(document.querySelector('h1')).fontFamily)));
   await p.evaluate(() => document.fonts.ready);
@@ -417,7 +417,7 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
     pass(`mobile ${loc}: no horizontal scroll (home)`, await noScroll());
     pass(`mobile ${loc}: desktop nav hidden, menu button`, !(await mp.locator('.nav').isVisible()) && (await mp.locator('button[aria-controls=mobile-menu]').isVisible()));
     await mp.click('button[aria-controls=mobile-menu]'); await mp.waitForTimeout(500);
-    pass(`mobile ${loc}: menu opens with 7 links + languages`, (await mp.locator('#mobile-menu a').count()) === 7 && (await mp.locator('#mobile-menu button[lang]').count()) === 2);
+    pass(`mobile ${loc}: menu opens with 8 links + 4 languages`, (await mp.locator('#mobile-menu a').count()) === 8 && (await mp.locator('#mobile-menu button[lang]').count()) === 4);
     await shot(mp, `mobile-menu-${loc}.png`);
     await mp.locator('#mobile-menu a').nth(4).click(); await mp.waitForSelector('.catalogue'); await mp.waitForTimeout(500);
     pass(`mobile ${loc}: menu navigates and closes`, (await mp.locator('#mobile-menu').count()) === 0);

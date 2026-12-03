@@ -371,6 +371,11 @@ export const UI = {
   },
   readMore: { fr: 'Lire la fiche', en: 'Read the entry' },
   sgSuccessTitle: { fr: 'Proposition reçue', en: 'Suggestion received' },
+  sgQueuedTitle: { fr: 'Enregistrée hors ligne', en: 'Saved offline' },
+  sgQueued: {
+    fr: 'Pas de connexion : votre proposition est gardée sur cet appareil et partira automatiquement dès le retour du réseau.',
+    en: 'No connection: your suggestion is kept on this device and will be sent automatically as soon as the network returns.',
+  },
 } satisfies Record<string, L>;
 
 /** Database categories (public.categories.id) offered in the suggestion form, with translated labels. */

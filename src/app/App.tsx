@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { LoaderCircle, Menu, X } from 'lucide-react';
-import { LANGS } from './i18n';
+import { LoaderCircle, Menu, Sparkles, WifiOff, X } from 'lucide-react';
+import { SHELL, UI_LANGS } from './i18n-rtl';
+import { useNet } from './lib/net';
 import { LangProvider, useLang } from './lib/lang';
 import { useRoute, type Route } from './lib/router';
 import Home from './pages/Home';
@@ -17,6 +18,8 @@ const Rooms = lazy(() => import('./pages/Rooms'));
 const Collections = lazy(() => import('./pages/Collections'));
 const Tours = lazy(() => import('./pages/Tours'));
 const FutureGallery = lazy(() => import('./pages/FutureGallery'));
+// NEXORA AI (Frugal AI challenge): engine, documents and pages load only when opened.
+const Ai = lazy(() => import('./ai/AiApp'));
 
 export default function App() {
   return (
@@ -39,12 +42,13 @@ export function Loading({ dark = false }: { dark?: boolean }) {
 }
 
 function Shell() {
-  const { lang, setLang, t } = useLang();
+  const { ui, rtl, setLang, t } = useLang();
   const route = useRoute();
+  const net = useNet();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const [open, setOpen] = useState(false);
-  const key = route.page === 'exhibit' ? 'exhibit:' + route.id : route.page === 'rooms' ? 'rooms:' + route.id : route.page === 'tours' ? 'tours:' + route.minutes : route.page;
+  const key = route.page === 'ai' ? 'ai' : route.page === 'exhibit' ? 'exhibit:' + route.id : route.page === 'rooms' ? 'rooms:' + route.id : route.page === 'tours' ? 'tours:' + route.minutes : route.page;
 
   // On page change: close the menu, scroll to top and move focus to the content (screen readers, keyboard).
   useEffect(() => {
@@ -70,14 +74,15 @@ function Shell() {
     { href: '#/explore', page: 'explore', label: t('navExplore') },
     { href: '#/build', page: 'build', label: t('navBuild') },
     { href: '#/method', page: 'method', label: t('navMethodShort') },
+    { href: '#/ai', page: 'ai', label: 'NEXORA AI' },
   ];
 
   const langSwitch = (
     <div className="flex items-center rounded-full border border-white/15 p-1" role="group" aria-label={t('langLabel')}>
-      {LANGS.map((l) => (
-        <button key={l.id} type="button" lang={l.id} aria-pressed={lang === l.id} title={l.name} aria-label={l.name} onClick={() => setLang(l.id)}
-          className={`relative min-h-9 min-w-10 rounded-full px-2.5 text-xs font-bold tracking-wider transition-colors ${lang === l.id ? 'text-navy' : 'text-ivory/75 hover:text-ivory'}`}>
-          {lang === l.id && <motion.span layoutId="lang-pill" className="absolute inset-0 rounded-full bg-ivory" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+      {UI_LANGS.map((l) => (
+        <button key={l.id} type="button" lang={l.id === 'hsn' ? 'ar' : l.id} aria-pressed={ui === l.id} title={l.name} aria-label={l.name} onClick={() => setLang(l.id)}
+          className={`relative min-h-9 min-w-10 rounded-full px-2.5 text-xs font-bold tracking-wider transition-colors ${ui === l.id ? 'text-navy' : 'text-ivory/75 hover:text-ivory'}`}>
+          {ui === l.id && <motion.span layoutId="lang-pill" className="absolute inset-0 rounded-full bg-ivory" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
           <span className="relative">{l.label}</span>
         </button>
       ))}
@@ -104,12 +109,17 @@ function Shell() {
                 <a key={n.page} href={n.href} aria-current={on ? 'page' : undefined}
                   className={`relative whitespace-nowrap rounded-full px-3 py-2.5 text-sm font-medium transition-colors ${on ? 'text-ivory' : 'text-ivory/70 hover:text-ivory'}`}>
                   {on && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full border border-white/10 bg-white/10" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}
-                  <span className="relative">{n.label}</span>
+                  <span className="relative inline-flex items-center gap-1">{n.page === 'ai' && <Sparkles aria-hidden size={14} className="text-amber-300" />}{n.label}</span>
                   {on && <motion.span layoutId="nav-dot" className="absolute -bottom-[3px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-amber" />}
                 </a>
               );
             })}
           </nav>
+          {!net.up && (
+            <a href="#/ai/modes" className="flex min-h-9 items-center gap-1.5 rounded-full border border-amber-300/50 px-3 text-xs font-semibold text-amber-300" role="status">
+              <WifiOff aria-hidden size={14} />{SHELL.offline[ui]}
+            </a>
+          )}
           <div className="hidden xl:block">{langSwitch}</div>
           <button type="button" className="grid size-11 place-items-center rounded-full border border-white/15 xl:hidden"
             aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? t('menuClose') : t('menuOpen')} onClick={() => setOpen((o) => !o)}>
@@ -139,7 +149,15 @@ function Shell() {
           <motion.div key={key} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
             <Suspense fallback={<Loading />}>
-              <Page route={route} />
+              {rtl && route.page !== 'ai' ? (
+                <>
+                  <p className="wrap flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-navy/10 py-3 text-sm text-ink" dir="rtl" lang="ar">
+                    <span>{SHELL.museumFallback[ui]}</span>
+                    <a className="font-semibold text-amber-700 underline underline-offset-4" href="#/ai">{SHELL.askAi[ui]}</a>
+                  </p>
+                  <div lang="fr" dir="ltr"><Page route={route} /></div>
+                </>
+              ) : <Page route={route} />}
             </Suspense>
           </motion.div>
         </AnimatePresence>
@@ -152,7 +170,7 @@ function Shell() {
           </div>
           <p className="flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
             {[['#/rooms', t('navRooms')], ['#/collections', t('navCollections')], ['#/tours', t('navTours')], ['#/future', t('navFuture')], ['#/explore', t('navExplore')],
-              ['#/build', t('bfTitle')], ['#/suggest', t('sgTitle')], ['#/method', t('navMethod')]].map(([h, l]) => (
+              ['#/build', t('bfTitle')], ['#/suggest', t('sgTitle')], ['#/method', t('navMethod')], ['#/ai', 'NEXORA AI'], ['#/ai/demo', SHELL.demo[ui]]].map(([h, l]) => (
               <a key={h} className="text-ivory/80 underline-offset-4 hover:text-amber-300 hover:underline" href={h}>{l}</a>
             ))}
           </p>
@@ -176,6 +194,7 @@ function Page({ route }: { route: Route }) {
     case 'tours': return <Tours minutes={route.minutes} />;
     case 'future': return <FutureGallery id={route.id} />;
     case 'admin': return <Admin />;
+    case 'ai': return <Ai sub={route.sub} />;
     default: return (
       <section className="wrap py-28 text-center">
         <h1 className="font-display text-7xl text-navy">404</h1>

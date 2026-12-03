@@ -8,6 +8,9 @@ const EXPLORE = (p: URLSearchParams = new URLSearchParams()): Route => ({
   view: p.get('view') === 'thread' ? 'thread' : 'index',
 });
 
+export type AiSub = 'chat' | 'library' | 'modes' | 'demo';
+const AI_SUBS: AiSub[] = ['chat', 'library', 'modes', 'demo'];
+
 export type Route =
   | { page: 'home' }
   | { page: 'explore'; q: string; era: string; theme: string; strand: string; view: 'thread' | 'index' }
@@ -20,6 +23,7 @@ export type Route =
   | { page: 'tours'; minutes: number }
   | { page: 'future'; id: string }
   | { page: 'admin' }
+  | { page: 'ai'; sub: AiSub }
   | { page: 'notfound' };
 
 export function parseRoute(hash = location.hash): Route {
@@ -47,6 +51,10 @@ export function parseRoute(hash = location.hash): Route {
       return { page: 'suggest' };
     case 'admin':
       return { page: 'admin' };
+    case 'ai':
+    case 'nexora-ai':
+    case 'assistant':
+      return { page: 'ai', sub: AI_SUBS.includes(arg as AiSub) ? (arg as AiSub) : 'chat' };
     case 'build':
     case 'future-ideas':
       return { page: 'build' };
@@ -84,6 +92,7 @@ export const exhibitHref = (id: string) => `#/exhibit/${encodeURIComponent(id)}`
 export const roomHref = (id = '') => `#/rooms${id ? '/' + id : ''}`;
 export const collectionHref = (id = '') => `#/collections${id ? '/' + id : ''}`;
 export const tourHref = (m = 0) => `#/tours${m ? '/' + m : ''}`;
+export const aiHref = (sub: AiSub = 'chat') => `#/ai${sub === 'chat' ? '' : '/' + sub}`;
 export const futureHref = (id = '') => `#/future${id ? '/' + id : ''}`;
 
 export function useRoute(): Route {
