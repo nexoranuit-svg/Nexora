@@ -1,15 +1,16 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { Landmark } from 'lucide-react';
 import { LANGS } from './i18n';
 import { LangProvider, useLang } from './lib/lang';
 import { useRoute, type Route } from './lib/router';
 import Home from './pages/Home';
 import Explore from './pages/Explore';
+import { Mark } from './ui';
 
 // Loaded only when opened: keeps the first page light.
 const Exhibit = lazy(() => import('./pages/Exhibit'));
 const Method = lazy(() => import('./pages/Method'));
 const Admin = lazy(() => import('./pages/Admin'));
+const Suggest = lazy(() => import('./pages/Suggest'));
 
 export default function App() {
   return (
@@ -38,6 +39,7 @@ function Shell() {
     { href: '#/', page: 'home', label: t('navHome') },
     { href: '#/explore', page: 'explore', label: t('navExplore') },
     { href: '#/method', page: 'method', label: t('navMethod') },
+    { href: '#/suggest', page: 'suggest', label: t('navSuggest') },
   ];
 
   return (
@@ -46,7 +48,7 @@ function Shell() {
       <header className="top">
         <div className="wrap top-in">
           <a className="brand" href="#/" aria-label="HUMANITY 2046">
-            <Landmark aria-hidden size={22} strokeWidth={1.75} />
+            <Mark />
             <span><b>HUMANITY 2046</b><small>{t('brandSub')}</small></span>
           </a>
           <nav aria-label="Menu" className="nav">
@@ -70,8 +72,9 @@ function Shell() {
       </main>
       <footer className="foot">
         <div className="wrap">
+          <p className="foot-brand"><Mark size={22} /><b>HUMANITY 2046</b></p>
           <p>{t('footer')}</p>
-          <p><a href="#/method">{t('navMethod')}</a></p>
+          <p className="foot-links"><a href="#/method">{t('navMethod')}</a><a href="#/suggest">{t('sgTitle')}</a></p>
         </div>
       </footer>
     </>
@@ -82,10 +85,11 @@ function Page({ route }: { route: Route }) {
   const { t } = useLang();
   switch (route.page) {
     case 'home': return <Home />;
-    case 'explore': return <Explore q={route.q} era={route.era} theme={route.theme} />;
+    case 'explore': return <Explore {...route} />;
     case 'exhibit': return <Exhibit id={route.id} />;
     case 'method': return <Method />;
+    case 'suggest': return <Suggest />;
     case 'admin': return <Admin />;
-    default: return <section className="wrap page"><h1>404</h1><p>{t('notFound')}</p><p><a className="btn" href="#/">{t('navHome')}</a></p></section>;
+    default: return <section className="wrap page notfound"><h1>404</h1><p>{t('notFound')}</p><p><a className="btn" href="#/">{t('navHome')}</a></p></section>;
   }
 }

@@ -20,7 +20,6 @@ export interface Idea {
   status?: string;
 }
 
-export const LIMITS = { title: [3, 100], problem: [5, 600], description: [10, 1200], author: [0, 60] } as const;
 const PUBLIC_COLS = 'id,title,description,problem,category_id,author_name,created_at';
 
 function headers(token?: string): HeadersInit {
@@ -37,11 +36,12 @@ export async function listApproved(signal?: AbortSignal): Promise<Idea[]> {
   return (await ok(r)).json();
 }
 
-export async function submitIdea(i: { title: string; problem: string; description: string; category_id: string; author_name: string }) {
+/** Sends a suggestion. The database forces status 'pending'; nothing is public until a moderator approves it. */
+export async function submitIdea(row: { title: string; problem: string; description: string; category_id: string; author_name: string | null; world: 'past' | 'future' }) {
   await ok(await fetch(`${URL_}/rest/v1/submissions`, {
     method: 'POST',
     headers: { ...headers(), Prefer: 'return=minimal' },
-    body: JSON.stringify({ ...i, author_name: i.author_name || null, world: 'future' }),
+    body: JSON.stringify(row),
   }));
 }
 

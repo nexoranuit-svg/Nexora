@@ -4,13 +4,27 @@ Projet pour **La Nuit de l'Info 2026** — sujet : « créer votre musée des r�
 Un musée numérique simple : on comprend l'idée en quelques secondes, chaque information a une source,
 et les scénarios d'avenir ne sont jamais présentés comme des faits.
 
-## Trois zones seulement
+## Quatre zones
 
 | Zone | Contenu |
 |---|---|
-| **Accueil** `#/` | l'idée, « Le voyage de l'humanité en 60 secondes » (Chandrayaan‑3 2023 → Artemis II 2026 → station lunaire, scénario 2040 ; pause, clavier, passer à tout moment), les trois temps, les idées des visiteurs. |
-| **Explorer** `#/explore` | recherche (accents et voyelles arabes ignorés), filtres période / thème, cartes texte sans image ; fiche `#/exhibit/<id>`. |
-| **Méthode & sources** `#/method` | choix des œuvres, faits vs scénarios, échelle de maturité, sources, droits des images, vie privée. |
+| **Accueil** `#/` | **le portail du temps** (anneau 2006 → 2046 dessiné à partir des données : 41 années, chaque entrée est un lien coloré selon son époque), « Franchir le portail » lance le voyage de 60 s (Chandrayaan‑3 2023 → Artemis II 2026 → station lunaire, scénario 2040 ; pause, clavier, passer à tout moment), la clé des trois époques, **le fil de l'humanité**, **deux futurs**, l'appel à proposer. |
+| **Explorer** `#/explore` | vue **Index** (catalogue éditorial ; recherche sans accents ni voyelles arabes, filtres époque / fil d'impact) et vue **Fil** (`?view=thread`) ; fiche `#/exhibit/<id>`. |
+| **Méthode & sources** `#/method` | choix des œuvres, faits vs scénarios, maturité, sources, fil et liens cités, droits, vie privée. |
+| **Proposer** `#/suggest` | formulaire en 4 étapes (essentiel · importance · source + vérifications · relecture), propositions acceptées. |
+
+### Identité visuelle
+
+Papier ivoire pour lire, encre bleu nuit pour les moments immersifs. Les couleurs ont un sens :
+**pétrole** = documenté (2006–2025), **cuivre** = 2026, **cobalt en pointillés / creux** = scénario imaginé (2027–2046).
+Titres en serif du système (Iowan, Palatino, Georgia ; Noto Naskh / Geeza pour l'arabe), aucun dégradé décoratif, aucun effet de verre.
+
+### Le fil de l'humanité, les liens, les deux futurs (`src/app/data/thread.ts`)
+
+- Chaque entrée est placée sur 1 ou 2 **fils d'impact** (santé, science, technologie, environnement, communication, exploration, société) :
+  un **classement éditorial**, affiché comme tel, pas une relation de cause à effet.
+- Un **lien cité** (arc cuivre) n'existe que si le texte d'une entrée nomme l'autre ; `npm test` vérifie que la phrase citée existe dans les 3 langues.
+- **Deux futurs, une humanité** : pour 4 scénarios, un chemin prometteur et un chemin difficile, toujours marqués « hypothèse ».
 
 Chaque œuvre répond à : *que s'est-il passé · comment ça marche · pourquoi c'est important · effet sur les gens · limites · sources*, plus une **question humaine**.
 Les scénarios (2027–2046) ajoutent « ce qui existe déjà aujourd'hui » et une maturité sur 5, avec un avertissement :
@@ -31,7 +45,7 @@ les sources soutiennent la science actuelle, pas la réalisation future.
 |---|---|---|
 | Illustrations des œuvres | dessins SVG originaux (`src/app/art/motifs.tsx`), chargés seulement à l'ouverture d'une fiche | créations du projet |
 | Image de partage `public/og.png`, favicon | créations du projet | — |
-| Icônes | [Lucide](https://lucide.dev) (`lucide-react`) | ISC |
+| Icônes | [Tabler Icons](https://tabler.io/icons) (`@tabler/icons-react`), une seule famille, trait 1,5 | MIT |
 | Polices | polices système de l'appareil (piles `system-ui` latine et arabe dans `src/app/styles.css`) ; aucune requête vers un service de polices | — |
 | Code | React, Vite | MIT |
 
@@ -42,9 +56,25 @@ Aucune photo externe n'est utilisée.
 Table existante `public.submissions`, appelée en REST avec la **clé publishable** uniquement (jamais `service_role`).
 La sécurité est assurée par la base (RLS) :
 
-- tout visiteur peut **ajouter** une idée → forcée à `pending` (politique `submissions_insert`) ;
+- tout visiteur peut **ajouter** une proposition → forcée à `pending` (politique `submissions_insert`) ;
 - le public ne **lit** que les idées `approved`, et seulement les colonnes publiques (`supabase/migrations/20261203022814_public_read_approved_ideas.sql`) ;
 - lire les idées en attente, valider ou refuser exige un compte présent dans `public.admins` (`is_admin()`).
+
+La table n'a pas de colonnes pour l'année, l'effet, la source, l'auteur/institution ni la langue. **Sans modifier le schéma**,
+ces champs sont rangés en lignes balisées dans `description` (≤ 1 200 caractères, limite de la base) — voir `src/app/lib/proposal.ts` :
+
+```
+{ce qui a été accompli}
+[impact] …
+[year] 2021
+[source] https://…
+[by] …
+[lang] fr
+```
+
+`problem` contient « pourquoi c'est important », `world = 'past'`. Les anciennes idées sans balises restent lisibles.
+Une proposition acceptée est toujours affichée comme « proposition de visiteur », jamais comme une entrée sourcée du musée.
+*Option future (non appliquée)* : ajouter des colonnes dédiées (`year`, `source_url`, `impact`, `by`, `lang`) par une migration additive.
 
 Page de modération : `#/admin` (non liée dans le menu ; la protection vient de la base, pas du lien caché).
 Pour ajouter un modérateur : créer l'utilisateur dans Supabase Auth, puis
@@ -59,15 +89,15 @@ Variables optionnelles : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (v
 
 ```bash
 npm install
-npm test         # 3 700+ contrôles : 3 langues complètes, époques/dates, scénarios signalés, sources, icônes, routes
+npm test         # 4 800+ contrôles : 3 langues, époques, scénarios, sources, icônes, fils, liens cités, deux futurs, format des propositions, routes
 npm run build    # TypeScript + build
-npm run e2e      # 42 contrôles navigateur sur dist/ (FR/AR/EN, RTL, mobile) — nécessite Playwright + Chromium sur la machine
+npm run e2e      # 99 contrôles navigateur sur dist/ (portail, fil, deux futurs, formulaire, FR/AR/EN, RTL, mobile) — nécessite Playwright + Chromium sur la machine
 ```
 
-Accessibilité : clavier, lien d'évitement, focus visible, RTL, `prefers-reduced-motion`, `prefers-contrast`, cibles tactiles ≥ 40 px.
+Accessibilité : clavier, lien d'évitement, focus visible, RTL, `prefers-reduced-motion`, `prefers-contrast`, cibles tactiles ≥ 40 px, visualisations chargées seulement à l'approche (fil, deux futurs).
 
 ## Déploiement
 
-Vercel, projet `nexora-2026` (intégration Git) : `humanity-2046` → Preview, `main` → Production. Site statique, routage `#/…`.
+Vercel, projet `nexora-2026` (intégration Git) : toute branche → Preview, `main` → Production. Site statique, routage `#/…`.
 Les anciens liens (`#/work/<id>`, `#/years/…`, `#/3d`…) redirigent vers les nouvelles pages.
 Version précédente conservée : branche Git `backup/pre-lean-2046` (commit 4dc3549) et l'ancien déploiement de production sur Vercel.

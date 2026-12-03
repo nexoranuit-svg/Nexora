@@ -4,7 +4,10 @@
  */
 import { EXHIBITS, JOURNEY, BY_ID } from '../src/app/data/exhibits';
 import { THEMES } from '../src/app/data/themes';
-import { UI, fold, tr } from '../src/app/i18n';
+import { UI, FIELDS, fold, tr } from '../src/app/i18n';
+import { STRANDS, STRANDS_OF, LINKS } from '../src/app/data/thread';
+import { FUTURES } from '../src/app/data/futures';
+import { check, encodeDescription, parseDescription, toRow, P_LIMITS } from '../src/app/lib/proposal';
 import { MOTIFS } from '../src/app/art/motifs';
 import { ICONS } from '../src/app/icons';
 import { parseRoute } from '../src/app/lib/router';
@@ -89,6 +92,51 @@ for (const [k, v] of Object.entries(METHOD_TEXT)) {
   for (const x of Array.isArray(v) ? v : [v]) checkL(x as L, `Method.${k}`);
 }
 
+// ── The thread of humanity: every entry on 1–2 known strands; links only where the cited text says so ──
+const strandIds = new Set(STRANDS.map((s) => s.id));
+for (const s of STRANDS) { checkL(s.name, `strand ${s.id}.name`); checkL(s.short, `strand ${s.id}.short`, true); ok(ICONS[s.icon], `strand ${s.id}: unknown icon`); }
+for (const e of EXHIBITS) {
+  const st = STRANDS_OF[e.id];
+  ok(st && st.length >= 1 && st.length <= 2, `thread: ${e.id} needs 1 or 2 strands`);
+  ok(st?.every((x) => strandIds.has(x)) && new Set(st).size === st?.length, `thread: ${e.id} has an unknown or repeated strand`);
+}
+ok(Object.keys(STRANDS_OF).every((id) => BY_ID[id]), 'thread: strand given to an unknown entry');
+for (const s of STRANDS) ok(EXHIBITS.some((e) => STRANDS_OF[e.id]?.includes(s.id)), `thread: strand ${s.id} is empty`);
+for (const l of LINKS) {
+  const w = `link ${l.from}→${l.to}`;
+  ok(BY_ID[l.from] && BY_ID[l.to] && l.from !== l.to, `${w}: unknown entries`);
+  ok(l.cite.id === l.from || l.cite.id === l.to, `${w}: must be cited by one of its two entries`);
+  ok(BY_ID[l.from]?.year <= BY_ID[l.to]?.year, `${w}: must go forward in time`);
+  checkL(l.label, `${w}.label`);
+  const text = BY_ID[l.cite.id]?.[l.cite.field];
+  for (const lg of LANGS) ok(text?.[lg]?.includes(l.cite.needle[lg]), `${w}: "${l.cite.needle[lg]}" not found in ${l.cite.id}.${l.cite.field}.${lg}`);
+}
+for (const f of FUTURES) {
+  const w = `two futures "${f.id}"`;
+  ok(BY_ID[f.id]?.era === 'future', `${w}: only for scenarios`);
+  for (const k of ['fork', 'question'] as const) checkL(f[k], `${w}.${k}`);
+  for (const p of ['bright', 'hard'] as const) { checkL(f[p].title, `${w}.${p}.title`); checkL(f[p].text, `${w}.${p}.text`); }
+  for (const lg of LANGS) ok(/[?؟]\s*$/.test(f.question[lg]) && /[?؟]\s*$/.test(f.fork[lg]), `${w}.${lg}: fork and question must be questions`);
+}
+ok(new Set(FUTURES.map((f) => f.id)).size === FUTURES.length, 'two futures: duplicate scenario');
+
+// ── Suggestions: fit the existing table (no schema change) and round-trip ──
+for (const f of FIELDS) checkL(f.name, `field ${f.id}`);
+ok(FIELDS.length === 8 && new Set(FIELDS.map((f) => f.id)).size === 8, 'fields: the 8 database categories');
+const longest = { title: 'x'.repeat(P_LIMITS.title[1]), year: 2026, field: 'space', short: 'é'.repeat(P_LIMITS.short[1]), why: 'w'.repeat(P_LIMITS.why[1]),
+  impact: 'i'.repeat(P_LIMITS.impact[1]), source: 'https://example.org/' + 'p'.repeat(P_LIMITS.source[1] - 20), by: 'b'.repeat(P_LIMITS.by[1]), lang: 'ar' as const, name: 'n'.repeat(60) };
+const row = toRow(longest);
+ok(row.description.length <= 1200, `suggestion: description can reach ${row.description.length} > 1200 (database limit)`);
+ok(row.problem.length <= 600 && row.title.length <= 100 && (row.author_name ?? '').length <= 60, 'suggestion: column limits');
+ok(row.world === 'past', 'suggestion: real achievements use world = past');
+const parsed = parseDescription(encodeDescription({ short: 'Un fait.\n[year] 1999', impact: 'Effet', year: 2021, source: 'https://www.who.int/x', by: 'OMS', lang: 'fr' }));
+ok(parsed.short === 'Un fait. [year] 1999' && parsed.year === 2021 && parsed.source === 'https://www.who.int/x' && parsed.by === 'OMS' && parsed.lang === 'fr' && parsed.impact === 'Effet', 'suggestion: encode/parse round-trip (and no tag injection)');
+ok(parseDescription('ancienne idée sans balises').short === 'ancienne idée sans balises', 'suggestion: older ideas still readable');
+ok(parseDescription('x\n[source] javascript:alert(1)').source === undefined, 'suggestion: only https sources become links');
+ok(check('year', '2005')?.key === 'year' && check('year', '2027')?.key === 'year' && check('year', '2015') === null, 'suggestion: year 2006–2026');
+ok(check('source', 'http://a.org/x')?.key === 'url' && check('source', 'https://www.nasa.gov/x') === null, 'suggestion: https source');
+ok(check('title', '')?.key === 'required' && check('short', 'trop court')?.key === 'min' && check('name', '') === null, 'suggestion: field rules');
+
 // ── Search folding ──
 ok(fold('Énergie') === 'energie', 'fold: Latin accents');
 ok(fold('الْقَمَر') === 'القمر', 'fold: Arabic diacritics');
@@ -105,12 +153,16 @@ ok(parseRoute('#/years/2012').page === 'explore', 'route: old #/years links');
 const ex = parseRoute('#/explore?q=lune&era=future&theme=universe');
 ok(ex.page === 'explore' && ex.q === 'lune' && ex.era === 'future' && ex.theme === 'universe', 'route: explore filters');
 ok(parseRoute('#/zzz').page === 'notfound', 'route: 404');
+ok(parseRoute('#/suggest').page === 'suggest', 'route: suggest');
+const th = parseRoute('#/explore?strand=health&view=thread');
+ok(th.page === 'explore' && th.strand === 'health' && th.view === 'thread', 'route: thread view');
 
 // ── index.html: no external font service, description matches the collection ──
 const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
 ok(!/fonts\.(googleapis|gstatic)\.com/.test(html), 'index.html must not load Google Fonts');
 const css = readFileSync(join(process.cwd(), 'src/app/styles.css'), 'utf8');
 ok(!/@import|@font-face|url\(https?:/.test(css), 'styles.css must not download fonts or remote resources');
+ok(!/backdrop-filter|linear-gradient\((?!\s*\d)|radial-gradient/.test(css.replace(/repeating-linear-gradient\([^)]*\)/g, '')), 'styles.css: no decorative gradients or glass effects');
 const cnt = { past: 0, present: 0, future: 0 } as Record<string, number>;
 for (const e of EXHIBITS) cnt[e.era]++;
 const desc = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '';

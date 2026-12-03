@@ -12,7 +12,7 @@ const t = (fr: string, ar: string, en: string): L => ({ fr, ar, en });
 export const EXHIBITS: Exhibit[] = [
   // ─────────────────────────── Numérique & société ───────────────────────────
   {
-    id: 'iphone', era: 'past', year: 2007, theme: 'digital', icon: 'Smartphone', art: 'phone',
+    id: 'iphone', era: 'past', year: 2007, theme: 'digital', icon: 'DeviceMobile', art: 'phone',
     title: t('Le smartphone tactile', 'الهاتف الذكي اللمسي', 'The touchscreen smartphone'),
     date: t('Présenté le 9 janvier 2007', 'قُدِّم في 9 يناير 2007', 'Unveiled on 9 January 2007'),
     by: t('Apple (États-Unis)', 'شركة آبل (الولايات المتحدة)', 'Apple (United States)'),
@@ -49,7 +49,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.appleIphone],
   },
   {
-    id: 'mpesa', era: 'past', year: 2007, theme: 'digital', icon: 'Wallet', art: 'antenna',
+    id: 'mpesa', era: 'past', year: 2007, theme: 'digital', icon: 'CashBanknote', art: 'antenna',
     title: t("L'argent mobile M-Pesa", 'المال عبر الهاتف: إم-بيسا', 'Mobile money: M-Pesa'),
     date: t('Lancé en 2007 au Kenya', 'أُطلق سنة 2007 في كينيا', 'Launched in 2007 in Kenya'),
     by: t('Safaricom et Vodafone (Kenya)', 'سفاريكوم وفودافون (كينيا)', 'Safaricom and Vodafone (Kenya)'),
@@ -86,7 +86,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.suriJack],
   },
   {
-    id: 'deep-learning', era: 'past', year: 2012, theme: 'digital', icon: 'BrainCircuit', art: 'attention',
+    id: 'deep-learning', era: 'past', year: 2012, theme: 'digital', icon: 'Network', art: 'attention',
     title: t("L'apprentissage profond", 'التعلّم العميق', 'Deep learning'),
     date: t('Présenté en décembre 2012 (conférence NeurIPS)', 'قُدِّم في ديسمبر 2012 (مؤتمر NeurIPS)', 'Presented in December 2012 (NeurIPS conference)'),
     by: t('Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton (Université de Toronto)', 'أليكس كريجيفسكي وإيليا سوتسكيفر وجيفري هينتون (جامعة تورنتو)', 'Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton (University of Toronto)'),
@@ -124,7 +124,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   // ─────────────────────────── Santé & vivant ───────────────────────────
   {
-    id: 'alphafold', era: 'past', year: 2020, theme: 'health', icon: 'FlaskConical', art: 'protein',
+    id: 'alphafold', era: 'past', year: 2020, theme: 'health', icon: 'Cube3dSphere', art: 'protein',
     title: t('AlphaFold prédit la forme des protéines', 'ألفافولد يتنبأ بشكل البروتينات', 'AlphaFold predicts protein shapes'),
     date: t('Résultats présentés fin 2020, publiés en 2021', 'عُرضت النتائج أواخر 2020 ونُشرت في 2021', 'Results presented in late 2020, published in 2021'),
     by: t('Google DeepMind (John Jumper, Demis Hassabis et leur équipe)', 'غوغل ديب مايند (جون جمبر وديميس هسابيس وفريقهما)', 'Google DeepMind (John Jumper, Demis Hassabis and team)'),
@@ -161,7 +161,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.jumper, S.nobelChem2024],
   },
   {
-    id: 'crispr', era: 'past', year: 2012, theme: 'health', icon: 'Dna', art: 'dna',
+    id: 'crispr', era: 'past', year: 2012, theme: 'health', icon: 'Dna2', art: 'dna',
     title: t('Les ciseaux génétiques CRISPR-Cas9', 'المقصّ الجيني كريسبر-كاس9', 'CRISPR-Cas9 genetic scissors'),
     date: t('Publié dans Science en août 2012', 'نُشر في مجلة «ساينس» في أغسطس 2012', 'Published in Science in August 2012'),
     by: t('Emmanuelle Charpentier, Jennifer Doudna et leurs équipes', 'إيمانويل شاربنتييه وجينيفر دودنا وفريقاهما', 'Emmanuelle Charpentier, Jennifer Doudna and their teams'),
@@ -198,7 +198,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.jinek, S.nobelChem2020],
   },
   {
-    id: 'mrna', era: 'past', year: 2020, theme: 'health', icon: 'Syringe', art: 'vial',
+    id: 'mrna', era: 'past', year: 2020, theme: 'health', icon: 'Vaccine', art: 'vial',
     title: t('Les vaccins à ARN messager', 'لقاحات الحمض النووي الريبي المرسال', 'Messenger RNA vaccines'),
     date: t('Décembre 2020 : premiers vaccins à ARNm contre la Covid-19', 'ديسمبر 2020: أولى لقاحات mRNA ضد كوفيد-19', 'December 2020: first mRNA vaccines against Covid-19'),
     by: t('Travaux de Katalin Karikó et Drew Weissman ; vaccins de BioNTech-Pfizer et Moderna', 'أبحاث كاتالين كاريكو ودرو وايسمان؛ لقاحات بيونتيك-فايزر وموديرنا', 'Research by Katalin Karikó and Drew Weissman; vaccines by BioNTech-Pfizer and Moderna'),
@@ -272,7 +272,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.fdaKymriah, S.maude],
   },
   {
-    id: 'malaria-vaccine', era: 'past', year: 2021, theme: 'health', icon: 'ShieldPlus', art: 'shield',
+    id: 'malaria-vaccine', era: 'past', year: 2021, theme: 'health', icon: 'VaccineBottle', art: 'shield',
     title: t('Le premier vaccin contre le paludisme', 'أول لقاح ضد الملاريا', 'The first malaria vaccine'),
     date: t("6 octobre 2021 : recommandation de l'OMS", '6 أكتوبر 2021: توصية منظمة الصحة العالمية', '6 October 2021: WHO recommendation'),
     by: t('Organisation mondiale de la Santé ; vaccin RTS,S/AS01', 'منظمة الصحة العالمية؛ لقاح RTS,S/AS01', 'World Health Organization; RTS,S/AS01 vaccine'),
@@ -309,7 +309,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.whoRtss, S.whoR21],
   },
   {
-    id: 'digital-bridge', era: 'past', year: 2023, theme: 'health', icon: 'Footprints', art: 'robot',
+    id: 'digital-bridge', era: 'past', year: 2023, theme: 'health', icon: 'Walk', art: 'robot',
     title: t('Remarcher grâce à un pont numérique', 'المشي من جديد بفضل جسر رقمي', 'Walking again through a digital bridge'),
     date: t('Publié dans Nature en mai 2023', 'نُشر في مجلة «نيتشر» في مايو 2023', 'Published in Nature in May 2023'),
     by: t('Équipes de Grégoire Courtine et Jocelyne Bloch (Suisse) et du centre Clinatec (France)', 'فرق غريغوار كورتين وجوسلين بلوخ (سويسرا) ومركز كليناتك (فرنسا)', 'Teams of Grégoire Courtine and Jocelyne Bloch (Switzerland) and the Clinatec centre (France)'),
@@ -346,7 +346,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.lorach],
   },
   {
-    id: 'casgevy', era: 'past', year: 2023, theme: 'health', icon: 'Droplets', art: 'bloodcell',
+    id: 'casgevy', era: 'past', year: 2023, theme: 'health', icon: 'Droplet', art: 'bloodcell',
     title: t('Casgevy, premier traitement CRISPR autorisé', 'كاسجيفي، أول علاج بتقنية كريسبر يُرخَّص', 'Casgevy, the first approved CRISPR treatment'),
     date: t('8 décembre 2023 : autorisation par la FDA (États-Unis)', '8 ديسمبر 2023: ترخيص إدارة الغذاء والدواء الأمريكية', '8 December 2023: approval by the US FDA'),
     by: t('Vertex Pharmaceuticals et CRISPR Therapeutics', 'فيرتكس للأدوية وكريسبر ثيرابيوتكس', 'Vertex Pharmaceuticals and CRISPR Therapeutics'),
@@ -384,7 +384,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   // ─────────────────────────── Univers & espace ───────────────────────────
   {
-    id: 'higgs', era: 'past', year: 2012, theme: 'universe', icon: 'Atom', art: 'ring',
+    id: 'higgs', era: 'past', year: 2012, theme: 'universe', icon: 'Atom2', art: 'ring',
     title: t('La découverte du boson de Higgs', 'اكتشاف بوزون هيغز', 'The discovery of the Higgs boson'),
     date: t('Annoncée le 4 juillet 2012 au CERN', 'أُعلن في 4 يوليو 2012 في سيرن', 'Announced on 4 July 2012 at CERN'),
     by: t('Expériences ATLAS et CMS, Grand collisionneur de hadrons (CERN)', 'تجربتا أطلس وCMS، مصادم الهادرونات الكبير (سيرن)', 'ATLAS and CMS experiments, Large Hadron Collider (CERN)'),
@@ -421,7 +421,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.cernHiggs, S.atlas, S.nobelPhys2013],
   },
   {
-    id: 'gravitational-waves', era: 'past', year: 2015, theme: 'universe', icon: 'Waves', art: 'core',
+    id: 'gravitational-waves', era: 'past', year: 2015, theme: 'universe', icon: 'WaveSine', art: 'core',
     title: t('Les ondes gravitationnelles', 'موجات الجاذبية', 'Gravitational waves'),
     date: t('Détectées le 14 septembre 2015, annoncées en février 2016', 'رُصدت في 14 سبتمبر 2015 وأُعلن عنها في فبراير 2016', 'Detected on 14 September 2015, announced in February 2016'),
     by: t('Collaborations LIGO et Virgo', 'تعاونا ليغو وفيرغو', 'LIGO and Virgo collaborations'),
@@ -458,7 +458,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.ligo, S.nobelPhys2017],
   },
   {
-    id: 'black-hole-image', era: 'past', year: 2019, theme: 'universe', icon: 'CircleDot', art: 'blackhole',
+    id: 'black-hole-image', era: 'past', year: 2019, theme: 'universe', icon: 'Aperture', art: 'blackhole',
     title: t("La première image d'un trou noir", 'أول صورة لثقب أسود', 'The first image of a black hole'),
     date: t('Publiée le 10 avril 2019', 'نُشرت في 10 أبريل 2019', 'Released on 10 April 2019'),
     by: t('Collaboration Event Horizon Telescope (huit radiotélescopes dans le monde)', 'تعاون «تلسكوب أفق الحدث» (ثمانية مقاريب راديوية حول العالم)', 'Event Horizon Telescope collaboration (eight radio telescopes worldwide)'),
@@ -495,7 +495,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.esoEht, S.eht],
   },
   {
-    id: 'ingenuity', era: 'past', year: 2021, theme: 'universe', icon: 'Drone', art: 'rover',
+    id: 'ingenuity', era: 'past', year: 2021, theme: 'universe', icon: 'Helicopter', art: 'rover',
     title: t('Ingenuity, premier vol sur Mars', 'إنجينيوتي، أول طيران على المريخ', 'Ingenuity, the first flight on Mars'),
     date: t('19 avril 2021', '19 أبريل 2021', '19 April 2021'),
     by: t('NASA — Jet Propulsion Laboratory', 'ناسا — مختبر الدفع النفاث', 'NASA — Jet Propulsion Laboratory'),
@@ -569,7 +569,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.nasaWebb],
   },
   {
-    id: 'dart', era: 'past', year: 2022, theme: 'universe', icon: 'Target', art: 'comet',
+    id: 'dart', era: 'past', year: 2022, theme: 'universe', icon: 'Meteor', art: 'comet',
     title: t('DART dévie un astéroïde', 'دارت تحرف مسار كويكب', 'DART deflects an asteroid'),
     date: t('Impact le 26 septembre 2022', 'الاصطدام في 26 سبتمبر 2022', 'Impact on 26 September 2022'),
     by: t('NASA', 'ناسا', 'NASA'),
@@ -685,7 +685,7 @@ export const EXHIBITS: Exhibit[] = [
   },
   // ─────────────────────────── Planète & énergie ───────────────────────────
   {
-    id: 'perovskite', era: 'past', year: 2009, theme: 'planet', icon: 'SolarPanel', art: 'solarplane',
+    id: 'perovskite', era: 'past', year: 2009, theme: 'planet', icon: 'SolarPanel2', art: 'solarplane',
     title: t('Les cellules solaires pérovskites', 'الخلايا الشمسية البيروفسكايتية', 'Perovskite solar cells'),
     date: t('Publié en 2009', 'نُشر سنة 2009', 'Published in 2009'),
     by: t('Akihiro Kojima, Tsutomu Miyasaka et leurs collègues (Japon)', 'أكيهيرو كوجيما وتسوتومو ميياساكا وزملاؤهما (اليابان)', 'Akihiro Kojima, Tsutomu Miyasaka and colleagues (Japan)'),
@@ -722,7 +722,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.kojima],
   },
   {
-    id: 'paris-agreement', era: 'past', year: 2015, theme: 'planet', icon: 'Earth', art: 'globe',
+    id: 'paris-agreement', era: 'past', year: 2015, theme: 'planet', icon: 'World', art: 'globe',
     title: t("L'Accord de Paris sur le climat", 'اتفاق باريس للمناخ', 'The Paris Agreement on climate'),
     date: t('Adopté le 12 décembre 2015, en vigueur le 4 novembre 2016', 'اعتُمد في 12 ديسمبر 2015 ودخل حيز التنفيذ في 4 نوفمبر 2016', 'Adopted on 12 December 2015, in force on 4 November 2016'),
     by: t('Les Parties à la Convention climat des Nations unies (COP21)', 'الأطراف في اتفاقية الأمم المتحدة الإطارية بشأن تغير المناخ (COP21)', 'The Parties to the UN climate convention (COP21)'),
@@ -759,7 +759,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.unfccc],
   },
   {
-    id: 'fusion-ignition', era: 'past', year: 2022, theme: 'planet', icon: 'Sun', art: 'fusion',
+    id: 'fusion-ignition', era: 'past', year: 2022, theme: 'planet', icon: 'SunHigh', art: 'fusion',
     title: t("L'ignition de la fusion nucléaire", 'إشعال الاندماج النووي', 'Nuclear fusion ignition'),
     date: t('Expérience du 5 décembre 2022', 'تجربة 5 ديسمبر 2022', 'Experiment of 5 December 2022'),
     by: t('National Ignition Facility, Lawrence Livermore National Laboratory (États-Unis)', 'منشأة الإشعال الوطنية، مختبر لورانس ليفرمور الوطني (الولايات المتحدة)', 'National Ignition Facility, Lawrence Livermore National Laboratory (United States)'),
@@ -798,7 +798,7 @@ export const EXHIBITS: Exhibit[] = [
 
   // ═══════════════════ 2027–2046 : scénarios imaginés ═══════════════════
   {
-    id: 'speech-translation', era: 'future', year: 2031, theme: 'digital', icon: 'Languages', art: 'earbud', maturity: 4,
+    id: 'speech-translation', era: 'future', year: 2031, theme: 'digital', icon: 'Language', art: 'earbud', maturity: 4,
     title: t('Se comprendre dans toutes les langues', 'أن نتفاهم بكل اللغات', 'Understanding each other in every language'),
     date: t('Scénario imaginé pour 2031', 'سيناريو متخيَّل لعام 2031', 'Scenario imagined for 2031'),
     by: t('Scénario du musée', 'سيناريو من المتحف', 'Museum scenario'),
@@ -840,7 +840,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.seamless],
   },
   {
-    id: 'cancer-blood-test', era: 'future', year: 2032, theme: 'health', icon: 'TestTube', art: 'dnaarchive', maturity: 3,
+    id: 'cancer-blood-test', era: 'future', year: 2032, theme: 'health', icon: 'TestPipe', art: 'dnaarchive', maturity: 3,
     title: t('Dépister les cancers par une prise de sang', 'الكشف عن السرطان بتحليل دم', 'Screening for cancers with a blood test'),
     date: t('Scénario imaginé pour 2032', 'سيناريو متخيَّل لعام 2032', 'Scenario imagined for 2032'),
     by: t('Scénario du musée', 'سيناريو من المتحف', 'Museum scenario'),
@@ -882,7 +882,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.klein],
   },
   {
-    id: 'air-water', era: 'future', year: 2034, theme: 'planet', icon: 'GlassWater', art: 'desal', maturity: 3,
+    id: 'air-water', era: 'future', year: 2034, theme: 'planet', icon: 'CloudRain', art: 'desal', maturity: 3,
     title: t("De l'eau potable tirée de l'air", 'ماء صالح للشرب مستخرج من الهواء', 'Drinking water drawn from the air'),
     date: t('Scénario imaginé pour 2034', 'سيناريو متخيَّل لعام 2034', 'Scenario imagined for 2034'),
     by: t('Scénario du musée', 'سيناريو من المتحف', 'Museum scenario'),
@@ -966,7 +966,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.yoshida, S.tournier],
   },
   {
-    id: 'moon-station', era: 'future', year: 2040, theme: 'universe', icon: 'Orbit', art: 'moonbase', maturity: 3,
+    id: 'moon-station', era: 'future', year: 2040, theme: 'universe', icon: 'Planet', art: 'moonbase', maturity: 3,
     title: t('Une station de recherche au pôle Sud lunaire', 'محطة أبحاث في القطب الجنوبي للقمر', 'A research station at the lunar south pole'),
     date: t('Scénario imaginé pour 2040', 'سيناريو متخيَّل لعام 2040', 'Scenario imagined for 2040'),
     by: t('Scénario du musée', 'سيناريو من المتحف', 'Museum scenario'),
@@ -1008,7 +1008,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.lcross, S.nasaArtemis, S.isroCh3],
   },
   {
-    id: 'bioprinted-kidney', era: 'future', year: 2041, theme: 'health', icon: 'HeartPulse', art: 'organ', maturity: 2,
+    id: 'bioprinted-kidney', era: 'future', year: 2041, theme: 'health', icon: 'Printer', art: 'organ', maturity: 2,
     title: t('Un rein imprimé en 3D', 'كلية مطبوعة ثلاثياً', 'A 3D-printed kidney'),
     date: t('Scénario imaginé pour 2041', 'سيناريو متخيَّل لعام 2041', 'Scenario imagined for 2041'),
     by: t('Scénario du musée', 'سيناريو من المتحف', 'Museum scenario'),
@@ -1092,7 +1092,7 @@ export const EXHIBITS: Exhibit[] = [
     sources: [S.tang],
   },
   {
-    id: 'fusion-plant', era: 'future', year: 2045, theme: 'planet', icon: 'Zap', art: 'tokamak', maturity: 2,
+    id: 'fusion-plant', era: 'future', year: 2045, theme: 'planet', icon: 'Bolt', art: 'tokamak', maturity: 2,
     title: t('Une centrale pilote à fusion', 'محطة تجريبية للاندماج النووي', 'A pilot fusion power plant'),
     date: t('Scénario imaginé pour 2045', 'سيناريو متخيَّل لعام 2045', 'Scenario imagined for 2045'),
     by: t('Scénario du musée', 'سيناريو من المتحف', 'Museum scenario'),
