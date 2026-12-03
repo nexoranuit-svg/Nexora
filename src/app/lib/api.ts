@@ -1,3 +1,4 @@
+import { registerSender } from './outbox';
 /*
  * Visitor ideas, stored in the existing Supabase table public.submissions.
  * Only the PUBLIC publishable key is used here. Row Level Security decides everything:
@@ -45,6 +46,9 @@ export async function submitIdea(row: { title: string; problem: string; descript
     body: JSON.stringify(row),
   }));
 }
+
+// Ideas queued offline (lib/outbox.ts) are sent with the same call when the network returns.
+registerSender('idea', (b) => submitIdea(b as Parameters<typeof submitIdea>[0]));
 
 /* ── Admin (moderation). Authorisation is enforced by the database (is_admin()), not by this page. ── */
 export async function signIn(email: string, password: string): Promise<string> {

@@ -32,6 +32,10 @@
   --color-future-300: #a6acff;
   --color-future-50: #e6e7fb;
   --color-danger: #a3261b;
+  /* NEXORA AI: deep night + gold accents (gold-300 on #05080f: contrast 11:1) */
+  --color-gold: #c9a24a;
+  --color-gold-300: #e9cf8b;
+  --color-night: #05080f;
 
   --font-display: "Fraunces Variable", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -69,3 +73,14 @@
 /* fine diagonal hatching = "imagined" (scenarios) */
 @utility hatch { background-image: repeating-linear-gradient(135deg, rgb(76 85 217 / 0.09) 0 6px, transparent 6px 12px); }
 @utility grain { background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px); background-size: 22px 22px; }
+
+/* ── NEXORA AI ─────────────────────────────────────────────────────────── */
+.ai-shell { position: relative; overflow: hidden; isolation: isolate; }
+.ai-glow { position: absolute; inset: -20% -10% auto; height: 520px; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 60% at 20% 30%, rgb(201 162 74 / 0.16), transparent 70%), radial-gradient(35% 55% at 85% 10%, rgb(76 85 217 / 0.18), transparent 70%); }
+@utility glass { background: rgb(255 255 255 / 0.045); border: 1px solid rgb(255 255 255 / 0.1); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgb(18 26 40 / 0.96); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: rgb(18 26 40 / 0.98); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.ai-shell :focus-visible { outline-color: var(--color-gold-300); }
+.ai-msg a { color: var(--color-gold-300); text-decoration: underline; text-underline-offset: 3px; }
+[dir="rtl"] .ai-shell .flip-rtl { transform: scaleX(-1); }

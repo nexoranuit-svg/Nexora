@@ -1,11 +1,24 @@
 {
-  "name": "HUMANITY 2046 — Musée des réussites humaines",
-  "short_name": "HUMANITY 2046",
-  "description": "Musée numérique des réussites humaines : 21 réussites documentées (2006–2026) et 8 scénarios d'avenir (2027–2046).",
+  "name": "HUMANITY 2046 · NEXORA AI — Musée des réussites humaines",
+  "short_name": "NEXORA",
+  "description": "Musée numérique des réussites humaines (2006–2046) et NEXORA AI, son assistant frugal qui fonctionne même sans Internet. Français, English, العربية, الحسانية.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0b1726",
   "theme_color": "#0b1726",
   "lang": "fr",
-  "icons": [{ "src": "/favicon-h46.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "dir": "auto",
+  "categories": ["education", "books", "utilities"],
+  "icons": [
+    { "src": "/favicon-h46.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "NEXORA AI", "short_name": "NEXORA AI", "url": "/#/ai", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Démo hors ligne", "short_name": "Démo", "url": "/#/ai/demo", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
 }

@@ -37,6 +37,14 @@ Chaque œuvre répond à : *que s'est-il passé · comment ça marche · pourquo
 Les scénarios (2027–2046) ajoutent « ce qui existe déjà aujourd'hui » et une maturité sur 5, avec un avertissement :
 les sources soutiennent la science actuelle, pas la réalisation future.
 
+## NEXORA AI — assistant frugal, même sans Internet
+
+`#/ai` : l’assistant du musée, qui répond à partir de documents enregistrés sur l’appareil (moteur local : règles + recherche BM25,
+résumé extractif, glossaire, quiz), avec sources réelles et fiabilité affichée. Pages `#/ai/library`, `#/ai/modes`, `#/ai/demo`.
+Offline-first : Service Worker (`src/sw/sw.js`), IndexedDB, file d’envoi synchronisée au retour du réseau. Interface en français,
+anglais, arabe (RTL) et hassaniya (approximative). Détails, architecture et scénario de démonstration : [`docs/NEXORA-AI.md`](docs/NEXORA-AI.md) ;
+critères d’évaluation : [`docs/CRITERES-JURY.md`](docs/CRITERES-JURY.md). Tests : `npm test`, `npm run e2e:ai`.
+
 ## Contenu
 
 - `src/app/data/exhibits.ts` — **29 entrées** en **français et anglais** :

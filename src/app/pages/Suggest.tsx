@@ -5,6 +5,8 @@ import { ARROW, Eyebrow, btn } from '../ui';
 import { FIELDS, LANGS } from '../i18n';
 import type { UIKey } from '../i18n';
 import { listApproved, submitIdea, type Idea } from '../lib/api';
+import { enqueue } from '../lib/outbox';
+import { isNetworkError, isOnline } from '../lib/net';
 import { useLang } from '../lib/lang';
 import { check, P_LIMITS, parseDescription, toRow, type Problem, type Proposal, type ProposalLang, type World } from '../lib/proposal';
 
@@ -43,7 +45,7 @@ function ContributeTabs({ world }: { world: World }) {
     </nav>
   );
 }
-type Status = 'idle' | 'sending' | 'sent' | 'error' | 'wait';
+type Status = 'idle' | 'sending' | 'sent' | 'queued' | 'error' | 'wait';
 
 export default function Suggest({ world = 'past' }: { world?: World }) {
   const { lang, t } = useLang();
@@ -62,7 +64,7 @@ export default function Suggest({ world = 'past' }: { world?: World }) {
   const hp = useRef<HTMLInputElement>(null);
 
   useEffect(() => { document.title = `${t(F ? 'bfTitle' : 'sgTitle')} — HUMANITY 2046`; return () => { document.title = 'HUMANITY 2046'; }; }, [t, F]);
-  useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = true; }, [step, status === 'sent']);
+  useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = true; }, [step, status === 'sent' || status === 'queued']);
 
   const probs = (keys: Key[]) => Object.fromEntries(keys.map((k) => [k, check(k, v[k], world)])) as Record<Key, Problem | null>;
   const set = (k: Key) => (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -98,11 +100,16 @@ export default function Suggest({ world = 'past' }: { world?: World }) {
     } catch { /* storage blocked */ }
     setStatus('sending');
     const p: Proposal = { ...v, year: Number(v.year), lang: writing };
+    const row = toRow(p, world);
+    const queue = async () => { await enqueue('idea', row); setStatus('queued'); };
     try {
-      await submitIdea(toRow(p, world));
+      // No network: the idea waits on the device and leaves automatically when the connection returns.
+      if (!isOnline()) { await queue(); return; }
+      await submitIdea(row);
       try { localStorage.setItem(COOLDOWN_KEY, String(Date.now())); } catch { /* ignore */ }
       setStatus('sent');
-    } catch {
+    } catch (e) {
+      if (isNetworkError(e)) { try { await queue(); return; } catch { /* storage failed too */ } }
       setStatus('error');
     }
   }
@@ -158,13 +165,13 @@ export default function Suggest({ world = 'past' }: { world?: World }) {
       <div className="wrap grid gap-10 py-12 lg:grid-cols-[1fr_380px] lg:py-16">
         <div className="wizard rounded-[2rem] border border-navy/10 bg-paper p-6 shadow-card md:p-10">
           <AnimatePresence mode="wait" initial={false}>
-          {status === 'sent' ? (
+          {status === 'sent' || status === 'queued' ? (
             <motion.div key="done" className="sg-done py-6 text-center" role="status" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
               <motion.span className="mx-auto grid size-20 place-items-center rounded-full bg-emerald-50 text-emerald-700" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }}>
                 <CircleCheck aria-hidden size={44} />
               </motion.span>
-              <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">{t('sgSuccessTitle')}</p>
-              <h2 ref={heading} tabIndex={-1} className="mx-auto mt-3 max-w-xl font-display text-2xl leading-snug text-navy outline-none">{t(F ? 'bfSent' : 'fSent')}</h2>
+              <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">{t(status === 'queued' ? 'sgQueuedTitle' : 'sgSuccessTitle')}</p>
+              <h2 ref={heading} tabIndex={-1} className="mx-auto mt-3 max-w-xl font-display text-2xl leading-snug text-navy outline-none">{status === 'queued' ? t('sgQueued') : t(F ? 'bfSent' : 'fSent')}</h2>
               <p className="mx-auto mt-4 max-w-xl text-muted">{t(F ? 'bfReviewNote' : 'sgReviewNote')}</p>
               <button type="button" className={`${btn.ghost} mt-8`} onClick={restart}>{t('sgAgain')}</button>
             </motion.div>
