@@ -1,4 +1,6 @@
-import { BadgeCheck, BookOpen, Image, Landmark, Scale, Shield, Sparkles, Users } from 'lucide-react';
+import { IconAccessible, IconArrowsSplit2, IconBook, IconBuildingBank, IconCircleCheck, IconCircleDotted, IconPhoto, IconScale, IconShieldCheck, IconTimeline, IconUsers } from '@tabler/icons-react';
+import { LINKS } from '../data/thread';
+import { FUTURES } from '../data/futures';
 import { EXHIBITS } from '../data/exhibits';
 import type { L } from '../data/types';
 import { useLang } from '../lib/lang';
@@ -37,9 +39,9 @@ const M = {
     'Achieved (2006–2026): only facts found in the cited sources are written. Figures we could not verify were removed.',
   ),
   future: t3(
-    'Scénario (2027–2046) : une projection imaginée par l’équipe, toujours signalée par un badge violet, une bordure en pointillés et un avertissement. Chaque scénario indique ce qui existe déjà et une note de maturité.',
-    'سيناريو (2027–2046): توقّع تخيّله الفريق، يُميَّز دائمًا بشارة بنفسجية وإطار منقّط وتنبيه. ويذكر كل سيناريو ما هو موجود اليوم ودرجة نضجه.',
-    'Scenario (2027–2046): a projection imagined by the team, always marked by a violet badge, a dotted border and a warning. Each scenario states what already exists and a maturity score.',
+    'Scénario (2027–2046) : une projection imaginée par l’équipe, toujours signalée par la couleur cobalt, un cercle en pointillés et un avertissement. Chaque scénario indique ce qui existe déjà et une note de maturité.',
+    'سيناريو (2027–2046): توقّع تخيّله الفريق، يُميَّز دائمًا باللون الأزرق الكوبالتي ودائرة منقّطة وتنبيه. ويذكر كل سيناريو ما هو موجود اليوم ودرجة نضجه.',
+    'Scenario (2027–2046): a projection imagined by the team, always marked by the cobalt colour, a dotted circle and a warning. Each scenario states what already exists and a maturity score.',
   ),
   futureNote: t3(
     'Les sources d’un scénario soutiennent la science actuelle ; elles ne prouvent pas que l’invention aura lieu.',
@@ -64,15 +66,21 @@ const M = {
   imgH: t3('Images, icônes et polices', 'الصور والأيقونات والخطوط', 'Images, icons and fonts'),
   img: [
     t3('Aucune photo externe : toutes les illustrations sont des dessins SVG originaux créés pour ce musée. Elles évoquent le sujet ; ce ne sont pas des images documentaires.', 'لا توجد أي صورة خارجية: كل الرسوم رسومات SVG أصلية أُنجزت لهذا المتحف. وهي توحي بالموضوع، وليست صورًا توثيقية.', 'No external photos: every illustration is an original SVG drawing made for this museum. They evoke the subject; they are not documentary images.'),
-    t3('Icônes : Lucide (licence ISC), un seul style.', 'الأيقونات: Lucide (رخصة ISC)، بأسلوب واحد.', 'Icons: Lucide (ISC licence), one consistent style.'),
+    t3('Icônes : Tabler Icons (licence MIT), une seule famille, un seul trait.', 'الأيقونات: Tabler Icons (رخصة MIT)، عائلة واحدة وخط واحد.', 'Icons: Tabler Icons (MIT licence), one family, one stroke.'),
     t3('Polices : celles du système de votre appareil (dont ses polices arabes). Aucune police n’est téléchargée depuis un service externe.', 'الخطوط: خطوط النظام في جهازك (ومنها خطوطه العربية). لا يُحمَّل أي خط من خدمة خارجية.', 'Fonts: your device’s system fonts (including its Arabic fonts). No font is downloaded from an external service.'),
     t3('Code : React et Vite (licence MIT).', 'البرمجة: React وVite (رخصة MIT).', 'Code: React and Vite (MIT licence).'),
   ],
   ideasH: t3('Idées des visiteurs et vie privée', 'أفكار الزوار والخصوصية', 'Visitors’ ideas and privacy'),
   ideas: [
-    t3('Une idée envoyée est enregistrée « en attente ». Elle n’est visible par le public qu’après validation par un modérateur.', 'تُسجَّل الفكرة المرسلة «قيد الانتظار»، ولا يراها الجمهور إلا بعد اعتمادها من مشرف.', 'A submitted idea is stored as “pending”. The public sees it only after a moderator approves it.'),
+    t3('Une proposition envoyée est enregistrée « en attente ». Elle n’est visible qu’après validation par un modérateur, et toujours comme « proposition de visiteur », jamais comme une entrée sourcée du musée.', 'يُسجَّل الاقتراح المرسل «قيد الانتظار»، ولا يظهر إلا بعد اعتماده من مشرف، ودائمًا بوصفه «اقتراح زائر»، لا عملًا موثّقًا من المتحف.', 'A submitted suggestion is stored as “pending”. It becomes visible only after a moderator approves it, and always as a “visitor suggestion”, never as a sourced museum entry.'),
     t3('Les règles sont appliquées par la base de données elle-même (Row Level Security) : le site public ne peut lire que les idées validées et leurs champs publics.', 'تُطبَّق القواعد داخل قاعدة البيانات نفسها (أمان على مستوى الصفوف): لا يستطيع الموقع العام قراءة سوى الأفكار المعتمدة وحقولها العامة.', 'The rules are enforced by the database itself (Row Level Security): the public site can only read approved ideas and their public fields.'),
-    t3('Pas de compte, pas de cookie publicitaire, pas de mesure d’audience. Seule votre langue est mémorisée dans votre navigateur.', 'لا حساب، ولا ملفات تعريف إعلانية، ولا قياس للجمهور. تُحفظ لغتك فقط في متصفحك.', 'No account, no advertising cookies, no analytics. Only your language is remembered in your browser.'),
+    t3('Pas de compte, pas de cookie publicitaire, pas de mesure d’audience. Votre navigateur mémorise seulement votre langue et l’heure de votre dernier envoi (pour limiter les envois répétés).', 'لا حساب، ولا ملفات تعريف إعلانية، ولا قياس للجمهور. يحفظ متصفحك لغتك ووقت آخر إرسال فقط (للحدّ من الإرسال المتكرر).', 'No account, no advertising cookies, no analytics. Your browser only remembers your language and the time of your last submission (to limit repeated sending).'),
+  ],
+  threadH: t3('Le fil, les liens et les deux futurs', 'الخيط والروابط والمستقبلان', 'The thread, the links and the two futures'),
+  thread: [
+    t3('Le fil de l’humanité range chaque entrée sur un ou deux fils d’impact humain (santé, science, technologie, environnement, communication, exploration, société). C’est un choix éditorial de l’équipe, pas une relation de cause à effet.', 'يصنّف خيط الإنسانية كل عمل على خيط أو خيطين من الأثر الإنساني (الصحة، العلم، التكنولوجيا، البيئة، التواصل، الاستكشاف، المجتمع). هذا اختيار تحريري من الفريق، وليس علاقة سبب ونتيجة.', 'The thread of humanity places each entry on one or two strands of human impact (health, science, technology, environment, communication, exploration, society). This is an editorial choice by the team, not a cause-and-effect claim.'),
+    t3('Un lien entre deux entrées n’est tracé que si le texte de l’une nomme l’autre. Il y en a {l} ; un test automatique vérifie que la phrase citée existe bien dans les trois langues.', 'لا يُرسم رابط بين عملين إلا إذا ذكر نصّ أحدهما الآخر. عددها {l}، ويتحقق اختبار آلي من وجود الجملة المذكورة في اللغات الثلاث.', 'A link between two entries is drawn only when one entry’s text names the other. There are {l}; an automatic test checks that the cited sentence exists in all three languages.'),
+    t3('« Deux futurs » existe pour {f} scénarios. Les deux chemins sont des hypothèses : ils ne développent que ce que le scénario dit déjà de ses effets et de ses limites.', 'يوجد «مستقبلان» لـ{f} سيناريوهات. المساران فرضيتان: لا يطوّران إلا ما يقوله السيناريو أصلًا عن آثاره وحدوده.', '“Two futures” exists for {f} scenarios. Both paths are hypotheses: they only develop what the scenario already says about its effects and limits.'),
   ],
   a11yH: t3('Accessibilité', 'إمكانية الوصول', 'Accessibility'),
   a11y: t3(
@@ -92,36 +100,40 @@ export default function Method() {
   const nSources = new Set(EXHIBITS.flatMap((e) => e.sources.map((x) => x.url))).size;
 
   return (
-    <article className="wrap page method" aria-labelledby="m-h">
+    <article className="wrap page method editorial" aria-labelledby="m-h">
       <h1 id="m-h">{s(M.title)}</h1>
       <p className="lead">{s(M.intro)}</p>
 
-      <section aria-labelledby="m-ctx"><h2 id="m-ctx"><Landmark aria-hidden size={20} />{s(M.ctxH)}</h2><p>{s(M.ctx)}</p></section>
+      <section aria-labelledby="m-ctx"><h2 id="m-ctx"><IconBuildingBank aria-hidden size={22} stroke={1.5} />{s(M.ctxH)}</h2><p>{s(M.ctx)}</p></section>
 
-      <section aria-labelledby="m-sel"><h2 id="m-sel"><Users aria-hidden size={20} />{s(M.selH)}</h2>
+      <section aria-labelledby="m-sel"><h2 id="m-sel"><IconUsers aria-hidden size={22} stroke={1.5} />{s(M.selH)}</h2>
         <ul>{M.sel.map((x, i) => <li key={i}>{s(x)}</li>)}</ul></section>
 
-      <section aria-labelledby="m-split"><h2 id="m-split"><Scale aria-hidden size={20} />{s(M.splitH)}</h2>
+      <section aria-labelledby="m-split"><h2 id="m-split"><IconScale aria-hidden size={22} stroke={1.5} />{s(M.splitH)}</h2>
         <p>{fill(s(M.counts), { t: EXHIBITS.length, d: count.past + count.present, p: count.past, n: count.present, f: count.future })}</p>
         <div className="legend">
-          <p className="legend-item past"><BadgeCheck aria-hidden size={20} /><span>{s(M.past)}</span></p>
-          <p className="legend-item future"><Sparkles aria-hidden size={20} /><span>{s(M.future)} <b>{s(M.futureNote)}</b></span></p>
+          <p className="legend-item past"><IconCircleCheck aria-hidden size={22} stroke={1.75} /><span>{s(M.past)}</span></p>
+          <p className="legend-item future"><IconCircleDotted aria-hidden size={22} stroke={1.75} /><span>{s(M.future)} <b>{s(M.futureNote)}</b></span></p>
         </div>
         <h3>{s(M.matH)}</h3>
         <ol className="scale">{M.mat.map((x, i) => <li key={i}><b>{i + 1}/5</b> {s(x)}</li>)}</ol>
       </section>
 
-      <section aria-labelledby="m-src"><h2 id="m-src"><BookOpen aria-hidden size={20} />{s(M.srcH)}</h2>
+      <section aria-labelledby="m-src"><h2 id="m-src"><IconBook aria-hidden size={22} stroke={1.5} />{s(M.srcH)}</h2>
         <ul>{M.src.map((x, i) => <li key={i}>{s(x)}</li>)}</ul>
         <p className="muted">{s(M.srcCount).replace('{n}', String(nSources)).replace('{w}', String(EXHIBITS.length))}</p></section>
 
-      <section aria-labelledby="m-img"><h2 id="m-img"><Image aria-hidden size={20} />{s(M.imgH)}</h2>
+      <section aria-labelledby="m-img"><h2 id="m-img"><IconPhoto aria-hidden size={22} stroke={1.5} />{s(M.imgH)}</h2>
         <ul>{M.img.map((x, i) => <li key={i}>{s(x)}</li>)}</ul></section>
 
-      <section aria-labelledby="m-ideas"><h2 id="m-ideas"><Shield aria-hidden size={20} />{s(M.ideasH)}</h2>
+      <section aria-labelledby="m-ideas"><h2 id="m-ideas"><IconShieldCheck aria-hidden size={22} stroke={1.5} />{s(M.ideasH)}</h2>
         <ul>{M.ideas.map((x, i) => <li key={i}>{s(x)}</li>)}</ul></section>
 
-      <section aria-labelledby="m-a11y"><h2 id="m-a11y">{s(M.a11yH)}</h2><p>{s(M.a11y)}</p></section>
+      <section aria-labelledby="m-thread"><h2 id="m-thread"><IconTimeline aria-hidden size={22} stroke={1.5} />{s(M.threadH)}</h2>
+        <ul>{M.thread.map((x, i) => <li key={i}>{fill(s(x), { l: LINKS.length, f: FUTURES.length })}</li>)}</ul>
+        <p><a className="link" href="#/explore?view=thread"><IconArrowsSplit2 aria-hidden size={18} stroke={1.5} />{s(M.threadH)}</a></p></section>
+
+      <section aria-labelledby="m-a11y"><h2 id="m-a11y"><IconAccessible aria-hidden size={22} stroke={1.5} />{s(M.a11yH)}</h2><p>{s(M.a11y)}</p></section>
     </article>
   );
 }

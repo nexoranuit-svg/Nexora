@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
 import { BY_ID } from '../data/exhibits';
 
-/** Hash routing: works on any static host, deep links included. Three public zones + a hidden admin page. */
+/** Hash routing: works on any static host, deep links included. Four public zones + a hidden admin page. */
+const EXPLORE = (p: URLSearchParams = new URLSearchParams()): Route => ({
+  page: 'explore', q: p.get('q') ?? '', era: p.get('era') ?? '', theme: p.get('theme') ?? '', strand: p.get('strand') ?? '',
+  view: p.get('view') === 'thread' ? 'thread' : 'index',
+});
+
 export type Route =
   | { page: 'home' }
-  | { page: 'explore'; q: string; era: string; theme: string }
+  | { page: 'explore'; q: string; era: string; theme: string; strand: string; view: 'thread' | 'index' }
   | { page: 'exhibit'; id: string }
   | { page: 'method' }
+  | { page: 'suggest' }
   | { page: 'admin' }
   | { page: 'notfound' };
 
@@ -22,29 +28,34 @@ export function parseRoute(hash = location.hash): Route {
     case 'home':
       return { page: 'home' };
     case 'explore':
-      return { page: 'explore', q: p.get('q') ?? '', era: p.get('era') ?? '', theme: p.get('theme') ?? '' };
+      return EXPLORE(p);
     case 'exhibit':
     case 'work': // links from the previous version of the site
-      return BY_ID[arg] ? { page: 'exhibit', id: arg } : { page: 'explore', q: '', era: '', theme: '' };
+      return BY_ID[arg] ? { page: 'exhibit', id: arg } : EXPLORE();
     case 'method':
     case 'sources':
     case 'about':
       return { page: 'method' };
+    case 'suggest':
+    case 'ideas':
+      return { page: 'suggest' };
     case 'admin':
       return { page: 'admin' };
     // previous version: years, rooms, timeline, 3D wing…
     case 'years': case 'year': case 'rooms': case 'room': case 'timeline': case 'future': case 'past': case '3d': case 'visitor':
-      return { page: 'explore', q: '', era: page === 'future' ? 'future' : '', theme: '' };
+      return EXPLORE(new URLSearchParams(page === 'future' ? 'era=future' : ''));
     default:
       return { page: 'notfound' };
   }
 }
 
-export function exploreHref(f: { q?: string; era?: string; theme?: string } = {}) {
+export function exploreHref(f: { q?: string; era?: string; theme?: string; strand?: string; view?: string } = {}) {
   const p = new URLSearchParams();
   if (f.q) p.set('q', f.q);
   if (f.era) p.set('era', f.era);
   if (f.theme) p.set('theme', f.theme);
+  if (f.strand) p.set('strand', f.strand);
+  if (f.view === 'thread') p.set('view', 'thread');
   const s = p.toString();
   return '#/explore' + (s ? '?' + s : '');
 }

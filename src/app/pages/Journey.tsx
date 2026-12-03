@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, MessageCircleQuestion, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
+import { IconArrowRight as ArrowRight, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMessageCircleQuestion as MessageCircleQuestion, IconPlayerPause as Pause, IconPlayerPlay as Play, IconRefresh as RotateCcw, IconPlayerSkipForward as SkipForward } from '@tabler/icons-react';
 import { BY_ID, JOURNEY } from '../data/exhibits';
 import { ICONS } from '../icons';
 import { useLang } from '../lib/lang';
@@ -58,7 +58,7 @@ export default function Journey({ onClose }: { onClose: () => void }) {
     <section ref={box} className="journey" aria-labelledby="jy-h" onKeyDown={onKey}>
       <div className="jy-head">
         <h2 id="jy-h" className="jy-title">{t('journeyTitle')}</h2>
-        <button type="button" className="btn ghost sm" onClick={onClose}><SkipForward aria-hidden size={16} />{t('journeySkip')}</button>
+        <button type="button" className="btn ghost sm" onClick={onClose}><SkipForward aria-hidden stroke={1.75} size={16} />{t('journeySkip')}</button>
       </div>
       <ol className="jy-progress" aria-label={t('journeyTitle')}>
         {[0, 1, 2].map((i) => (
@@ -76,20 +76,20 @@ export default function Journey({ onClose }: { onClose: () => void }) {
           <article className={`jy-stop jy-${ex.era}`} key={ex.id}>
             <p className="jy-step">{t('journeyStep', { n: step + 1 })} · <EraBadge era={ex.era} /></p>
             <h3 ref={heading} tabIndex={-1}>
-              {Icon && <Icon aria-hidden size={26} strokeWidth={1.75} />}
+              {Icon && <Icon aria-hidden stroke={1.75} size={26}  />}
               <span><span className="jy-year">{ex.year}</span> {ex.title[lang]}</span>
             </h3>
             <p>{ex.what[lang]}</p>
             {ex.basis && <p className="jy-basis"><b>{t('qBasis')}</b><br />{ex.basis[lang]}</p>}
-            <p className="hq"><MessageCircleQuestion aria-hidden size={18} /> {ex.question[lang]}</p>
-            <a className="link" href={exhibitHref(ex.id)}>{t('journeyOpen')} <ArrowRight aria-hidden size={16} className="flip" /></a>
+            <p className="hq"><MessageCircleQuestion aria-hidden stroke={1.75} size={18} /> {ex.question[lang]}</p>
+            <a className="link" href={exhibitHref(ex.id)}>{t('journeyOpen')} <ArrowRight aria-hidden stroke={1.75} size={16} className="flip" /></a>
           </article>
         ) : (
           <article className="jy-stop jy-end">
             <h3 ref={heading} tabIndex={-1}>{t('journeyEndTitle')}</h3>
             <p className="hq big">{t('journeyEndQ')}</p>
             <p className="row">
-              <a className="btn" href="#ideas" onClick={(e) => { e.preventDefault(); onClose(); document.getElementById('ideas')?.scrollIntoView(); document.getElementById('idea-title')?.focus({ preventScroll: true }); }}>{t('ideasTitle')}</a>
+              <a className="btn copper" href="#/suggest">{t('sgTitle')}</a>
               <a className="btn ghost" href={exploreHref()}>{t('navExplore')}</a>
             </p>
           </article>
@@ -97,15 +97,15 @@ export default function Journey({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="jy-ctrl">
-        <button type="button" className="icon-btn" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label={t('journeyPrev')}><PrevI aria-hidden size={20} /></button>
+        <button type="button" className="icon-btn" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label={t('journeyPrev')}><PrevI aria-hidden stroke={1.75} size={20} /></button>
         {step < 3 ? (
           <button type="button" className="icon-btn" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t('journeyPause') : t('journeyPlay')}>
-            {playing ? <Pause aria-hidden size={20} /> : <Play aria-hidden size={20} />}
+            {playing ? <Pause aria-hidden stroke={1.75} size={20} /> : <Play aria-hidden stroke={1.75} size={20} />}
           </button>
         ) : (
-          <button type="button" className="icon-btn" onClick={() => { goTo(0); setPlaying(!reduced); }} aria-label={t('journeyRestart')}><RotateCcw aria-hidden size={20} /></button>
+          <button type="button" className="icon-btn" onClick={() => { goTo(0); setPlaying(!reduced); }} aria-label={t('journeyRestart')}><RotateCcw aria-hidden stroke={1.75} size={20} /></button>
         )}
-        <button type="button" className="icon-btn" onClick={() => goTo(step + 1)} disabled={step === 3} aria-label={t('journeyNext')}><NextI aria-hidden size={20} /></button>
+        <button type="button" className="icon-btn" onClick={() => goTo(step + 1)} disabled={step === 3} aria-label={t('journeyNext')}><NextI aria-hidden stroke={1.75} size={20} /></button>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Check, LogIn, LogOut, X } from 'lucide-react';
+import { IconCheck as Check, IconLogin as LogIn, IconLogout as LogOut, IconX as X } from '@tabler/icons-react';
+import { parseDescription } from '../lib/proposal';
 import { listPending, review, signIn, type Idea } from '../lib/api';
 import { useLang } from '../lib/lang';
 import type { L } from '../data/types';
@@ -20,7 +21,12 @@ const A = {
   approve: { fr: 'Valider', ar: 'اعتماد', en: 'Approve' },
   reject: { fr: 'Refuser', ar: 'رفض', en: 'Reject' },
   denied: { fr: 'Action refusée par la base de données.', ar: 'رفضت قاعدة البيانات الإجراء.', en: 'Action refused by the database.' },
-  problem: { fr: 'Problème', ar: 'المشكلة', en: 'Problem' },
+  problem: { fr: 'Pourquoi c’est important', ar: 'لماذا هو مهم', en: 'Why it matters' },
+  impact: { fr: 'Effet', ar: 'الأثر', en: 'Impact' },
+  year: { fr: 'Année', ar: 'السنة', en: 'Year' },
+  by: { fr: 'Auteur / institution', ar: 'المؤلف / المؤسسة', en: 'Author / institution' },
+  source: { fr: 'Source (à vérifier avant validation)', ar: 'المصدر (يُتحقق منه قبل الاعتماد)', en: 'Source (check before approving)' },
+  wlang: { fr: 'Langue', ar: 'اللغة', en: 'Language' },
 } satisfies Record<string, L>;
 
 export default function Admin() {
@@ -61,22 +67,36 @@ export default function Admin() {
         <form className="form narrow" onSubmit={login}>
           <label><span>{s('email')}</span><input name="email" type="email" required autoComplete="username" dir="ltr" /></label>
           <label><span>{s('password')}</span><input name="password" type="password" required autoComplete="current-password" dir="ltr" /></label>
-          <button className="btn" disabled={busy}><LogIn aria-hidden size={18} />{s('login')}</button>
+          <button className="btn" disabled={busy}><LogIn aria-hidden stroke={1.75} size={18} />{s('login')}</button>
         </form>
       ) : (
         <>
-          <p><button type="button" className="btn ghost sm" onClick={() => { setToken(null); setItems(null); }}><LogOut aria-hidden size={16} />{s('logout')}</button></p>
+          <p><button type="button" className="btn ghost sm" onClick={() => { setToken(null); setItems(null); }}><LogOut aria-hidden stroke={1.75} size={16} />{s('logout')}</button></p>
           {items && items.length === 0 && <p>{s('none')}</p>}
           <ul className="idea-list">
             {items?.map((i) => (
               <li key={i.id} className="idea" dir="auto">
                 <h2 className="h4">{i.title}</h2>
-                <p><b>{s('problem')}:</b> {i.problem}</p>
-                <p className="small">{i.description}</p>
+                {(() => {
+                  const d = parseDescription(i.description);
+                  return (
+                    <>
+                      <p>{d.short}</p>
+                      <p><b>{s('problem')}:</b> {i.problem}</p>
+                      {d.impact && <p><b>{s('impact')}:</b> {d.impact}</p>}
+                      <p className="small">
+                        {d.year && <>{s('year')}: {d.year} · </>}
+                        {d.by && <>{s('by')}: {d.by} · </>}
+                        {d.lang && <>{s('wlang')}: {d.lang}</>}
+                      </p>
+                      {d.source && <p className="small">{s('source')}: <a href={d.source} target="_blank" rel="noopener noreferrer nofollow" dir="ltr">{d.source}</a></p>}
+                    </>
+                  );
+                })()}
                 <p className="muted small">{i.author_name ?? '—'} · {i.category_id} · {new Date(i.created_at).toLocaleString(lang)}</p>
                 <p className="row">
-                  <button type="button" className="btn sm" disabled={busy} onClick={() => act(i.id, 'approved')}><Check aria-hidden size={16} />{s('approve')}</button>
-                  <button type="button" className="btn ghost sm" disabled={busy} onClick={() => act(i.id, 'rejected')}><X aria-hidden size={16} />{s('reject')}</button>
+                  <button type="button" className="btn sm" disabled={busy} onClick={() => act(i.id, 'approved')}><Check aria-hidden stroke={1.75} size={16} />{s('approve')}</button>
+                  <button type="button" className="btn ghost sm" disabled={busy} onClick={() => act(i.id, 'rejected')}><X aria-hidden stroke={1.75} size={16} />{s('reject')}</button>
                 </p>
               </li>
             ))}
