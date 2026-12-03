@@ -283,7 +283,7 @@ const results = []; const pass = (n, c, info = '') => { results.push(`${c ? 'PAS
       cp.on('pageerror', (e) => errors.push(`${name}: ` + e.message));
       const bad = [];
       for (const h of PAGES) {
-        await cp.goto(BASE + h); await cp.waitForTimeout(400);
+        await cp.goto(BASE + h); await cp.waitForSelector('main h1', { timeout: 15000 }).catch(() => {}); await cp.waitForTimeout(400);
         const r = await cp.evaluate(() => ({ over: document.documentElement.scrollWidth > window.innerWidth, lang: document.documentElement.lang, h1: !!document.querySelector('h1') }));
         if (r.over || r.lang !== loc || !r.h1) bad.push(`${h}:${JSON.stringify(r)}`);
       }
