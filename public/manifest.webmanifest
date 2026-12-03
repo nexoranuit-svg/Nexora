@@ -1,0 +1,14 @@
+{
+  "name": "HUMANITY 2046 — Le musée des réussites de l'humanité",
+  "short_name": "HUMANITY 2046",
+  "description": "Musée numérique immersif : 41 années d'inventions, de découvertes et de visions du futur (2006–2046).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070f",
+  "theme_color": "#05070f",
+  "lang": "fr",
+  "icons": [
+    { "src": "/favicon-h46.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/guide/guide-avatar-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}
