@@ -60,7 +60,7 @@ Structure : `src/h46/` (musée : `data/`, `i18n/`, `art/`, `audio/`, `guide/`, `
 
 ## Déploiement (Vercel)
 
-Site statique, routage par `#/…` : aucune réécriture nécessaire. Avec l'intégration Git de Vercel, la fusion sur la branche de production déclenche le déploiement. URL canonique et images de partage : `https://nexora-mu-two-34.vercel.app/` (modifier `index.html` si le domaine change).
+Site statique, routage par `#/…` : aucune réécriture nécessaire. Avec l'intégration Git de Vercel, la fusion sur la branche de production déclenche le déploiement. URL canonique et images de partage : `https://nexora-2026-orpin.vercel.app/` (modifier `index.html` si le domaine change).
 
 Aucune clé d'API n'est nécessaire. Si un jour le Guide doit utiliser une IA externe, la clé devra rester **côté serveur** (fonction Vercel + variable d'environnement), jamais dans le code du navigateur.
 
