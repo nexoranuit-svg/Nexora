@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight, ChevronLeft, ChevronRight, MessageCircleQuestion, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { BY_ID, JOURNEY } from '../data/exhibits';
 import { ICONS } from '../icons';
 import { useLang } from '../lib/lang';
 import { exhibitHref, exploreHref } from '../lib/router';
-import { ARROW, EraBadge, Visual, btn } from '../ui';
+import { ARROW, EraBadge, SourceList, Visual, btn } from '../ui';
 
 
 /**
@@ -63,7 +63,13 @@ export default function Journey({ onClose, ids = JOURNEY, stepMs = 20_000, title
         <h2 id="jy-h" className="font-display text-xl text-navy md:text-2xl">{title ?? t('journeyTitle')}</h2>
         <button type="button" className={`${btn.ghost} min-h-10 px-4 py-2 text-sm`} onClick={onClose}><SkipForward aria-hidden size={16} />{closeLabel ?? t('journeySkip')}</button>
       </div>
-      <ol className="flex gap-1.5 px-6 pt-5 md:px-8" aria-label={title ?? t('journeyTitle')}>
+      {/* where am I: stop n of N, time left in the whole tour, paused state */}
+      <p className="jy-status flex flex-wrap items-center gap-x-4 gap-y-1 px-6 pt-4 text-sm text-muted md:px-8">
+        <b className="text-navy">{step < N ? t('tourStop', { n: step + 1, m: N }) : t('tourEnd')}</b>
+        {step < N && <span className="tabular-nums">{t('tourLeft', { n: Math.ceil(((N - step) * STEP_MS - elapsed) / 1000) })}</span>}
+        {step < N && !playing && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">{t('tourPaused')}</span>}
+      </p>
+      <ol className="flex gap-1.5 px-6 pt-3 md:px-8" aria-label={title ?? t('journeyTitle')}>
         {ids.map((_, i) => (
           <li key={i} className="min-w-0 flex-1">
             <button type="button" className="w-full py-2 text-left" onClick={() => goTo(i)} aria-current={i === step ? 'step' : undefined} aria-label={t('tourStop', { n: i + 1, m: N })}>
@@ -79,7 +85,7 @@ export default function Journey({ onClose, ids = JOURNEY, stepMs = 20_000, title
       <div className="min-h-[340px] px-6 py-6 md:px-8" aria-live={playing ? 'off' : 'polite'}>
         <AnimatePresence mode="wait" initial={false}>
           {ex ? (
-            <motion.article key={ex.id} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.4 }}
+            <m.article key={ex.id} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.4 }}
               className={`jy-stop jy-${ex.era} grid items-start gap-8 md:grid-cols-[1.2fr_1fr]`}>
               <div>
                 <p className="flex flex-wrap items-center gap-3 text-sm font-semibold text-muted">{t('tourStop', { n: step + 1, m: N })} <EraBadge era={ex.era} /></p>
@@ -90,21 +96,32 @@ export default function Journey({ onClose, ids = JOURNEY, stepMs = 20_000, title
                 <p className="mt-4 leading-relaxed text-ink/85">{ex.what[lang]}</p>
                 {ex.basis && <p className="mt-4 rounded-2xl bg-future-50 p-4 text-sm leading-relaxed text-ink"><b className="text-future-700">{t('qBasis')}</b><br />{ex.basis[lang]}</p>}
                 <p className="mt-4 flex items-start gap-2 font-display text-lg text-navy"><MessageCircleQuestion aria-hidden size={20} className="mt-1 shrink-0 text-amber-700" /> {ex.question[lang]}</p>
-                <a className="group/btn mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-700 underline-offset-4 hover:underline" href={exhibitHref(ex.id)}>{t('journeyOpen')} <ArrowRight aria-hidden size={16} className={ARROW} /></a>
+                <details className="jy-sources mt-5 rounded-2xl border border-navy/10 bg-ivory/60 px-4 py-3">
+                  <summary className="min-h-8 cursor-pointer text-sm font-semibold text-navy">{t('tourSources')} ({ex.sources.length})</summary>
+                  <div className="mt-3"><SourceList e={ex} /></div>
+                </details>
+                <a className="group/btn mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-700 underline-offset-4 hover:underline" href={exhibitHref(ex.id)}>{t('journeyOpen')} <ArrowRight aria-hidden size={16} className={ARROW} /></a>
               </div>
               <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl bg-navy"><Visual e={ex} sizes="(min-width: 768px) 40vw, 90vw" /></div>
-            </motion.article>
+            </m.article>
           ) : (
-            <motion.article key="end" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="jy-stop jy-end py-8 text-center">
+            <m.article key="end" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="jy-stop jy-end py-8 text-center">
               <h3 ref={heading} tabIndex={-1} className="font-display text-4xl text-navy outline-none">{t('journeyEndTitle')}</h3>
               <p className="mx-auto mt-4 max-w-xl font-display text-xl text-muted">{t('journeyEndQ')}</p>
+              <h4 className="mt-8 font-sans text-xs font-bold uppercase tracking-[0.18em] text-muted">{t('tourVisited')}</h4>
+              <ol className="jy-recap mx-auto mt-3 flex max-w-3xl flex-wrap justify-center gap-2">
+                {ids.map((id) => (
+                  <li key={id}><a href={exhibitHref(id)} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 text-sm text-navy hover:border-navy/40 ${BY_ID[id].era === 'future' ? 'border-dashed border-future/50' : 'border-navy/15'}`}>
+                    <b className="text-amber-700">{BY_ID[id].year}</b>{BY_ID[id].title[lang]}</a></li>
+                ))}
+              </ol>
               <p className="mt-8 flex flex-wrap justify-center gap-3">
                 {endLinks ?? <>
                   <a className={btn.amber} href="#/build">{t('bfTitle')}</a>
                   <a className={btn.ghost} href={exploreHref()}>{t('navExplore')}</a>
                 </>}
               </p>
-            </motion.article>
+            </m.article>
           )}
         </AnimatePresence>
       </div>

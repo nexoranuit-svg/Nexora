@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
-import { CalendarDays, CircleCheck, CircleDashed, Camera } from 'lucide-react';
+import { m, useReducedMotion } from 'motion/react';
+import { CalendarDays, CircleCheck, CircleDashed, Camera, ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Era, Exhibit } from './data/types';
 import { STRAND, type StrandId } from './data/thread';
@@ -66,7 +66,7 @@ export function Mark({ size = 30 }: { size?: number }) {
 /** Fades and rises into view once, when scrolled to. Static with reduced motion. */
 export function Reveal({ children, delay = 0, className = '', as = 'div' }: { children: ReactNode; delay?: number; className?: string; as?: 'div' | 'section' | 'li' }) {
   const reduce = useReducedMotion();
-  const M = motion[as];
+  const M = m[as];
   return (
     <M className={className} initial={reduce ? false : { opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -10% 0px' }} transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}>
@@ -133,13 +133,34 @@ export function PageHead({ id, eyebrow, title, intro, glow = 'bg-emerald/25', ch
       <div aria-hidden className="grain absolute inset-0 -z-10 opacity-60" />
       <div aria-hidden className={`absolute -right-20 -top-32 -z-10 size-96 rounded-full blur-[100px] ${glow}`} />
       <div className="wrap pb-12 pt-14 lg:pb-16 lg:pt-20">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="max-w-3xl">
+        <m.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="max-w-3xl">
           <Eyebrow dark>{eyebrow}</Eyebrow>
           <h1 id={id} className="font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.05] tracking-tight">{title}</h1>
           {intro && <p className="mt-5 text-lg leading-relaxed text-ivory/80">{intro}</p>}
-        </motion.div>
+        </m.div>
         {children}
       </div>
     </header>
+  );
+}
+
+/** Compact list of an entry's sources: title (link to the original), author or "not stated", publisher, year, type. */
+export function SourceList({ e, dark = false, max }: { e: Exhibit; dark?: boolean; max?: number }) {
+  const { t } = useLang();
+  const list = max ? e.sources.slice(0, max) : e.sources;
+  return (
+    <ul className="space-y-2.5">
+      {list.map((s) => (
+        <li key={s.url} className={`text-sm leading-snug ${dark ? 'text-ivory/80' : 'text-ink/85'}`}>
+          <a href={s.url} target="_blank" rel="noopener noreferrer" lang="en"
+            className={`group/src inline-flex items-start gap-1.5 font-semibold underline-offset-4 hover:underline ${dark ? 'text-amber-300' : 'text-emerald-700'}`}>
+            <span>{s.title}</span><ExternalLink aria-hidden size={13} className="mt-1 shrink-0" /><span className="sr-only"> {t('opensNew')}</span>
+          </a>
+          <span className={`block text-xs ${dark ? 'text-mist' : 'text-muted'}`}>
+            {s.author ? (s.author.split(', ').length > 3 ? `${s.author.split(', ')[0]} et al.` : s.author) : t('srcNoAuthor')} · {s.publisher} · {s.year} · {s.kind === 'paper' ? t('kindPaper') : s.kind === 'institution' ? t('kindInstitution') : t('kindSecondary')}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

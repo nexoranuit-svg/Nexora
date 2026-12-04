@@ -19,6 +19,7 @@ export type Route =
   | { page: 'collections'; id: string }
   | { page: 'tours'; minutes: number }
   | { page: 'future'; id: string }
+  | { page: 'map'; id: string }
   | { page: 'admin' }
   | { page: 'notfound' };
 
@@ -58,6 +59,9 @@ export function parseRoute(hash = location.hash): Route {
     case 'tours':
     case 'tour':
       return { page: 'tours', minutes: TOURS.some((x) => String(x.minutes) === arg) ? Number(arg) : 0 };
+    case 'map':
+    case 'memory-map':
+      return { page: 'map', id: BY_ID[arg] ? arg : '' };
     case 'future':
     case 'future-gallery':
     case 'gallery':
@@ -84,6 +88,7 @@ export const exhibitHref = (id: string) => `#/exhibit/${encodeURIComponent(id)}`
 export const roomHref = (id = '') => `#/rooms${id ? '/' + id : ''}`;
 export const collectionHref = (id = '') => `#/collections${id ? '/' + id : ''}`;
 export const tourHref = (m = 0) => `#/tours${m ? '/' + m : ''}`;
+export const mapHref = (id = '') => `#/map${id ? '/' + id : ''}`;
 export const futureHref = (id = '') => `#/future${id ? '/' + id : ''}`;
 
 export function useRoute(): Route {

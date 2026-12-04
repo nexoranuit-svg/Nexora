@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { LayoutGrid, Search, GitCommitHorizontal, X } from 'lucide-react';
 import { SORTED } from '../data/exhibits';
 import { STRANDS, STRANDS_OF } from '../data/thread';
@@ -62,7 +62,7 @@ export default function Explore({ q, era, theme, strand, view }: Props) {
             {([['index', LayoutGrid, t('viewIndex')], ['thread', GitCommitHorizontal, t('viewThread')]] as const).map(([v, Icon, label]) => (
               <a key={v} href={exploreHref({ ...f, view: v })} aria-current={view === v ? 'page' : undefined}
                 className={`${pill} ${view === v ? 'text-navy' : 'text-ivory/80 hover:text-ivory'}`}>
-                {view === v && <motion.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-ivory" />}
+                {view === v && <m.span layoutId="view-pill" className="absolute inset-0 rounded-full bg-ivory" />}
                 <Icon aria-hidden size={18} className="relative" /><span className="relative">{label}</span>
               </a>
             ))}
@@ -120,17 +120,17 @@ export default function Explore({ q, era, theme, strand, view }: Props) {
             {list.length === 0
               ? <p className="empty mt-6 rounded-3xl border border-dashed border-navy/20 p-12 text-center text-muted">{t('noResults')}</p>
               : (
-                <motion.ol layout className="catalogue mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <m.ol layout className="catalogue mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   <AnimatePresence mode="popLayout" initial={false}>
                     {list.map((e, i) => (
-                      <motion.li key={e.id} layout className={`entry ${e.era}`}
+                      <m.li key={e.id} layout className={`entry ${e.era}`}
                         initial={{ opacity: 0, scale: 0.96, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ duration: 0.4, delay: Math.min(i, 8) * 0.03, ease: [0.22, 1, 0.36, 1] }}>
                         <Card e={e} eager={i < 3} />
-                      </motion.li>
+                      </m.li>
                     ))}
                   </AnimatePresence>
-                </motion.ol>
+                </m.ol>
               )}
           </>
         )}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { SORTED } from '../data/exhibits';
 import type { Exhibit } from '../data/types';
 import { useLang } from '../lib/lang';
@@ -52,16 +52,16 @@ export default function Portal({ crossed }: { crossed: boolean }) {
     <div className="portal relative mx-auto aspect-square w-full max-w-[520px]" data-portal={crossed ? 'crossed' : 'idle'}>
       {/* soft glow behind the ring */}
       <div aria-hidden className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle,rgb(19_132_119/0.35),transparent_70%)] blur-2xl" />
-      <motion.svg viewBox="0 0 400 400" role="group" aria-label={t('portalLabel', { n: SORTED.length })} className="relative h-full w-full overflow-visible"
+      <m.svg viewBox="0 0 400 400" role="group" aria-label={t('portalLabel', { n: SORTED.length })} className="relative h-full w-full overflow-visible"
         initial={{ opacity: 0, scale: 0.92, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
         {/* slow-turning outer guide ring */}
-        <motion.circle cx={C} cy={C} r={R + 52} fill="none" className="stroke-white/10" strokeWidth={1} strokeDasharray="2 7"
+        <m.circle cx={C} cy={C} r={R + 52} fill="none" className="stroke-white/10" strokeWidth={1} strokeDasharray="2 7"
           style={{ originX: '50%', originY: '50%' }} animate={{ rotate: 360 }} transition={{ duration: 120, repeat: Infinity, ease: 'linear' }} />
         {/* era arcs */}
-        <motion.path d={arc(2006, 2025.5, R)} fill="none" className="stroke-emerald" strokeWidth={6} strokeLinecap="round"
+        <m.path d={arc(2006, 2025.5, R)} fill="none" className="stroke-emerald" strokeWidth={6} strokeLinecap="round"
           initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, ease: 'easeInOut' }} />
         <path d={arc(2025.5, 2026.5, R)} fill="none" className="stroke-amber" strokeWidth={8} strokeLinecap="round" />
-        <motion.path d={arc(2026.5, 2046, R)} fill="none" className="stroke-future-300" strokeWidth={3} strokeDasharray="5 6"
+        <m.path d={arc(2026.5, 2046, R)} fill="none" className="stroke-future-300" strokeWidth={3} strokeDasharray="5 6"
           initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, delay: 0.5, ease: 'easeInOut' }} />
         {/* year ticks */}
         {YEARS.map((y) => {
@@ -86,12 +86,12 @@ export default function Portal({ crossed }: { crossed: boolean }) {
           <a key={e.id} href={exhibitHref(e.id)} aria-label={`${e.year} · ${e.title[lang]}`} className={`p-dot ${e.era} group cursor-pointer outline-none`}
             onMouseEnter={() => setActive(e)} onMouseLeave={() => setActive(null)} onFocus={() => setActive(e)} onBlur={() => setActive(null)}>
             <circle cx={x} cy={y} r={11} fill="transparent" />
-            <motion.circle cx={x} cy={y} r={e.era === 'present' ? 6.5 : 5} className={`${DOT[e.era]} transition-[r] duration-200 group-hover:[r:8] group-focus-visible:[r:8]`}
+            <m.circle cx={x} cy={y} r={e.era === 'present' ? 6.5 : 5} className={`${DOT[e.era]} transition-[r] duration-200 group-hover:[r:8] group-focus-visible:[r:8]`}
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 + i * 0.025 }} />
             <circle cx={x} cy={y} r={11} fill="none" className="stroke-amber opacity-0 group-focus-visible:opacity-100" strokeWidth={2} />
           </a>
         ))}
-      </motion.svg>
+      </m.svg>
       <div className="portal-core pointer-events-none absolute inset-[30%] grid place-content-center text-center" aria-hidden="true">
         {active ? (
           <>
@@ -100,8 +100,8 @@ export default function Portal({ crossed }: { crossed: boolean }) {
           </>
         ) : (
           <>
-            <motion.span key={crossed ? 'b' : 'a'} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-              className="font-display text-5xl font-semibold tracking-tight text-ivory sm:text-6xl">{crossed ? '2046' : '2026'}</motion.span>
+            <m.span key={crossed ? 'b' : 'a'} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+              className="font-display text-5xl font-semibold tracking-tight text-ivory sm:text-6xl">{crossed ? '2046' : '2026'}</m.span>
             <span className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">{crossed ? t('portalArrived') : t('portalNow')}</span>
           </>
         )}

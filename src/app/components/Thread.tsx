@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { ArrowRight, Link2 } from 'lucide-react';
 import { BY_ID, SORTED } from '../data/exhibits';
 import { LINKS, STRANDS, STRANDS_OF, type StrandId } from '../data/thread';
@@ -186,9 +186,9 @@ function Rows({ sel, setSel, on, H2 }: ViewProps & { H2: 'h2' }) {
           </button>
           <AnimatePresence initial={false}>
             {sel === n.e.id && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <Detail id={n.e.id} H2={H2} inline />
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </li>
@@ -206,7 +206,7 @@ function Detail({ id, H2, inline = false }: { id: string | null; H2: 'h2'; inlin
   const Icon = ICONS[e.icon];
   const H = (inline ? 'h4' : H2 === 'h2' ? 'h3' : 'h4') as 'h3';
   return (
-    <motion.div key={e.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+    <m.div key={e.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
       className={`thread-detail ${e.era} ${inline ? 'mb-4 mt-1' : 'mt-6'} rounded-3xl border border-navy/10 bg-paper p-6 shadow-card`} aria-live="polite">
       <p className="flex flex-wrap items-center gap-3"><span className="font-display text-2xl font-semibold text-navy">{e.year}</span><EraBadge era={e.era} /></p>
       <H className="mt-2 flex items-center gap-2 font-display text-xl text-navy">{Icon && <Icon aria-hidden size={22} strokeWidth={1.75} className="shrink-0 text-emerald-700" />}{e.title[lang]}</H>
@@ -231,6 +231,6 @@ function Detail({ id, H2, inline = false }: { id: string | null; H2: 'h2'; inlin
       <a className="group/btn mt-5 inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-700 underline-offset-4 hover:underline" href={exhibitHref(e.id)}>
         {t('threadOpen')}<ArrowRight aria-hidden size={16} className={ARROW} />
       </a>
-    </motion.div>
+    </m.div>
   );
 }

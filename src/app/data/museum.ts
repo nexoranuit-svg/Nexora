@@ -27,6 +27,19 @@ export const ARCHIVE = {
   verified: t('Vérifié par des sources', 'Checked against sources'),
   uncertain: t('Souvenir incertain — scénario', 'Uncertain memory — scenario'),
   done: t('Archive restaurée. À vous de la transmettre.', 'Archive restored. Now it is yours to pass on.'),
+  facts: t('Faits vérifiés', 'Checked facts'),
+  scenarios: t('Souvenirs incertains (scénarios)', 'Uncertain memories (scenarios)'),
+  rooms: t('Salles restaurées', 'Rooms restored'),
+  roomDone: t('{r} : salle restaurée', '{r}: room restored'),
+  visitRoom: t('Visiter la salle', 'Visit the room'),
+  skip: t('Passer le récit', 'Skip the story'),
+  saveRest: t('Restaurer les fragments restants', 'Restore the remaining fragments'),
+  summaryTitle: t('Ce que vous avez sauvé', 'What you saved'),
+  summaryFacts: t('{n} faits documentés, de {a} à {b}, appuyés par {s} sources.', '{n} documented facts, from {a} to {b}, backed by {s} sources.'),
+  summaryScenarios: t('{n} souvenirs incertains, de {a} à {b} : des hypothèses, pas des faits.', '{n} uncertain memories, from {a} to {b}: hypotheses, not facts.'),
+  summaryNext: t('Où aller maintenant ?', 'Where next?'),
+  review: t('Revoir les fragments', 'See the fragments again'),
+  restart: t('Recommencer', 'Start again'),
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -96,3 +109,27 @@ export function roomEntries(r: Room) {
   return SORTED.filter((e) => (STRANDS_OF[e.id] ?? []).some((s) => r.strands.includes(s)));
 }
 export const ROOM_BY_ID: Record<string, Room> = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * MEMORY MAP — the connections of one entry, from the project's own data only:
+ *  - cited: the text of one entry names the other (LINKS, checked by npm test);
+ *  - editorial: the two entries share an impact thread (an editorial classification, not a cause).
+ * No other relationship is drawn.
+ * ──────────────────────────────────────────────────────────────────────────── */
+export interface Relation { id: string; kind: 'cited' | 'editorial'; strands: StrandId[]; link?: (typeof LINKS)[number] }
+export function relations(id: string, perSide = 3): { before: Relation[]; after: Relation[] } {
+  const pos = (x: string) => SORTED.findIndex((e) => e.id === x);
+  const me = pos(id);
+  const mine = STRANDS_OF[id] ?? [];
+  const cited: Relation[] = LINKS.filter((l) => l.from === id || l.to === id)
+    .map((l) => ({ id: l.from === id ? l.to : l.from, kind: 'cited' as const, strands: (STRANDS_OF[l.from === id ? l.to : l.from] ?? []).filter((s) => mine.includes(s)), link: l }));
+  const editorial: Relation[] = SORTED.filter((e) => e.id !== id && !cited.some((c) => c.id === e.id))
+    .map((e) => ({ id: e.id, kind: 'editorial' as const, strands: (STRANDS_OF[e.id] ?? []).filter((s) => mine.includes(s)) }))
+    .filter((r) => r.strands.length > 0);
+  const side = (before: boolean) => {
+    const keep = (r: Relation) => (before ? pos(r.id) < me : pos(r.id) > me);
+    const near = editorial.filter(keep).sort((a, b) => Math.abs(pos(a.id) - me) - Math.abs(pos(b.id) - me)).slice(0, perSide);
+    return [...cited.filter(keep), ...near].sort((a, b) => pos(a.id) - pos(b.id));
+  };
+  return { before: side(true), after: side(false) };
+}
